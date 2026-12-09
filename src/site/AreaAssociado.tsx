@@ -17,11 +17,15 @@ export function AreaAssociado() {
   const { rows: associados } = useTable<Associado>('associados');
   if (!pronto) return null;
   if (!sessao) return <Login destino="associado" />;
-  if (sessao.tipo === 'equipe') {
-    window.location.hash = '/painel';
+  // Quem é da equipe e também é sócio (mesmo CPF) vê o próprio cartão aqui.
+  const a =
+    sessao.tipo === 'associado'
+      ? associados.find((x) => x.id === sessao.associado.id) ?? sessao.associado
+      : associados.find((x) => x.cpf && x.cpf === sessao.usuario.cpf);
+  if (!a) {
+    if (associados.length || sessao.tipo === 'associado') window.location.hash = '/painel';
     return null;
   }
-  const a = associados.find((x) => x.id === sessao.associado.id) ?? sessao.associado;
   return (
     <>
       <PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." />

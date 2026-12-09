@@ -4,6 +4,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   FileText,
+  IdCard,
   Globe,
   Handshake,
   Inbox,
@@ -70,6 +71,9 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <div className="grupo">Atalhos</div>
           <a href={JURIDICO_URL} target="_blank" rel="noreferrer">
             <Scale size={18} /> Sistema jurídico <ExternalLink size={13} style={{ marginLeft: 'auto' }} />
+          </a>
+          <a href={href('/associado')}>
+            <IdCard size={18} /> Meu cartão de sócio
           </a>
           <a href={href('/')} target="_blank" rel="noreferrer">
             <Globe size={18} /> Ver o site <ExternalLink size={13} style={{ marginLeft: 'auto' }} />
