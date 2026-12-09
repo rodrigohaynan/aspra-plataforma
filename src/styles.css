@@ -88,7 +88,15 @@ p { line-height: 1.6; }
 .topo-info a { text-decoration: none; }
 .cont { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 .cabecalho { background: #fff; position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 0 var(--linha); }
-.cabecalho .cont { display: flex; align-items: center; gap: 20px; height: 78px; }
+.cabecalho .cont { display: flex; align-items: center; gap: 20px; height: 92px; }
+.marca-full { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+.marca-full img { width: 64px; height: auto; filter: drop-shadow(0 3px 5px rgba(4, 42, 20, 0.22)); }
+.marca-full .sep { width: 3px; align-self: stretch; margin: 8px 0; border-radius: 2px; background: linear-gradient(180deg, #ffe27a, var(--ouro), var(--ouro-escuro)); }
+.marca-full b { display: block; font-size: 21px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.05; color: var(--verde-escuro); }
+.marca-full small { display: block; max-width: 238px; margin-top: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.35px; line-height: 1.35; text-transform: uppercase; color: #4b5b52; }
+.marca-full.escura b { color: #fff; }
+.rodape a.marca-full { display: flex; padding: 0; }
+.marca-full.escura small { color: #b9d1c2; }
 .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .marca img { width: 56px; height: auto; }
 .marca b { font-size: 19px; font-weight: 900; letter-spacing: -0.3px; display: block; }
@@ -311,9 +319,9 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
   .imprimir { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1320px) {
   .menu { display: none; }
-  .menu.aberto { display: grid; position: absolute; top: 78px; left: 0; right: 0; background: #fff; padding: 12px 20px 20px; box-shadow: 0 20px 30px rgba(0, 0, 0, 0.12); }
+  .menu.aberto { display: grid; position: absolute; top: 92px; left: 0; right: 0; background: #fff; padding: 12px 20px 20px; box-shadow: 0 20px 30px rgba(0, 0, 0, 0.12); }
   .hamburguer { display: block; }
 }
 @media (max-width: 1000px) {
@@ -334,6 +342,12 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
   .login-lado img { width: 140px; }
 }
 @media (max-width: 640px) {
+  .cabecalho .cont { height: 80px; gap: 10px; }
+  .marca-full { gap: 9px; }
+  .marca-full img { width: 52px; }
+  .marca-full b { font-size: 17px; }
+  .marca-full small { font-size: 8.2px; max-width: 205px; letter-spacing: 0.2px; }
+  .menu.aberto { top: 80px; }
   .cartoes, .g2, .g3 { grid-template-columns: 1fr; }
   .col2 { grid-column: auto; }
   .topo-info .esconde-mob { display: none; }

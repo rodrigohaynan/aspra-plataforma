@@ -56,7 +56,7 @@ export function SobrePage() {
   const diretoria = equipe.filter((u) => u.ativo && ['presidencia', 'vice', 'juridico', 'financeiro', 'secretaria'].includes(u.setor));
   return (
     <>
-      <PaginaTopo kicker="A ASPRA" titulo="Associação de Praças da PM e do CBM de MS" texto={ORG.nome + '.'} />
+      <PaginaTopo kicker="A ASPRA" titulo={ORG.nome} texto={`ASPRA-MS · ${ORG.lema}`} />
       <section className="secao clara">
         <div className="cont grade g2" style={{ gap: 40, alignItems: 'start' }}>
           <div>

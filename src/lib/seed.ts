@@ -241,7 +241,7 @@ function noticias(): Noticia[] {
       'Nota oficial da ASPRA-MS',
       'Nota oficial',
       45,
-      'Posicionamento da diretoria sobre tema de interesse dos praças da PM e do CBM de MS.',
+      'Posicionamento da diretoria sobre tema de interesse dos praças da Polícia Militar e do Corpo de Bombeiros Militar de MS.',
       'A diretoria da ASPRA-MS torna público seu posicionamento institucional.\n\nTexto de exemplo do modo demonstração.',
     ),
   ];

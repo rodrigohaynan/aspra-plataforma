@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, IdCard, Instagram, Facebook, Lock, Menu, MessageCircle, Scale, Users } from 'lucide-react';
-import { BRASAO, JURIDICO_URL, ORG } from '../lib/config';
+import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
 
 const ITENS = [
@@ -43,13 +43,7 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
       </div>
       <header className="cabecalho">
         <div className="cont">
-          <a className="marca" href={href('/')}>
-            <img src={BRASAO} alt="Brasão ASPRA-MS" />
-            <span>
-              <b>ASPRA-MS</b>
-              <small>Praças da PM e do CBM de MS</small>
-            </span>
-          </a>
+          <Marca />
           <nav className={'menu' + (menu ? ' aberto' : '')}>
             {ITENS.map(([p, n]) => (
               <a key={p} href={href(p)} className={ativo(p) ? 'ativo' : ''}>
@@ -109,14 +103,8 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
         <div className="cont">
           <div className="grade">
             <div>
-              <a className="marca" href={href('/')} style={{ color: '#fff', marginBottom: 14 }}>
-                <img src={BRASAO} alt="" />
-                <span>
-                  <b>ASPRA-MS</b>
-                  <small style={{ color: '#9fbfab' }}>{ORG.lema}</small>
-                </span>
-              </a>
-              <p style={{ fontSize: 13 }}>{ORG.nome}.</p>
+              <Marca escura />
+              <p style={{ fontSize: 13, marginTop: 14 }}>{ORG.lema}.</p>
               <p className="slogan">{ORG.slogan.toUpperCase()}.</p>
             </div>
             <div>
@@ -173,6 +161,20 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
         <MessageCircle size={28} />
       </a>
     </>
+  );
+}
+
+/** Brasão + filete dourado + sigla e nome completo, como nas artes da ASPRA. */
+export function Marca({ escura }: { escura?: boolean }) {
+  return (
+    <a className={'marca-full' + (escura ? ' escura' : '')} href={href('/')} aria-label={ORG.nome}>
+      <img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS – União e Justiça" />
+      <span className="sep" />
+      <span>
+        <b>ASPRA-MS</b>
+        <small>{ORG.nome}</small>
+      </span>
+    </a>
   );
 }
 
