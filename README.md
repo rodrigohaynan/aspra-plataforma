@@ -40,9 +40,15 @@ npm run dev
 Sem variáveis do Supabase o sistema abre em **modo demonstração** (dados fictícios no navegador).
 Contas de exemplo aparecem na tela de login; senha `aspra2026`.
 
-## Ligar o Supabase (dados reais)
+## Banco em produção
 
-1. No projeto Supabase da ASPRA (organização asprams1@gmail.com, região São Paulo), abra o SQL Editor e rode `supabase/migrations/0001_plataforma.sql` inteiro e depois `0002_cartao_socio.sql`.
+Projeto Supabase **aspra-plataforma** (organização ASPRA, região São Paulo), separado do jurídico.
+Migrações 0001 a 0004 já aplicadas; função `gerenciar-acesso` publicada; 345 associados copiados do jurídico
+(sem CPF/telefone, a completar pela importação das planilhas, que reconhece esses cadastros pelo nome).
+
+## Ligar o Supabase (instalação do zero)
+
+1. No projeto Supabase da ASPRA (organização asprams1@gmail.com, região São Paulo), abra o SQL Editor e rode os arquivos de `supabase/migrations/` em ordem (0001 a 0004).
    Pode ser o mesmo projeto do jurídico (as tabelas têm nomes próprios) ou um projeto novo.
 2. Publique a função de acessos: `supabase functions deploy gerenciar-acesso`.
 3. Crie o primeiro administrador seguindo o bloco comentado no final da migração.

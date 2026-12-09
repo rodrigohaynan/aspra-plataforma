@@ -83,6 +83,7 @@ export function Home() {
               <NoticiaCard key={n.id} n={n} />
             ))}
           </div>
+          {!noticias.length && <p className="muted">As notícias da ASPRA-MS aparecem aqui assim que forem publicadas pelo painel.</p>}
         </div>
       </section>
 

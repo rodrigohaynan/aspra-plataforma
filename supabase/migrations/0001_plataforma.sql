@@ -1,8 +1,7 @@
 -- =====================================================================
 -- Plataforma ASPRA-MS · CRM da diretoria + site do associado
 -- Execute INTEIRA, uma vez, no SQL Editor de um projeto Supabase da ASPRA.
--- Pode ser o mesmo projeto do jurídico ou um projeto novo: as tabelas
--- daqui têm nomes próprios e não mexem nas tabelas do aspra-juridico.
+-- Instalada no projeto próprio "aspra-plataforma" (separado do jurídico).
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -241,13 +240,15 @@ create trigger associados_cpf before insert or update on public.associados for e
 
 create or replace function public.tg_auditoria() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare quem text;
+declare quem text; reg text;
 begin
   quem := coalesce((public.eu_equipe()).nome, case when auth.uid() is null then 'Site (público)' else 'Associado' end);
+  if tg_op = 'DELETE' then reg := old.id::text; else reg := new.id::text; end if;
   insert into public.auditoria (quem, acao, tabela, registro)
   values (quem, case tg_op when 'INSERT' then 'incluiu' when 'UPDATE' then 'editou' else 'excluiu' end,
-          tg_table_name, coalesce(new.id, old.id)::text);
-  return coalesce(new, old);
+          tg_table_name, reg);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end $$;
 do $$ declare t text; begin
   foreach t in array array['associados','filiacoes','noticias','eventos','parceiros','oficios','avisos','modelos','usuarios_equipe'] loop

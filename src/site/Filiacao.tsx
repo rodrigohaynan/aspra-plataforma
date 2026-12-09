@@ -9,7 +9,7 @@ import type { Filiacao, FormaPagamento } from '../lib/types';
 import { PaginaTopo } from './Layout';
 
 const PASSOS = ['Seus dados', 'Dados funcionais', 'Contato e documento', 'Pagamento'];
-export const GRADUACOES = ['Sd', 'Cb', '3º Sgt', '2º Sgt', '1º Sgt', 'ST', 'Aluno Sd', 'Aluno Sgt'];
+export const GRADUACOES = ['Sd', 'Sd Temp', 'Cb', '3º Sgt', '2º Sgt', '1º Sgt', 'Sgt', 'ST', 'Aluno Sd', 'Aluno Cb', 'Aluno Sgt', '2º Ten', '1º Ten', 'Cap', 'Maj', 'Ten Cel', 'Cel'];
 
 type F = Omit<Filiacao, 'id' | 'criado_em' | 'status'>;
 const VAZIO: F = {

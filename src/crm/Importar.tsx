@@ -96,7 +96,10 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
   const porCpf = new Map<string, Pessoa>();
   const porNome = new Map<string, Pessoa>();
   const atencao: Atencao[] = [];
-  const existentePorCpf = new Map(existentes.map((a) => [onlyDigits(a.cpf), a]));
+  const existentePorCpf = new Map(existentes.filter((a) => a.cpf).map((a) => [onlyDigits(a.cpf), a]));
+  // cadastros antigos sem CPF (ex.: vindos do jurídico) são reconhecidos pelo nome completo
+  const existentePorNome = new Map(existentes.filter((a) => !a.cpf).map((a) => [normName(a.nome), a]));
+  const acharExistente = (cpf: string | undefined, nn: string) => (cpf && existentePorCpf.get(cpf)) || existentePorNome.get(nn);
   const ordem: Tipo[] = ['socios', 'folha', 'pix'];
   const arquivos = [...arqs].sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo));
   let semCpf = 0;
@@ -126,12 +129,12 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
         porCpf.delete(p.chave);
         p.chave = cpf;
         p.cpf = cpf;
-        p.existente = existentePorCpf.get(cpf);
+        p.existente = acharExistente(cpf, nn);
         porCpf.set(cpf, p);
       }
       if (!p) {
         const chave = cpfOk ? cpf : 'nome:' + nn;
-        p = { chave, cpf: cpfOk ? cpf : undefined, dados: { nome }, fontes: new Set(), nomes: new Set(), telefones: new Set(), existente: cpfOk ? existentePorCpf.get(cpf) : undefined };
+        p = { chave, cpf: cpfOk ? cpf : undefined, dados: { nome }, fontes: new Set(), nomes: new Set(), telefones: new Set(), existente: acharExistente(cpfOk ? cpf : undefined, nn) };
         porCpf.set(chave, p);
         if (!cpfOk) atencao.push({ situacao: cpf ? 'CPF inválido' : 'Sem CPF', nome, onde: TIPOS[arq.tipo], sugestao: 'Entra no cadastro; completar o CPF depois' });
       }
@@ -280,6 +283,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
           (Object.keys(p.dados) as (keyof Associado)[]).forEach((k) => {
             if (merged[k] === undefined || merged[k] === '') (merged as Record<string, unknown>)[k] = p.dados[k];
           });
+          if (!merged.cpf && p.cpf) merged.cpf = p.cpf;
           return { ...merged, forma_pagamento: forma ?? e.forma_pagamento, observacoes: [e.observacoes, ...obs].filter(Boolean).join(' '), atualizado_em: nowIso() };
         }
         return {
