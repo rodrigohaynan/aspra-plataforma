@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, MessageCircle, X } from 'lucide-react';
 import { flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink } from '../lib/format';
+import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink, uid } from '../lib/format';
 import { linkDocumento, save, useTable } from '../lib/store';
 import type { Associado, Filiacao, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
@@ -42,6 +42,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
           situacao: 'ativo',
           filiado_em: todayIso(),
           numero_carteirinha: ja?.numero_carteirinha ?? prox,
+          token_carteirinha: ja?.token_carteirinha ?? uid(),
           dependentes: ja?.dependentes ?? [],
         },
         u.nome,

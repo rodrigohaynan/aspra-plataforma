@@ -13,7 +13,8 @@ import { Usuarios } from './crm/Usuarios';
 import { podeVer, useSessao } from './lib/auth';
 import { useRoute } from './lib/router';
 import type { ModuloId, UsuarioEquipe } from './lib/types';
-import { AreaAssociado, ValidarCarteirinha } from './site/AreaAssociado';
+import { AreaAssociado } from './site/AreaAssociado';
+import { ValidarCartao } from './site/Validar';
 import { FiliacaoPage } from './site/Filiacao';
 import { Home } from './site/Home';
 import { SiteLayout } from './site/Layout';
@@ -24,7 +25,7 @@ export default function App() {
   const { path, query } = useRoute();
   return (
     <>
-      {path.startsWith('/painel') ? <Crm path={path} query={query} /> : path === '/associado' ? <AreaAssociado /> : (
+      {path.startsWith('/painel') ? <Crm path={path} query={query} /> : path === '/associado' ? <AreaAssociado /> : path.startsWith('/validar/') ? <ValidarCartao token={decodeURIComponent(path.slice(9))} /> : (
         <SiteLayout path={path}>
           <Site path={path} query={query} />
         </SiteLayout>
@@ -44,7 +45,6 @@ function Site({ path, query }: { path: string; query: URLSearchParams }) {
   if (path === '/filiacao') return <FiliacaoPage />;
   if (path === '/noticias') return <NoticiasPage key={query.get('c') ?? ''} categoria={query.get('c') ?? undefined} />;
   if (path.startsWith('/noticias/')) return <NoticiaPage slug={decodeURIComponent(path.slice(10))} />;
-  if (path.startsWith('/validar/')) return <ValidarCarteirinha numero={decodeURIComponent(path.slice(9))} />;
   return <Home />;
 }
 

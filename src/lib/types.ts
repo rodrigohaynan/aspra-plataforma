@@ -31,6 +31,8 @@ export interface Associado {
   situacao: Situacao;
   filiado_em?: string;
   numero_carteirinha?: string;
+  /** Código aleatório do QR Code do cartão; trocar invalida cartões antigos. */
+  token_carteirinha?: string;
   dependentes?: Dependente[];
   observacoes?: string;
   foto?: string;

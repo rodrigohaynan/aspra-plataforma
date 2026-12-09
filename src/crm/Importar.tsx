@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx';
 import { CheckCircle2, Download, FileSpreadsheet, Trash2, Upload, Wand2 } from 'lucide-react';
 import { flash, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf } from '../lib/format';
+import { errMsg, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, uid } from '../lib/format';
 import { saveMany, useTable } from '../lib/store';
 import { cpfFicticio } from '../lib/seed';
 import type { Associado, UsuarioEquipe } from '../lib/types';
@@ -289,6 +289,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
           forma_pagamento: forma ?? 'econsig',
           mensalidade: p.dados.mensalidade ?? 40,
           numero_carteirinha: String(++n),
+          token_carteirinha: uid(),
           observacoes: obs.join(' ') || undefined,
           dependentes: [],
           criado_em: nowIso(),

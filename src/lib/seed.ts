@@ -95,6 +95,7 @@ function associados(): Associado[] {
       situacao,
       filiado_em: `20${15 + (i % 11)}-0${(i % 8) + 1}-15`,
       numero_carteirinha: String(2026000 + i + 1),
+      token_carteirinha: `demo-${(i + 1) * 7919}-${cpfFicticio(i + 11).slice(-4)}`,
       dependentes:
         i % 3 === 0
           ? [

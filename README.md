@@ -12,7 +12,8 @@ Mesma base do jurídico: **React + Vite + TypeScript + Supabase**, publicado no 
 - Início, A ASPRA, Benefícios, Parceiros, Notícias por categoria, Agenda e Contato, no visual da ASPRA (verde, dourado, brasão com contorno branco e “ASPRA somos todos nós”).
 - Notícia com botões de compartilhar (WhatsApp, Facebook, copiar link).
 - **Filiação online em 4 passos**, com foto do documento pelo celular e escolha Econsig/Pix/boleto.
-- **Área do Associado** com carteirinha digital e QR Code; o parceiro lê o QR e vê se o associado está em dia (`#/validar/NÚMERO`).
+- **Cartão de Sócio virtual** no layout oficial (frente e verso): o associado envia a foto, posiciona e aproxima; o cartão pode ser virado, mostrado em tela cheia no parceiro, baixado e compartilhado.
+- **QR Code ligado ao quadro de sócios**: o parceiro lê e vê, ao vivo, “SÓCIO ATIVO” ou “NÃO ATIVO”, com foto e relógio andando (print não vale). O cartão vale enquanto o QR indicar sócio ativo. O QR usa um código aleatório; em Associados → cartão, “Reemitir QR Code” invalida cartões antigos.
 - Botão “Entrar” com Sou associado / Equipe ASPRA / Jurídico; WhatsApp flutuante; instala como app (PWA).
 
 **Painel (diretoria e setores)**
@@ -41,7 +42,7 @@ Contas de exemplo aparecem na tela de login; senha `aspra2026`.
 
 ## Ligar o Supabase (dados reais)
 
-1. No projeto Supabase da ASPRA (organização asprams1@gmail.com, região São Paulo), abra o SQL Editor e rode `supabase/migrations/0001_plataforma.sql` inteiro.
+1. No projeto Supabase da ASPRA (organização asprams1@gmail.com, região São Paulo), abra o SQL Editor e rode `supabase/migrations/0001_plataforma.sql` inteiro e depois `0002_cartao_socio.sql`.
    Pode ser o mesmo projeto do jurídico (as tabelas têm nomes próprios) ou um projeto novo.
 2. Publique a função de acessos: `supabase functions deploy gerenciar-acesso`.
 3. Crie o primeiro administrador seguindo o bloco comentado no final da migração.

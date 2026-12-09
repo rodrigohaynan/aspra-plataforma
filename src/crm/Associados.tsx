@@ -3,10 +3,10 @@ import * as XLSX from 'xlsx';
 import { Download, IdCard, MessageCircle, Plus, Search, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, fmtDate, fmtMoney, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink } from '../lib/format';
+import { errMsg, fmtDate, fmtMoney, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
 import { DEMO, remove, save, supabase, useTable } from '../lib/store';
 import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../lib/types';
-import { Carteirinha } from '../site/AreaAssociado';
+import { CartaoVirtual } from '../components/CartaoSocio';
 import { GRADUACOES } from '../site/Filiacao';
 import { Barra } from './Layout';
 
@@ -121,8 +121,25 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
       </div>
       {edit && <AssociadoForm a={edit} pode={pode} u={u} todos={rows} onClose={() => setEdit(null)} />}
       {cart && (
-        <Modal titulo="Carteirinha digital" onClose={() => setCart(null)} base={<button className="btn primario" onClick={() => window.print()}>Imprimir</button>}>
-          <div className="imprimir" style={{ display: 'grid', placeItems: 'center' }}><Carteirinha a={cart} /></div>
+        <Modal
+          titulo={`Cartão de sócio · ${cart.nome}`}
+          onClose={() => setCart(null)}
+          base={pode && (
+            <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={async () => {
+              if (!confirm('Gerar um QR Code novo? O cartão antigo (impresso ou salvo no celular) deixa de valer.')) return;
+              const novo = { ...cart, token_carteirinha: uid() };
+              await save('associados', novo, u.nome);
+              setCart(novo);
+              flash('QR Code novo gerado. Envie o cartão atualizado ao associado.');
+            }}>Reemitir QR Code</button>
+          )}
+        >
+          <div style={{ display: 'grid', placeItems: 'center', gap: 10 }}>
+            <CartaoVirtual key={cart.token_carteirinha} a={cart} porEquipe={pode ? u.nome : null} compacto />
+            <p className="muted peq-txt" style={{ margin: 0, textAlign: 'center' }}>
+              Situação atual: <Situacao s={cart.situacao} /> · o QR Code mostra “sócio ativo” só enquanto a situação for <b>ativo</b>.
+            </p>
+          </div>
         </Modal>
       )}
     </>
@@ -146,7 +163,7 @@ function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; 
     if (dup) return setErro(`Já existe um cadastro com este CPF: ${dup.nome}.`);
     try {
       const prox = String(Math.max(2026000, ...todos.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
-      const salvo = await save<Partial<Associado>>('associados', { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, atualizado_em: nowIso() }, u.nome);
+      const salvo = await save<Partial<Associado>>('associados', { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() }, u.nome);
       if (!DEMO && senhaApp) {
         const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha: senhaApp, associado_id: salvo.id } });
         if (error) throw error;
