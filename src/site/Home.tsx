@@ -1,4 +1,4 @@
-import { ArrowRight, BadgePercent, CalendarDays, Gavel, HeartHandshake, IdCard, Landmark, Scale, Users } from 'lucide-react';
+import { ArrowRight, BadgePercent, CalendarDays, Gavel, IdCard, Landmark, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
@@ -43,18 +43,6 @@ export function Home() {
           </div>
           <div className="hero-brasao">
             <img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS: União e Justiça" />
-            <div className="flutua" style={{ left: 0, bottom: 40 }}>
-              <Scale className="ic" />
-              <span>
-                <b>Jurídico próprio</b>defesa do associado
-              </span>
-            </div>
-            <div className="flutua" style={{ right: 0, top: 30 }}>
-              <HeartHandshake className="ic" />
-              <span>
-                <b>Parceiros</b>com desconto na carteirinha
-              </span>
-            </div>
           </div>
         </div>
       </section>
