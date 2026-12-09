@@ -1,0 +1,108 @@
+import { Login } from './components/Login';
+import { FlashHost } from './components/ui';
+import { Agenda } from './crm/Agenda';
+import { Associados } from './crm/Associados';
+import { Contatos, Mensagens } from './crm/Comunicacao';
+import { Filiacoes } from './crm/Filiacoes';
+import { Oficios, ParceirosAdmin } from './crm/Gestao';
+import { Importar } from './crm/Importar';
+import { CrmLayout, SemAcesso } from './crm/Layout';
+import { NoticiasAdmin } from './crm/Noticias';
+import { Painel } from './crm/Painel';
+import { Usuarios } from './crm/Usuarios';
+import { podeVer, useSessao } from './lib/auth';
+import { useRoute } from './lib/router';
+import type { ModuloId, UsuarioEquipe } from './lib/types';
+import { AreaAssociado, ValidarCarteirinha } from './site/AreaAssociado';
+import { FiliacaoPage } from './site/Filiacao';
+import { Home } from './site/Home';
+import { SiteLayout } from './site/Layout';
+import { NoticiaPage, NoticiasPage } from './site/Noticias';
+import { AgendaPage, BeneficiosPage, ContatoPage, ParceirosPage, SobrePage } from './site/Paginas';
+
+export default function App() {
+  const { path, query } = useRoute();
+  return (
+    <>
+      {path.startsWith('/painel') ? <Crm path={path} query={query} /> : path === '/associado' ? <AreaAssociado /> : (
+        <SiteLayout path={path}>
+          <Site path={path} query={query} />
+        </SiteLayout>
+      )}
+      <FlashHost />
+    </>
+  );
+}
+
+function Site({ path, query }: { path: string; query: URLSearchParams }) {
+  if (path === '/') return <Home />;
+  if (path === '/a-aspra') return <SobrePage />;
+  if (path === '/beneficios') return <BeneficiosPage />;
+  if (path === '/parceiros') return <ParceirosPage />;
+  if (path === '/agenda') return <AgendaPage />;
+  if (path === '/contato') return <ContatoPage assunto={query.get('assunto') ?? undefined} />;
+  if (path === '/filiacao') return <FiliacaoPage />;
+  if (path === '/noticias') return <NoticiasPage key={query.get('c') ?? ''} categoria={query.get('c') ?? undefined} />;
+  if (path.startsWith('/noticias/')) return <NoticiaPage slug={decodeURIComponent(path.slice(10))} />;
+  if (path.startsWith('/validar/')) return <ValidarCarteirinha numero={decodeURIComponent(path.slice(9))} />;
+  return <Home />;
+}
+
+const MODULO_POR_ROTA: Record<string, ModuloId> = {
+  '': 'painel',
+  associados: 'associados',
+  filiacoes: 'filiacoes',
+  importar: 'importar',
+  oficios: 'oficios',
+  mensagens: 'mensagens',
+  contatos: 'contatos',
+  agenda: 'agenda',
+  noticias: 'noticias',
+  parceiros: 'parceiros',
+  usuarios: 'usuarios',
+};
+
+function Crm({ path, query }: { path: string; query: URLSearchParams }) {
+  const { sessao, pronto } = useSessao();
+  if (!pronto) return null;
+  if (!sessao) return <Login destino="painel" />;
+  if (sessao.tipo === 'associado') {
+    window.location.hash = '/associado';
+    return null;
+  }
+  const u = sessao.usuario;
+  const rota = path.replace(/^\/painel\/?/, '');
+  const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
+  return (
+    <CrmLayout u={u} path={path}>
+      {podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
+    </CrmLayout>
+  );
+}
+
+function Tela({ rota, u, query }: { rota: string; u: UsuarioEquipe; query: URLSearchParams }) {
+  switch (rota) {
+    case 'associados':
+      return <Associados u={u} filtroInicial={query.get('s') ?? undefined} />;
+    case 'filiacoes':
+      return <Filiacoes u={u} />;
+    case 'importar':
+      return <Importar u={u} />;
+    case 'oficios':
+      return <Oficios u={u} />;
+    case 'mensagens':
+      return <Mensagens u={u} />;
+    case 'contatos':
+      return <Contatos u={u} />;
+    case 'agenda':
+      return <Agenda u={u} />;
+    case 'noticias':
+      return <NoticiasAdmin u={u} nova={query.get('nova') === '1'} />;
+    case 'parceiros':
+      return <ParceirosAdmin u={u} />;
+    case 'usuarios':
+      return <Usuarios u={u} />;
+    default:
+      return <Painel u={u} />;
+  }
+}

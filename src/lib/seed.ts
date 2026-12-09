@@ -1,0 +1,334 @@
+// Dados de EXEMPLO do modo demonstração. Nomes de associados, CPFs e números são fictícios.
+import type {
+  Associado,
+  Evento,
+  Filiacao,
+  Modelo,
+  Noticia,
+  Oficio,
+  Parceiro,
+  UsuarioEquipe,
+  Aviso,
+  ContatoSite,
+} from './types';
+import { slugify } from './format';
+
+/** Gera um CPF válido e fictício a partir de um número-base. */
+export function cpfFicticio(n: number) {
+  const base = String(100000000 + n * 7919).slice(0, 9).split('').map(Number);
+  const dv = (arr: number[]) => {
+    const s = arr.reduce((acc, d, i) => acc + d * (arr.length + 1 - i), 0);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  const d1 = dv(base);
+  const d2 = dv([...base, d1]);
+  return [...base, d1, d2].join('');
+}
+
+const hoje = new Date();
+const iso = (d: Date) => d.toISOString();
+const diasAtras = (n: number, h = 10) => {
+  const d = new Date(hoje);
+  d.setDate(d.getDate() - n);
+  d.setHours(h, 0, 0, 0);
+  return iso(d);
+};
+const diasFrente = (n: number, h = 9, m = 0) => {
+  const d = new Date(hoje);
+  d.setDate(d.getDate() + n);
+  d.setHours(h, m, 0, 0);
+  return iso(d);
+};
+const dataFrente = (n: number) => diasFrente(n).slice(0, 10);
+const nascHoje = (anos: number) => {
+  const d = new Date(hoje);
+  d.setFullYear(d.getFullYear() - anos);
+  return d.toISOString().slice(0, 10);
+};
+
+const NOMES = [
+  ['Carlos Henrique Souza', 'Souza', '3º Sgt', 'PMMS', '1º BPM'],
+  ['Juliana Pereira Lima', 'Lima', 'Cb', 'PMMS', '10º BPM'],
+  ['Marcos Antônio Rocha', 'Rocha', 'Sd', 'PMMS', 'BPChoque'],
+  ['Rafael Duarte Nunes', 'Nunes', 'Cb', 'CBMMS', '1º GBM'],
+  ['Aline Teixeira Campos', 'Teixeira', 'Sd', 'CBMMS', '2º GBM'],
+  ['Bruno Cardoso Melo', 'Cardoso', 'Sd', 'PMMS', '9º BPM'],
+  ['Fernanda Alves Ribeiro', 'Fernanda', '2º Sgt', 'PMMS', 'BPTran'],
+  ['Diego Martins Costa', 'Martins', 'Cb', 'PMMS', '5º BPM'],
+  ['Patrícia Gomes Silva', 'Patrícia', '1º Sgt', 'CBMMS', '3º GBM'],
+  ['Anderson Luiz Barbosa', 'Barbosa', 'ST', 'PMMS', '1º BPM'],
+  ['Thiago Ramos Freitas', 'Ramos', 'Sd', 'PMMS', 'BPMA'],
+  ['Camila Moreira Dias', 'Moreira', 'Cb', 'PMMS', '6º BPM'],
+  ['Leandro Batista Pires', 'Batista', '3º Sgt', 'CBMMS', '1º GBM'],
+  ['Vanessa Cristina Rocha', 'Vanessa', 'Sd', 'PMMS', 'BPChoque'],
+  ['Rodrigo Fernandes Lopes', 'Fernandes', '2º Sgt', 'PMMS', '2º BPM'],
+  ['Eduardo Santos Araújo', 'Araújo', 'Cb', 'CBMMS', '4º GBM'],
+  ['Gabriela Nascimento', 'Gabriela', 'Sd', 'PMMS', '3º BPM'],
+  ['Paulo Roberto Vieira', 'Vieira', 'ST', 'PMMS', 'BPRv'],
+  ['Luciana Farias Mendes', 'Farias', '1º Sgt', 'PMMS', '1º BPM'],
+  ['Marcelo Tavares Cunha', 'Tavares', 'Cb', 'PMMS', '7º BPM'],
+  ['Simone Andrade Prado', 'Simone', 'Sd', 'CBMMS', '2º GBM'],
+  ['José Carlos Monteiro', 'Monteiro', '3º Sgt', 'PMMS', '4º BPM'],
+] as const;
+
+function associados(): Associado[] {
+  return NOMES.map(([nome, guerra, grad, corp, unid], i) => {
+    const situacao: Associado['situacao'] = i === 5 || i === 13 ? 'inadimplente' : i === 17 ? 'licenciado' : 'ativo';
+    const nasc = i === 1 ? nascHoje(34) : i === 9 ? nascHoje(48) : `19${80 + (i % 18)}-0${(i % 9) + 1}-${10 + (i % 18)}`;
+    return {
+      id: `a${i + 1}`,
+      nome,
+      nome_guerra: guerra,
+      cpf: cpfFicticio(i + 11),
+      matricula: String(100200 + i * 37),
+      graduacao: grad,
+      corporacao: corp,
+      unidade: unid,
+      situacao_funcional: i === 17 ? 'reserva' : 'ativa',
+      nascimento: nasc,
+      telefone: `679${String(91000000 + i * 12345).slice(0, 8)}`,
+      email: `${slugify(nome).split('-')[0]}${i}@exemplo.com`,
+      cidade: i % 4 === 0 ? 'Dourados' : i % 5 === 0 ? 'Três Lagoas' : 'Campo Grande',
+      forma_pagamento: i % 9 === 0 ? 'pix' : i % 11 === 0 ? 'boleto' : 'econsig',
+      mensalidade: 40,
+      situacao,
+      filiado_em: `20${15 + (i % 11)}-0${(i % 8) + 1}-15`,
+      numero_carteirinha: String(2026000 + i + 1),
+      dependentes:
+        i % 3 === 0
+          ? [
+              { nome: `Ana ${nome.split(' ').pop()}`, parentesco: 'Cônjuge' },
+              { nome: `Pedro ${nome.split(' ').pop()}`, parentesco: 'Filho(a)', nascimento: '2015-03-10' },
+            ]
+          : [],
+      criado_em: diasAtras(300 - i * 10),
+    };
+  });
+}
+
+function filiacoes(): Filiacao[] {
+  return [
+    {
+      id: 'f1',
+      nome: 'Lucas Martins Oliveira',
+      cpf: cpfFicticio(91),
+      matricula: '108771',
+      graduacao: 'Sd',
+      corporacao: 'PMMS',
+      unidade: '5º BPM',
+      situacao_funcional: 'ativa',
+      nascimento: '1998-04-22',
+      telefone: '67991230011',
+      email: 'lucas@exemplo.com',
+      cidade: 'Campo Grande',
+      forma_pagamento: 'econsig',
+      documento_foto: undefined,
+      aceite_estatuto: true,
+      status: 'recebida',
+      criado_em: diasAtras(0, 9),
+    },
+    {
+      id: 'f2',
+      nome: 'Aline Souza Teixeira',
+      cpf: cpfFicticio(92),
+      matricula: '108802',
+      graduacao: 'Cb',
+      corporacao: 'CBMMS',
+      unidade: '2º GBM',
+      situacao_funcional: 'ativa',
+      nascimento: '1993-11-02',
+      telefone: '67991230022',
+      cidade: 'Campo Grande',
+      forma_pagamento: 'pix',
+      aceite_estatuto: true,
+      status: 'recebida',
+      criado_em: diasAtras(1, 15),
+    },
+    {
+      id: 'f3',
+      nome: 'Bruno Henrique Cardoso',
+      cpf: cpfFicticio(93),
+      graduacao: 'Sd',
+      corporacao: 'PMMS',
+      unidade: 'BPChoque',
+      situacao_funcional: 'ativa',
+      telefone: '67991230033',
+      cidade: 'Corumbá',
+      forma_pagamento: 'econsig',
+      aceite_estatuto: true,
+      status: 'recebida',
+      criado_em: diasAtras(1, 18),
+    },
+  ];
+}
+
+const N = (
+  titulo: string,
+  categoria: Noticia['categoria'],
+  dias: number,
+  resumo: string,
+  corpo: string,
+  destaque = false,
+): Noticia => ({
+  id: slugify(titulo).slice(0, 24) + dias,
+  titulo,
+  slug: slugify(titulo),
+  categoria,
+  resumo,
+  corpo,
+  destaque,
+  publicada: true,
+  publicada_em: diasAtras(dias, 11),
+  autor: 'Comunicação ASPRA-MS',
+  criado_em: diasAtras(dias, 11),
+});
+
+function noticias(): Noticia[] {
+  return [
+    N(
+      'Nova parceria: até 50% de desconto no Colégio CR Resultados',
+      'Parceiros',
+      1,
+      'Associados e dependentes têm desconto nas matrículas 2027. Basta apresentar a carteirinha digital.',
+      'A ASPRA-MS firmou nova parceria com o Colégio CR Resultados, com desconto de até 50% nas matrículas de 2027 para associados e dependentes.\n\nPara usar o benefício, apresente a carteirinha digital da ASPRA-MS na secretaria do colégio. As condições completas estão na página de Parceiros.\n\nTexto de exemplo do modo demonstração.',
+      true,
+    ),
+    N(
+      'Vitória do Jurídico: recurso deferido em concurso da PMMS',
+      'Jurídico',
+      3,
+      'A assessoria jurídica da ASPRA-MS obteve o deferimento de recurso administrativo de associado candidato.',
+      'A equipe jurídica da ASPRA-MS acompanhou o caso desde a primeira fase e apresentou recurso administrativo, que foi deferido.\n\nO associado que precisar de orientação pode agendar atendimento pelo aplicativo ou pelo WhatsApp da associação.\n\nTexto de exemplo do modo demonstração.',
+      true,
+    ),
+    N(
+      '4º Sorteio Semanal: concorra a cortesias para o Eco Park Campo Grande',
+      'Eventos',
+      5,
+      'Curta, compartilhe e marque amigos policiais ou bombeiros militares para participar do sorteio exclusivo para associados.',
+      'Mais uma semana de sorteio de cortesias para o Eco Park Campo Grande, parceiro da ASPRA-MS.\n\nComo participar: curta a publicação, compartilhe e marque nos comentários amigos policiais ou bombeiros militares. Quanto mais comentários, maiores as chances.\n\nTexto de exemplo do modo demonstração.',
+    ),
+    N(
+      'ASPRA-MS apresenta demandas dos Bombeiros Militares Temporários ao Comando-Geral',
+      'Representação',
+      12,
+      'Diretoria levou ao Comando-Geral do CBMMS as principais reivindicações da categoria.',
+      'Em reunião no Comando-Geral do Corpo de Bombeiros Militar, a diretoria da ASPRA-MS apresentou as demandas dos bombeiros militares temporários.\n\nA associação seguirá acompanhando o tema e informará os associados sobre cada avanço.\n\nTexto de exemplo do modo demonstração.',
+    ),
+    N(
+      'Você já conhece o Wellhub? Benefício para associados ASPRA-MS',
+      'Parceiros',
+      18,
+      'Academias, estúdios e aplicativos de bem-estar com condições especiais para associados e dependentes.',
+      'O Wellhub dá acesso a uma rede de academias, estúdios e aplicativos de saúde e bem-estar.\n\nAssociados da ASPRA-MS têm condições especiais. Procure a secretaria para ativar o benefício.\n\nTexto de exemplo do modo demonstração.',
+    ),
+    N(
+      'Governo autoriza seletivo interno para o Curso de Habilitação de Oficiais',
+      'Concursos e cursos',
+      25,
+      'Processo seletivo interno do CHO da PMMS e do CBMMS foi autorizado. Veja os próximos passos.',
+      'Foi autorizado o processo seletivo interno para o Curso de Habilitação de Oficiais da PMMS e do CBMMS.\n\nA ASPRA-MS vai divulgar o edital e as datas assim que forem publicados no Diário Oficial.\n\nTexto de exemplo do modo demonstração.',
+    ),
+    N(
+      '6º Arraiaspra Social reúne associados e famílias em Campo Grande',
+      'Eventos',
+      40,
+      'Festa junina da associação teve comidas típicas, música e ação social com a comunidade.',
+      'O 6º Arraiaspra Social reuniu associados, familiares, autoridades e a comunidade na sede da ASPRA-MS.\n\nAgradecemos a todos que participaram e aos parceiros que apoiaram o evento.\n\nTexto de exemplo do modo demonstração.',
+    ),
+    N(
+      'Nota oficial da ASPRA-MS',
+      'Nota oficial',
+      45,
+      'Posicionamento da diretoria sobre tema de interesse dos praças da PM e do CBM de MS.',
+      'A diretoria da ASPRA-MS torna público seu posicionamento institucional.\n\nTexto de exemplo do modo demonstração.',
+    ),
+  ];
+}
+
+function eventos(): Evento[] {
+  return [
+    { id: 'e1', titulo: 'Reunião de diretoria', inicio: diasFrente(0, 9), local: 'Sede', descricao: 'Pauta com 4 itens', agenda: 'diretoria', publico: false, criado_em: diasAtras(3) },
+    { id: 'e2', titulo: 'Audiência no Comando-Geral', inicio: diasFrente(0, 14), local: 'QCG PMMS', descricao: 'Pauta: revisão geral anual', agenda: 'diretoria', publico: false, criado_em: diasAtras(3) },
+    { id: 'e3', titulo: 'Visita ao parceiro Wellhub', inicio: diasFrente(0, 16, 30), local: 'Campo Grande', descricao: 'Renovação do convênio', agenda: 'secretaria', publico: false, criado_em: diasAtras(2) },
+    { id: 'e4', titulo: 'Plantão jurídico na sede', inicio: diasFrente(2, 8), fim: diasFrente(2, 12), local: 'Sede da ASPRA-MS', descricao: 'Atendimento por ordem de chegada.', agenda: 'juridico', publico: true, criado_em: diasAtras(2) },
+    { id: 'e5', titulo: 'Assembleia Geral Ordinária', inicio: diasFrente(9, 19), local: 'Sede da ASPRA-MS', descricao: 'Prestação de contas e assuntos gerais. Edital publicado em Notícias.', agenda: 'diretoria', publico: true, criado_em: diasAtras(5) },
+    { id: 'e6', titulo: 'Confraternização de fim de ano', inicio: diasFrente(12, 18), local: 'Sede da ASPRA-MS', descricao: 'Associados e familiares. Confirme presença pelo WhatsApp.', agenda: 'eventos', publico: true, criado_em: diasAtras(5) },
+  ];
+}
+
+function parceiros(): Parceiro[] {
+  return [
+    { id: 'p1', nome: 'Wellhub', categoria: 'Saúde e bem-estar', desconto: 'Condições especiais', descricao: 'Rede de academias, estúdios e apps de bem-estar.', cidade: 'Todo o MS', ativo: true, contrato_inicio: '2025-12-01', contrato_fim: dataFrente(25), criado_em: diasAtras(200) },
+    { id: 'p2', nome: 'Tênis Clube', categoria: 'Lazer', desconto: 'Até 50% nos planos', descricao: 'Planos associativos para associados e dependentes.', cidade: 'Campo Grande', ativo: true, contrato_inicio: '2026-04-11', contrato_fim: dataFrente(120), criado_em: diasAtras(240) },
+    { id: 'p3', nome: 'Eco Park Campo Grande', categoria: 'Lazer', desconto: 'Cortesias e sorteios', descricao: 'Parque aquático com sorteios semanais para associados.', cidade: 'Campo Grande', ativo: true, contrato_inicio: '2026-10-01', contrato_fim: dataFrente(55), criado_em: diasAtras(60) },
+    { id: 'p4', nome: 'Colégio CR Resultados', categoria: 'Educação', desconto: 'Até 50% na matrícula', descricao: 'Base cívico-militar e metodologia Estudante Líder.', cidade: 'Campo Grande', ativo: true, contrato_inicio: '2026-12-01', contrato_fim: dataFrente(365), criado_em: diasAtras(2) },
+  ];
+}
+
+function oficios(): Oficio[] {
+  const ano = hoje.getFullYear();
+  return [
+    { id: 'o1', numero: 148, ano, destinatario: 'Comandante-Geral do CBMMS', assunto: 'Demandas dos Bombeiros Militares Temporários', corpo: 'Senhor Comandante,\n\nA ASPRA-MS vem, respeitosamente, apresentar as demandas...', setor: 'presidencia', assinante: 'Presidente Ferreira', status: 'enviado', prazo_resposta: dataFrente(4), criado_em: diasAtras(12) },
+    { id: 'o2', numero: 147, ano, destinatario: 'Diretoria de Pessoal da PMMS', assunto: 'Publicação de edital complementar do CFS', corpo: 'Senhor Diretor,\n\n...', setor: 'secretaria', assinante: 'Presidente Ferreira', status: 'respondido', criado_em: diasAtras(30) },
+  ];
+}
+
+function modelos(): Modelo[] {
+  return [
+    { id: 'm1', tipo: 'aniversario', nome: 'Aniversário', texto: 'Olá, {nome}! 🎉 A ASPRA-MS deseja a você um feliz aniversário, com muita saúde, paz e conquistas. Conte sempre com a gente! ASPRA somos todos nós.' },
+    { id: 'm2', tipo: 'cobranca', nome: 'Mensalidade em aberto', texto: 'Olá, {nome}! Tudo bem? Aqui é a secretaria da ASPRA-MS. Identificamos a mensalidade de {mes} em aberto. Para manter seus benefícios (jurídico e parceiros), você pode pagar pelo Pix da associação. Qualquer dúvida, estamos à disposição.' },
+    { id: 'm3', tipo: 'boas_vindas', nome: 'Boas-vindas', texto: 'Seja bem-vindo(a) à ASPRA-MS, {nome}! Sua filiação foi aprovada. Acesse a Área do Associado com seu CPF para ver a carteirinha digital e os parceiros. ASPRA somos todos nós.' },
+    { id: 'm4', tipo: 'evento', nome: 'Convite para evento', texto: 'Olá, {nome}! A ASPRA-MS convida você para {evento}. Confirme sua presença respondendo esta mensagem.' },
+  ];
+}
+
+function usuarios(): UsuarioEquipe[] {
+  const c = diasAtras(100);
+  return [
+    { id: 'u1', nome: 'Ferreira', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
+    { id: 'u2', nome: 'Subtenente Neves', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
+    { id: 'u3', nome: 'Rodrigo Haynan Passos Amaral', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
+    { id: 'u4', nome: 'Secretaria ASPRA', cpf: cpfFicticio(4), cargo: 'Secretária', setor: 'secretaria', admin: false, ativo: true, criado_em: c },
+    { id: 'u5', nome: 'Tesouraria ASPRA', cpf: cpfFicticio(5), cargo: 'Diretor Financeiro', setor: 'financeiro', admin: false, ativo: true, criado_em: c },
+    { id: 'u6', nome: 'Conselho Fiscal', cpf: cpfFicticio(6), cargo: 'Conselheiro', setor: 'conselho_fiscal', admin: false, ativo: true, criado_em: c },
+  ];
+}
+
+function avisos(): Aviso[] {
+  return [
+    { id: 'av1', titulo: 'Assembleia Geral Ordinária', texto: 'Participe! Prestação de contas e assuntos gerais na sede.', publico: 'associados', criado_em: diasAtras(1) },
+    { id: 'av2', titulo: 'Plantão jurídico', texto: 'Nesta semana, plantão jurídico presencial na sede, das 8h às 12h.', publico: 'associados', criado_em: diasAtras(2) },
+  ];
+}
+
+function contatos(): ContatoSite[] {
+  return [
+    { id: 'c1', nome: 'Sd. Ricardo Alves', telefone: '67991112233', assunto: 'Filiação', mensagem: 'Gostaria de saber se dependente pode usar o Tênis Clube.', lida: false, criado_em: diasAtras(0, 8) },
+  ];
+}
+
+export function seed(): Record<string, unknown[]> {
+  return {
+    associados: associados(),
+    filiacoes: filiacoes(),
+    noticias: noticias(),
+    eventos: eventos(),
+    parceiros: parceiros(),
+    oficios: oficios(),
+    modelos: modelos(),
+    usuarios_equipe: usuarios(),
+    avisos: avisos(),
+    contatos_site: contatos(),
+    auditoria: [],
+  };
+}
+
+/** Contas de exemplo mostradas na tela de login da demonstração. */
+export const CONTAS_DEMO = [
+  { rotulo: 'Presidente (admin)', cpf: cpfFicticio(1) },
+  { rotulo: 'Secretaria', cpf: cpfFicticio(4) },
+  { rotulo: 'Financeiro', cpf: cpfFicticio(5) },
+  { rotulo: 'Associado', cpf: cpfFicticio(12) },
+];

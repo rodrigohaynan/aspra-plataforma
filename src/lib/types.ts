@@ -1,0 +1,210 @@
+// Tipos das tabelas da plataforma. Os nomes batem com as tabelas do Supabase
+// (supabase/migrations/0001_plataforma.sql) e com as chaves do modo demonstração.
+
+export type Situacao = 'ativo' | 'pendente' | 'inadimplente' | 'licenciado' | 'desligado' | 'falecido';
+export type FormaPagamento = 'econsig' | 'pix' | 'boleto';
+
+export interface Dependente {
+  nome: string;
+  parentesco: string;
+  nascimento?: string;
+  cpf?: string;
+}
+
+export interface Associado {
+  id: string;
+  nome: string;
+  nome_guerra?: string;
+  cpf: string;
+  matricula?: string;
+  graduacao?: string; // Sd, Cb, 3º Sgt...
+  corporacao?: 'PMMS' | 'CBMMS';
+  unidade?: string; // batalhão / unidade
+  situacao_funcional?: 'ativa' | 'reserva' | 'reformado' | 'pensionista';
+  nascimento?: string;
+  telefone?: string;
+  email?: string;
+  cidade?: string;
+  endereco?: string;
+  forma_pagamento?: FormaPagamento;
+  mensalidade?: number;
+  situacao: Situacao;
+  filiado_em?: string;
+  numero_carteirinha?: string;
+  dependentes?: Dependente[];
+  observacoes?: string;
+  foto?: string;
+  criado_em: string;
+  atualizado_em?: string;
+}
+
+export interface Filiacao {
+  id: string;
+  nome: string;
+  cpf: string;
+  matricula?: string;
+  graduacao?: string;
+  corporacao?: 'PMMS' | 'CBMMS';
+  unidade?: string;
+  situacao_funcional?: string;
+  nascimento?: string;
+  telefone: string;
+  email?: string;
+  cidade?: string;
+  endereco?: string;
+  forma_pagamento: FormaPagamento;
+  documento_foto?: string;
+  aceite_estatuto: boolean;
+  status: 'recebida' | 'aprovada' | 'recusada';
+  motivo?: string;
+  criado_em: string;
+}
+
+export const CATEGORIAS_NOTICIA = [
+  'Institucional',
+  'Jurídico',
+  'Representação',
+  'Eventos',
+  'Parceiros',
+  'Concursos e cursos',
+  'Nota oficial',
+  'Editais',
+] as const;
+export type CategoriaNoticia = (typeof CATEGORIAS_NOTICIA)[number];
+
+export interface Noticia {
+  id: string;
+  titulo: string;
+  slug: string;
+  categoria: CategoriaNoticia;
+  resumo: string;
+  corpo: string;
+  imagem?: string;
+  autor?: string;
+  destaque?: boolean;
+  publicada: boolean;
+  publicada_em: string;
+  legenda_social?: string;
+  criado_em: string;
+}
+
+export interface Evento {
+  id: string;
+  titulo: string;
+  inicio: string; // ISO data-hora
+  fim?: string;
+  local?: string;
+  descricao?: string;
+  agenda: 'diretoria' | 'secretaria' | 'juridico' | 'eventos';
+  publico: boolean; // aparece na agenda do site
+  pauta?: string;
+  ata?: string;
+  criado_em: string;
+}
+
+export interface Parceiro {
+  id: string;
+  nome: string;
+  categoria: string;
+  desconto: string;
+  descricao?: string;
+  cidade?: string;
+  telefone?: string;
+  site?: string;
+  logo?: string;
+  contrato_inicio?: string;
+  contrato_fim?: string;
+  ativo: boolean;
+  criado_em: string;
+}
+
+export interface Oficio {
+  id: string;
+  numero: number;
+  ano: number;
+  destinatario: string;
+  cargo_destinatario?: string;
+  assunto: string;
+  corpo: string;
+  setor: string;
+  assinante: string;
+  prazo_resposta?: string;
+  status: 'rascunho' | 'enviado' | 'respondido';
+  criado_em: string;
+}
+
+export interface Aviso {
+  id: string;
+  titulo: string;
+  texto: string;
+  publico: 'associados' | 'equipe';
+  criado_em: string;
+}
+
+export interface ContatoSite {
+  id: string;
+  nome: string;
+  telefone?: string;
+  email?: string;
+  assunto: string;
+  mensagem: string;
+  lida: boolean;
+  criado_em: string;
+}
+
+export interface Modelo {
+  id: string;
+  tipo: 'aniversario' | 'cobranca' | 'boas_vindas' | 'evento' | 'livre';
+  nome: string;
+  texto: string;
+}
+
+export const SETORES = [
+  { id: 'presidencia', nome: 'Presidência', cor: '#10293f' },
+  { id: 'vice', nome: 'Vice-presidência', cor: '#264b73' },
+  { id: 'secretaria', nome: 'Secretaria', cor: '#1f9d55' },
+  { id: 'financeiro', nome: 'Financeiro', cor: '#0f7b8a' },
+  { id: 'administrativo', nome: 'Administrativo', cor: '#6b7a8f' },
+  { id: 'juridico', nome: 'Jurídico', cor: '#7a4bd1' },
+  { id: 'eventos', nome: 'Eventos', cor: '#e0891a' },
+  { id: 'mulheres', nome: 'Mulheres', cor: '#d14b8f' },
+  { id: 'conselho_fiscal', nome: 'Conselho Fiscal', cor: '#8a6d1f' },
+] as const;
+export type SetorId = (typeof SETORES)[number]['id'];
+
+export const MODULOS = [
+  { id: 'painel', nome: 'Visão geral' },
+  { id: 'associados', nome: 'Associados' },
+  { id: 'importar', nome: 'Importar planilhas' },
+  { id: 'filiacoes', nome: 'Filiações do site' },
+  { id: 'noticias', nome: 'Notícias e redes' },
+  { id: 'agenda', nome: 'Agendas' },
+  { id: 'oficios', nome: 'Ofícios' },
+  { id: 'parceiros', nome: 'Parceiros' },
+  { id: 'mensagens', nome: 'Mensagens prontas' },
+  { id: 'contatos', nome: 'Fale conosco' },
+  { id: 'usuarios', nome: 'Usuários e acessos' },
+] as const;
+export type ModuloId = (typeof MODULOS)[number]['id'];
+export type Nivel = 'editar' | 'ver' | 'nenhum';
+
+export interface UsuarioEquipe {
+  id: string;
+  nome: string;
+  cpf: string;
+  cargo: string;
+  setor: SetorId;
+  admin: boolean;
+  ativo: boolean;
+  permissoes?: Partial<Record<ModuloId, Nivel>>;
+  criado_em: string;
+}
+
+export interface RegistroAuditoria {
+  id: string;
+  quem: string;
+  acao: string;
+  tabela: string;
+  registro?: string;
+  criado_em: string;
+}

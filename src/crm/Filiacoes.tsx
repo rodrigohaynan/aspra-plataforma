@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { Check, MessageCircle, X } from 'lucide-react';
+import { flash, Modal, Situacao, Vazio } from '../components/ui';
+import { podeEditar } from '../lib/auth';
+import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink } from '../lib/format';
+import { linkDocumento, save, useTable } from '../lib/store';
+import type { Associado, Filiacao, Modelo, UsuarioEquipe } from '../lib/types';
+import { Barra } from './Layout';
+
+export function Filiacoes({ u }: { u: UsuarioEquipe }) {
+  const { rows } = useTable<Filiacao>('filiacoes');
+  const { rows: assoc } = useTable<Associado>('associados');
+  const { rows: modelos } = useTable<Modelo>('modelos');
+  const [aba, setAba] = useState<'recebida' | 'aprovada' | 'recusada'>('recebida');
+  const [sel, setSel] = useState<Filiacao | null>(null);
+  const pode = podeEditar(u, 'filiacoes');
+  const lista = rows.filter((f) => f.status === aba);
+
+  const aprovar = async (f: Filiacao) => {
+    const cpf = onlyDigits(f.cpf);
+    const ja = assoc.find((a) => onlyDigits(a.cpf) === cpf);
+    try {
+      const prox = String(Math.max(2026000, ...assoc.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
+      await save<Partial<Associado>>(
+        'associados',
+        {
+          ...(ja ?? {}),
+          nome: f.nome,
+          cpf,
+          matricula: f.matricula,
+          graduacao: f.graduacao,
+          corporacao: f.corporacao,
+          unidade: f.unidade,
+          situacao_funcional: f.situacao_funcional as Associado['situacao_funcional'],
+          nascimento: f.nascimento,
+          telefone: f.telefone,
+          email: f.email,
+          cidade: f.cidade,
+          endereco: f.endereco,
+          forma_pagamento: f.forma_pagamento,
+          mensalidade: ja?.mensalidade ?? 40,
+          situacao: 'ativo',
+          filiado_em: todayIso(),
+          numero_carteirinha: ja?.numero_carteirinha ?? prox,
+          dependentes: ja?.dependentes ?? [],
+        },
+        u.nome,
+      );
+      await save('filiacoes', { ...f, status: 'aprovada' }, u.nome);
+      flash(ja ? 'Filiação aprovada e cadastro existente atualizado.' : 'Filiação aprovada. Associado incluído no cadastro.');
+      const texto = (modelos.find((m) => m.tipo === 'boas_vindas')?.texto ?? 'Bem-vindo(a) à ASPRA-MS, {nome}!').replace('{nome}', f.nome.split(' ')[0]);
+      window.open(waLink(f.telefone, texto), '_blank');
+      setSel(null);
+    } catch (e) {
+      flash(errMsg(e), true);
+    }
+  };
+  const recusar = async (f: Filiacao) => {
+    const motivo = prompt('Motivo da recusa (fica registrado):');
+    if (motivo === null) return;
+    await save('filiacoes', { ...f, status: 'recusada', motivo }, u.nome);
+    flash('Filiação recusada.');
+    setSel(null);
+  };
+
+  return (
+    <>
+      <Barra titulo="Filiações pelo site" sub="Pedidos feitos no formulário online. Ao aprovar, o associado entra no cadastro único." />
+      <div className="seg" style={{ marginBottom: 16 }}>
+        {(['recebida', 'aprovada', 'recusada'] as const).map((s) => (
+          <button key={s} className={aba === s ? 'ativo' : ''} onClick={() => setAba(s)}>
+            {s === 'recebida' ? 'Aguardando' : s === 'aprovada' ? 'Aprovadas' : 'Recusadas'} ({rows.filter((f) => f.status === s).length})
+          </button>
+        ))}
+      </div>
+      <div className="bloco">
+        <div className="tabela-wrap">
+          <table className="tabela">
+            <thead><tr><th>Nome</th><th>CPF</th><th>Unidade</th><th>Pagamento</th><th>Recebida</th><th>Documento</th></tr></thead>
+            <tbody>
+              {lista.map((f) => (
+                <tr key={f.id} className="clicavel" onClick={() => setSel(f)}>
+                  <td><b>{f.graduacao} {f.nome}</b><br /><small className="muted">{f.corporacao} · {f.cidade}</small></td>
+                  <td>{maskCpf(f.cpf)}</td>
+                  <td>{f.unidade}</td>
+                  <td>{f.forma_pagamento === 'econsig' ? 'Econsig' : f.forma_pagamento.toUpperCase()}</td>
+                  <td>{fmtDate(f.criado_em)} {fmtTime(f.criado_em)}</td>
+                  <td>{f.documento_foto ? <span className="tag verde">Enviado</span> : <span className="tag laranja">Falta</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!lista.length && <Vazio>Nada por aqui.</Vazio>}
+        </div>
+      </div>
+      {sel && (
+        <Modal
+          titulo={sel.nome}
+          onClose={() => setSel(null)}
+          base={
+            <>
+              <a className="btn" style={{ marginRight: 'auto' }} href={waLink(sel.telefone, `Olá, ${sel.nome.split(' ')[0]}! Aqui é a secretaria da ASPRA-MS, sobre o seu pedido de filiação.`)} target="_blank" rel="noreferrer">
+                <MessageCircle size={15} /> WhatsApp
+              </a>
+              {pode && sel.status === 'recebida' && (
+                <>
+                  <button className="btn perigo" onClick={() => recusar(sel)}><X size={15} /> Recusar</button>
+                  <button className="btn primario" onClick={() => aprovar(sel)}><Check size={15} /> Aprovar filiação</button>
+                </>
+              )}
+            </>
+          }
+        >
+          <div className="grade g2">
+            <div className="lista-simples">
+              <div><span className="muted" style={{ width: 120 }}>Situação</span><Situacao s={sel.status} /></div>
+              <div><span className="muted" style={{ width: 120 }}>CPF</span>{maskCpf(sel.cpf)}</div>
+              <div><span className="muted" style={{ width: 120 }}>Nascimento</span>{fmtDate(sel.nascimento)}</div>
+              <div><span className="muted" style={{ width: 120 }}>Corporação</span>{sel.corporacao} · {sel.graduacao}</div>
+              <div><span className="muted" style={{ width: 120 }}>Matrícula</span>{sel.matricula || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Unidade</span>{sel.unidade || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>WhatsApp</span>{maskPhone(sel.telefone)}</div>
+              <div><span className="muted" style={{ width: 120 }}>E-mail</span>{sel.email || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Endereço</span>{[sel.endereco, sel.cidade].filter(Boolean).join(' · ')}</div>
+              <div><span className="muted" style={{ width: 120 }}>Pagamento</span>{sel.forma_pagamento}</div>
+              {sel.motivo && <div><span className="muted" style={{ width: 120 }}>Motivo</span>{sel.motivo}</div>}
+            </div>
+            <div>
+              {sel.documento_foto ? (
+                <Documento refArq={sel.documento_foto} />
+              ) : (
+                <div className="upload" style={{ cursor: 'default' }}><b>Sem foto do documento</b><small className="muted">Peça pelo WhatsApp antes de aprovar.</small></div>
+              )}
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function Documento({ refArq }: { refArq: string }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    linkDocumento(refArq).then(setUrl).catch(() => setUrl(''));
+  }, [refArq]);
+  if (!url) return <div className="upload" style={{ cursor: 'default' }}>Abrindo documento…</div>;
+  return (
+    <a href={url} target="_blank" rel="noreferrer">
+      <img src={url} alt="Documento" style={{ borderRadius: 12, border: '1px solid var(--linha)' }} />
+    </a>
+  );
+}

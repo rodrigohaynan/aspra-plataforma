@@ -1,0 +1,144 @@
+// Login único por CPF e senha. O sistema descobre sozinho se a pessoa é da equipe
+// (e de qual setor) ou associado.
+import { useEffect, useState } from 'react';
+import { DEMO, list, supabase } from './store';
+import { onlyDigits } from './format';
+import type { Associado, ModuloId, Nivel, SetorId, UsuarioEquipe } from './types';
+
+export type Sessao =
+  | { tipo: 'equipe'; usuario: UsuarioEquipe }
+  | { tipo: 'associado'; associado: Associado };
+
+/** Senha das contas de exemplo do modo demonstração. */
+export const SENHA_DEMO = 'aspra2026';
+const KEY = 'aspra-plataforma-sessao';
+
+/** No Supabase, o CPF vira um e-mail técnico de login; o e-mail real fica no cadastro. */
+export const emailDeLogin = (cpf: string) => `${onlyDigits(cpf)}@login.asprams.com.br`;
+
+let atual: Sessao | null = null;
+const subs = new Set<(s: Sessao | null) => void>();
+function set(s: Sessao | null) {
+  atual = s;
+  if (DEMO) {
+    if (s) localStorage.setItem(KEY, JSON.stringify(s));
+    else localStorage.removeItem(KEY);
+  }
+  subs.forEach((f) => f(s));
+}
+
+async function carregarConta(): Promise<Sessao | null> {
+  if (DEMO) {
+    const raw = localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as Sessao) : null;
+  }
+  const { data } = await supabase!.auth.getSession();
+  if (!data.session) return null;
+  const { data: conta, error } = await supabase!.rpc('minha_conta');
+  if (error || !conta) return null;
+  return conta as Sessao;
+}
+
+export async function entrar(cpf: string, senha: string): Promise<Sessao> {
+  const d = onlyDigits(cpf);
+  if (DEMO) {
+    if (senha !== SENHA_DEMO) throw new Error('CPF ou senha incorretos.');
+    const equipe = (await list<UsuarioEquipe>('usuarios_equipe')).find((u) => u.cpf === d && u.ativo);
+    if (equipe) {
+      const s: Sessao = { tipo: 'equipe', usuario: equipe };
+      set(s);
+      return s;
+    }
+    const assoc = (await list<Associado>('associados')).find((a) => onlyDigits(a.cpf) === d);
+    if (assoc) {
+      const s: Sessao = { tipo: 'associado', associado: assoc };
+      set(s);
+      return s;
+    }
+    throw new Error('CPF ou senha incorretos.');
+  }
+  const { error } = await supabase!.auth.signInWithPassword({ email: emailDeLogin(d), password: senha });
+  if (error) throw new Error('CPF ou senha incorretos.');
+  const s = await carregarConta();
+  if (!s) {
+    await supabase!.auth.signOut();
+    throw new Error('Seu acesso ainda não foi liberado. Fale com a secretaria.');
+  }
+  set(s);
+  return s;
+}
+
+export async function sair() {
+  if (!DEMO) await supabase!.auth.signOut();
+  set(null);
+}
+
+export function useSessao() {
+  const [s, setS] = useState<Sessao | null>(atual);
+  const [pronto, setPronto] = useState(atual !== null);
+  useEffect(() => {
+    subs.add(setS);
+    if (!pronto)
+      carregarConta()
+        .then((c) => {
+          atual = c;
+          setS(c);
+        })
+        .finally(() => setPronto(true));
+    return () => {
+      subs.delete(setS);
+    };
+  }, [pronto]);
+  return { sessao: s, pronto };
+}
+
+// ---------- permissões por setor ----------
+type Padrao = Partial<Record<ModuloId, Nivel>>;
+const TUDO: Padrao = {
+  painel: 'editar',
+  associados: 'editar',
+  importar: 'editar',
+  filiacoes: 'editar',
+  noticias: 'editar',
+  agenda: 'editar',
+  oficios: 'editar',
+  parceiros: 'editar',
+  mensagens: 'editar',
+  contatos: 'editar',
+  usuarios: 'ver',
+};
+export const PADRAO_SETOR: Record<SetorId, Padrao> = {
+  presidencia: TUDO,
+  vice: TUDO,
+  secretaria: { ...TUDO, painel: 'ver', usuarios: 'nenhum' },
+  financeiro: {
+    painel: 'ver',
+    associados: 'ver',
+    importar: 'editar',
+    filiacoes: 'ver',
+    agenda: 'ver',
+    oficios: 'ver',
+    parceiros: 'ver',
+    mensagens: 'editar',
+  },
+  administrativo: {
+    painel: 'ver',
+    associados: 'ver',
+    agenda: 'editar',
+    oficios: 'editar',
+    parceiros: 'editar',
+    contatos: 'editar',
+    noticias: 'ver',
+  },
+  juridico: { painel: 'ver', associados: 'ver', agenda: 'editar', noticias: 'editar', oficios: 'ver' },
+  eventos: { painel: 'ver', agenda: 'editar', noticias: 'editar', parceiros: 'ver', mensagens: 'editar' },
+  mulheres: { painel: 'ver', agenda: 'editar', noticias: 'editar', mensagens: 'ver' },
+  conselho_fiscal: { painel: 'ver', associados: 'ver', agenda: 'ver', oficios: 'ver', parceiros: 'ver' },
+};
+
+export function nivel(u: UsuarioEquipe, m: ModuloId): Nivel {
+  if (u.admin) return 'editar';
+  return u.permissoes?.[m] ?? PADRAO_SETOR[u.setor]?.[m] ?? 'nenhum';
+}
+export const podeVer = (u: UsuarioEquipe, m: ModuloId) => nivel(u, m) !== 'nenhum';
+export const podeEditar = (u: UsuarioEquipe, m: ModuloId) => nivel(u, m) === 'editar';

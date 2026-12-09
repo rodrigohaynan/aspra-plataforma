@@ -1,0 +1,15 @@
+{
+  "name": "ASPRA-MS",
+  "short_name": "ASPRA-MS",
+  "description": "Associados e equipe da ASPRA-MS: carteirinha, avisos, parceiros e gestão.",
+  "start_url": "./#/associado",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06401f",
+  "theme_color": "#06401f",
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

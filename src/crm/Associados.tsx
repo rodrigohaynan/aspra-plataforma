@@ -1,0 +1,249 @@
+import { useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
+import { Download, IdCard, MessageCircle, Plus, Search, Trash2 } from 'lucide-react';
+import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
+import { podeEditar } from '../lib/auth';
+import { errMsg, fmtDate, fmtMoney, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink } from '../lib/format';
+import { DEMO, remove, save, supabase, useTable } from '../lib/store';
+import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../lib/types';
+import { Carteirinha } from '../site/AreaAssociado';
+import { GRADUACOES } from '../site/Filiacao';
+import { Barra } from './Layout';
+
+const SITUACOES: Sit[] = ['ativo', 'pendente', 'inadimplente', 'licenciado', 'desligado', 'falecido'];
+
+export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInicial?: string }) {
+  const { rows, loading } = useTable<Associado>('associados');
+  const [q, setQ] = useState('');
+  const [sit, setSit] = useState(filtroInicial ?? '');
+  const [corp, setCorp] = useState('');
+  const [edit, setEdit] = useState<Partial<Associado> | null>(null);
+  const [cart, setCart] = useState<Associado | null>(null);
+  const pode = podeEditar(u, 'associados');
+
+  const lista = useMemo(() => {
+    const nq = normName(q);
+    const dq = onlyDigits(q);
+    return rows
+      .filter((a) => !sit || a.situacao === sit)
+      .filter((a) => !corp || a.corporacao === corp)
+      .filter(
+        (a) =>
+          !q ||
+          normName(a.nome).includes(nq) ||
+          normName(a.nome_guerra ?? '').includes(nq) ||
+          normName(a.unidade ?? '').includes(nq) ||
+          (dq.length >= 3 && (onlyDigits(a.cpf).includes(dq) || (a.matricula ?? '').includes(dq))),
+      )
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+  }, [rows, q, sit, corp]);
+
+  const exportar = () => {
+    const data = lista.map((a) => ({
+      Nome: a.nome,
+      'Nome de guerra': a.nome_guerra,
+      CPF: maskCpf(a.cpf),
+      Matrícula: a.matricula,
+      Graduação: a.graduacao,
+      Corporação: a.corporacao,
+      Unidade: a.unidade,
+      Situação: a.situacao,
+      Pagamento: a.forma_pagamento,
+      Mensalidade: a.mensalidade,
+      Telefone: a.telefone,
+      'E-mail': a.email,
+      Cidade: a.cidade,
+      Nascimento: fmtDate(a.nascimento),
+      'Filiado em': fmtDate(a.filiado_em),
+      Carteirinha: a.numero_carteirinha,
+      Dependentes: (a.dependentes ?? []).map((d) => `${d.nome} (${d.parentesco})`).join('; '),
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Associados');
+    XLSX.writeFile(wb, `associados-aspra-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  return (
+    <>
+      <Barra titulo="Associados" sub={`Cadastro único · ${rows.length} pessoas · ${rows.filter((a) => a.situacao === 'ativo').length} ativas`}>
+        <button className="btn" onClick={exportar}>
+          <Download size={16} /> Excel
+        </button>
+        {pode && (
+          <button className="btn primario" onClick={() => setEdit({ situacao: 'ativo', corporacao: 'PMMS', graduacao: 'Sd', forma_pagamento: 'econsig', mensalidade: 40, dependentes: [] })}>
+            <Plus size={16} /> Novo associado
+          </button>
+        )}
+      </Barra>
+      <div className="bloco">
+        <div className="linha" style={{ marginBottom: 14 }}>
+          <div className="busca" style={{ flex: 1 }}>
+            <Search size={16} className="muted" />
+            <input placeholder="Buscar por nome, CPF, matrícula ou batalhão" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <select className="input" style={{ width: 170 }} value={sit} onChange={(e) => setSit(e.target.value)}>
+            <option value="">Todas as situações</option>
+            {SITUACOES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <select className="input" style={{ width: 140 }} value={corp} onChange={(e) => setCorp(e.target.value)}>
+            <option value="">PM e CBM</option>
+            <option value="PMMS">PMMS</option>
+            <option value="CBMMS">CBMMS</option>
+          </select>
+        </div>
+        {loading ? <Vazio>Carregando…</Vazio> : (
+          <div className="tabela-wrap">
+            <table className="tabela">
+              <thead>
+                <tr><th>Nome</th><th>CPF</th><th>Matrícula</th><th>Unidade</th><th>Pagamento</th><th>Situação</th><th></th></tr>
+              </thead>
+              <tbody>
+                {lista.map((a) => (
+                  <tr key={a.id} className="clicavel" onClick={() => setEdit(a)}>
+                    <td><b>{a.graduacao} {a.nome}</b>{a.nome_guerra && <><br /><small className="muted">{a.nome_guerra} · {a.corporacao}</small></>}</td>
+                    <td>{maskCpf(a.cpf)}</td>
+                    <td>{a.matricula}</td>
+                    <td>{a.unidade}</td>
+                    <td>{a.forma_pagamento === 'econsig' ? 'Econsig' : a.forma_pagamento?.toUpperCase()}</td>
+                    <td><Situacao s={a.situacao} /></td>
+                    <td onClick={(e) => e.stopPropagation()} style={{ whiteSpace: 'nowrap' }}>
+                      <button className="icone-btn" title="Carteirinha" onClick={() => setCart(a)}><IdCard size={17} /></button>
+                      {a.telefone && <a className="icone-btn" style={{ display: 'inline-grid' }} title="WhatsApp" target="_blank" rel="noreferrer" href={waLink(a.telefone, `Olá, ${a.nome_guerra || a.nome.split(' ')[0]}! Aqui é a ASPRA-MS.`)}><MessageCircle size={17} /></a>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!lista.length && <Vazio>Nenhum associado encontrado.</Vazio>}
+          </div>
+        )}
+      </div>
+      {edit && <AssociadoForm a={edit} pode={pode} u={u} todos={rows} onClose={() => setEdit(null)} />}
+      {cart && (
+        <Modal titulo="Carteirinha digital" onClose={() => setCart(null)} base={<button className="btn primario" onClick={() => window.print()}>Imprimir</button>}>
+          <div className="imprimir" style={{ display: 'grid', placeItems: 'center' }}><Carteirinha a={cart} /></div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; pode: boolean; u: UsuarioEquipe; todos: Associado[]; onClose: () => void }) {
+  const [f, setF] = useState<Partial<Associado>>(a);
+  const [aba, setAba] = useState<'dados' | 'dep'>('dados');
+  const [erro, setErro] = useState('');
+  const [senhaApp, setSenhaApp] = useState('');
+  const up = (p: Partial<Associado>) => setF((x) => ({ ...x, ...p }));
+  const deps = f.dependentes ?? [];
+  const setDep = (i: number, p: Partial<Dependente>) => up({ dependentes: deps.map((d, j) => (j === i ? { ...d, ...p } : d)) });
+
+  const salvar = async () => {
+    const cpf = onlyDigits(f.cpf);
+    if (!f.nome?.trim()) return setErro('Informe o nome.');
+    if (!validCpf(cpf)) return setErro('CPF inválido.');
+    const dup = todos.find((x) => onlyDigits(x.cpf) === cpf && x.id !== f.id);
+    if (dup) return setErro(`Já existe um cadastro com este CPF: ${dup.nome}.`);
+    try {
+      const prox = String(Math.max(2026000, ...todos.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
+      const salvo = await save<Partial<Associado>>('associados', { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, atualizado_em: nowIso() }, u.nome);
+      if (!DEMO && senhaApp) {
+        const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha: senhaApp, associado_id: salvo.id } });
+        if (error) throw error;
+      }
+      flash('Associado salvo.');
+      onClose();
+    } catch (e) {
+      setErro(errMsg(e));
+    }
+  };
+  const excluir = async () => {
+    if (!f.id || !confirm(`Excluir ${f.nome} do cadastro? Prefira marcar como "desligado" para manter o histórico.`)) return;
+    await remove('associados', f.id, u.nome);
+    flash('Cadastro excluído.');
+    onClose();
+  };
+
+  return (
+    <Modal
+      titulo={f.id ? f.nome ?? 'Associado' : 'Novo associado'}
+      onClose={onClose}
+      largo
+      base={
+        <>
+          {f.id && pode && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={excluir}><Trash2 size={15} /> Excluir</button>}
+          <button className="btn" onClick={onClose}>Cancelar</button>
+          {pode && <button className="btn primario" onClick={salvar}>Salvar</button>}
+        </>
+      }
+    >
+      <div className="seg" style={{ marginBottom: 18 }}>
+        <button className={aba === 'dados' ? 'ativo' : ''} onClick={() => setAba('dados')}>Dados</button>
+        <button className={aba === 'dep' ? 'ativo' : ''} onClick={() => setAba('dep')}>Dependentes ({deps.length})</button>
+      </div>
+      <fieldset disabled={!pode} style={{ border: 0, padding: 0, margin: 0 }}>
+        {aba === 'dados' ? (
+          <div className="grade g3">
+            <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
+            <Campo label="Nome de guerra"><input value={f.nome_guerra ?? ''} onChange={(e) => up({ nome_guerra: e.target.value })} /></Campo>
+            <Campo label="CPF"><input value={maskCpf(f.cpf ?? '')} onChange={(e) => up({ cpf: e.target.value })} /></Campo>
+            <Campo label="Matrícula"><input value={f.matricula ?? ''} onChange={(e) => up({ matricula: e.target.value })} /></Campo>
+            <Campo label="Nascimento"><input type="date" value={f.nascimento ?? ''} onChange={(e) => up({ nascimento: e.target.value })} /></Campo>
+            <Campo label="Corporação">
+              <select value={f.corporacao} onChange={(e) => up({ corporacao: e.target.value as Associado['corporacao'] })}><option>PMMS</option><option>CBMMS</option></select>
+            </Campo>
+            <Campo label="Graduação">
+              <select value={f.graduacao} onChange={(e) => up({ graduacao: e.target.value })}>{GRADUACOES.map((g) => <option key={g}>{g}</option>)}</select>
+            </Campo>
+            <Campo label="Unidade / batalhão"><input value={f.unidade ?? ''} onChange={(e) => up({ unidade: e.target.value })} /></Campo>
+            <Campo label="Situação funcional">
+              <select value={f.situacao_funcional ?? 'ativa'} onChange={(e) => up({ situacao_funcional: e.target.value as Associado['situacao_funcional'] })}>
+                <option value="ativa">Ativa</option><option value="reserva">Reserva</option><option value="reformado">Reformado</option><option value="pensionista">Pensionista</option>
+              </select>
+            </Campo>
+            <Campo label="WhatsApp"><input value={maskPhone(f.telefone ?? '')} onChange={(e) => up({ telefone: e.target.value })} /></Campo>
+            <Campo label="E-mail"><input type="email" value={f.email ?? ''} onChange={(e) => up({ email: e.target.value })} /></Campo>
+            <Campo label="Cidade"><input value={f.cidade ?? ''} onChange={(e) => up({ cidade: e.target.value })} /></Campo>
+            <Campo label="Endereço" className="col2"><input value={f.endereco ?? ''} onChange={(e) => up({ endereco: e.target.value })} /></Campo>
+            <Campo label="Situação na associação">
+              <select value={f.situacao} onChange={(e) => up({ situacao: e.target.value as Sit })}>{SITUACOES.map((s) => <option key={s}>{s}</option>)}</select>
+            </Campo>
+            <Campo label="Forma de pagamento">
+              <select value={f.forma_pagamento} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
+                <option value="econsig">Econsig (folha)</option><option value="pix">Pix</option><option value="boleto">Boleto</option>
+              </select>
+            </Campo>
+            <Campo label="Mensalidade (R$)" dica={fmtMoney(f.mensalidade)}><input type="number" step="0.01" value={f.mensalidade ?? ''} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
+            <Campo label="Filiado em"><input type="date" value={f.filiado_em ?? ''} onChange={(e) => up({ filiado_em: e.target.value })} /></Campo>
+            <Campo label="Observações" className="col2"><input value={f.observacoes ?? ''} onChange={(e) => up({ observacoes: e.target.value })} /></Campo>
+            {!DEMO && (
+              <Campo label="Senha do app (acesso do associado)" dica="Defina para o primeiro acesso; o associado entra com CPF e esta senha">
+                <input type="password" value={senhaApp} onChange={(e) => setSenhaApp(e.target.value)} autoComplete="new-password" />
+              </Campo>
+            )}
+            <Campo label="Nº carteirinha" dica="Gerado ao salvar"><input value={f.numero_carteirinha ?? ''} onChange={(e) => up({ numero_carteirinha: e.target.value })} /></Campo>
+          </div>
+        ) : (
+          <div className="grade">
+            {deps.map((d, i) => (
+              <div className="grade g4" key={i} style={{ alignItems: 'end' }}>
+                <Campo label="Nome"><input value={d.nome} onChange={(e) => setDep(i, { nome: e.target.value })} /></Campo>
+                <Campo label="Parentesco">
+                  <select value={d.parentesco} onChange={(e) => setDep(i, { parentesco: e.target.value })}>
+                    {['Cônjuge', 'Companheiro(a)', 'Filho(a)', 'Enteado(a)', 'Pai/Mãe', 'Outro'].map((p) => <option key={p}>{p}</option>)}
+                  </select>
+                </Campo>
+                <Campo label="Nascimento"><input type="date" value={d.nascimento ?? ''} onChange={(e) => setDep(i, { nascimento: e.target.value })} /></Campo>
+                <button className="btn perigo" type="button" onClick={() => up({ dependentes: deps.filter((_, j) => j !== i) })}><Trash2 size={15} /> Remover</button>
+              </div>
+            ))}
+            {!deps.length && <p className="muted">Nenhum dependente cadastrado.</p>}
+            <button className="btn" type="button" style={{ justifySelf: 'start' }} onClick={() => up({ dependentes: [...deps, { nome: '', parentesco: 'Filho(a)' }] })}><Plus size={15} /> Adicionar dependente</button>
+          </div>
+        )}
+      </fieldset>
+      {f.criado_em && <p className="muted peq-txt" style={{ marginTop: 16, marginBottom: 0 }}>Cadastrado em {fmtDate(f.criado_em)}{f.atualizado_em ? ` · atualizado em ${fmtDate(f.atualizado_em)}` : ''}</p>}
+      {erro && <div className="erro" style={{ marginTop: 12 }}>{erro}</div>}
+    </Modal>
+  );
+}

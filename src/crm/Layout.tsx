@@ -1,0 +1,128 @@
+import { useState, type ReactNode } from 'react';
+import {
+  CalendarDays,
+  ExternalLink,
+  FileSpreadsheet,
+  FileText,
+  Globe,
+  Handshake,
+  Inbox,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  MessageSquareText,
+  Scale,
+  ShieldCheck,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { BRASAO } from '../lib/config';
+import { JURIDICO_URL } from '../lib/config';
+import { podeVer, sair } from '../lib/auth';
+import { href } from '../lib/router';
+import { DEMO, resetDemo, useTable } from '../lib/store';
+import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type UsuarioEquipe } from '../lib/types';
+
+const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: string }[] = [
+  { id: 'painel', nome: 'Visão geral', ic: <LayoutDashboard size={18} />, path: '/painel' },
+  { grupo: 'Secretaria', id: 'associados', nome: 'Associados', ic: <Users size={18} />, path: '/painel/associados' },
+  { id: 'filiacoes', nome: 'Filiações do site', ic: <UserPlus size={18} />, path: '/painel/filiacoes' },
+  { id: 'importar', nome: 'Importar planilhas', ic: <FileSpreadsheet size={18} />, path: '/painel/importar' },
+  { id: 'oficios', nome: 'Ofícios', ic: <FileText size={18} />, path: '/painel/oficios' },
+  { id: 'mensagens', nome: 'Mensagens prontas', ic: <MessageSquareText size={18} />, path: '/painel/mensagens' },
+  { id: 'contatos', nome: 'Fale conosco', ic: <Inbox size={18} />, path: '/painel/contatos' },
+  { grupo: 'Diretoria', id: 'agenda', nome: 'Agendas', ic: <CalendarDays size={18} />, path: '/painel/agenda' },
+  { id: 'noticias', nome: 'Notícias e redes', ic: <Megaphone size={18} />, path: '/painel/noticias' },
+  { id: 'parceiros', nome: 'Parceiros', ic: <Handshake size={18} />, path: '/painel/parceiros' },
+  { grupo: 'Administração', id: 'usuarios', nome: 'Usuários e acessos', ic: <ShieldCheck size={18} />, path: '/painel/usuarios' },
+];
+
+export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: string; children: ReactNode }) {
+  const [aberta, setAberta] = useState(false);
+  const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
+  const { rows: contatos } = useTable<ContatoSite>('contatos_site');
+  const badges: Partial<Record<ModuloId, number>> = {
+    filiacoes: filiacoes.filter((f) => f.status === 'recebida').length,
+    contatos: contatos.filter((c) => !c.lida).length,
+  };
+  const setor = SETORES.find((s) => s.id === u.setor);
+  return (
+    <div className="crm">
+      <aside className={'lateral' + (aberta ? ' aberta' : '')} onClick={() => setAberta(false)}>
+        <a className="marca" href={href('/painel')}>
+          <img src={BRASAO} alt="" />
+          <span>
+            <b>ASPRA-MS</b>
+            <small>Painel de gestão</small>
+          </span>
+        </a>
+        <nav>
+          {NAV.filter((n) => podeVer(u, n.id)).map((n) => (
+            <div key={n.id} style={{ display: 'contents' }}>
+              {n.grupo && <div className="grupo">{n.grupo}</div>}
+              <a href={href(n.path)} className={(n.path === '/painel' ? path === '/painel' : path.startsWith(n.path)) ? 'ativo' : ''}>
+                {n.ic} {n.nome}
+                {!!badges[n.id] && <span className="badge">{badges[n.id]}</span>}
+              </a>
+            </div>
+          ))}
+          <div className="grupo">Atalhos</div>
+          <a href={JURIDICO_URL} target="_blank" rel="noreferrer">
+            <Scale size={18} /> Sistema jurídico <ExternalLink size={13} style={{ marginLeft: 'auto' }} />
+          </a>
+          <a href={href('/')} target="_blank" rel="noreferrer">
+            <Globe size={18} /> Ver o site <ExternalLink size={13} style={{ marginLeft: 'auto' }} />
+          </a>
+        </nav>
+        <div className="usuario">
+          <b>{u.nome}</b>
+          {u.cargo} · {setor?.nome}
+          {u.admin && ' · Admin'}
+          <button className="btn peq contorno-claro" style={{ marginTop: 10, width: '100%' }} onClick={() => sair()}>
+            <LogOut size={14} /> Sair
+          </button>
+        </div>
+      </aside>
+      <div className="principal">
+        <div className="crm-topo-mob">
+          <button className="btn peq" onClick={() => setAberta(true)} aria-label="Menu">
+            <Menu size={18} />
+          </button>
+          <b>ASPRA-MS · Painel</b>
+        </div>
+        {DEMO && (
+          <div className="aviso-demo">
+            <b>Modo demonstração.</b> Dados fictícios guardados só neste navegador. Ligue o Supabase para usar com dados reais.
+            <button className="btn peq" onClick={() => confirm('Apagar as alterações e restaurar os exemplos?') && resetDemo()}>
+              Restaurar exemplos
+            </button>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Barra({ titulo, sub, children }: { titulo: string; sub?: string; children?: ReactNode }) {
+  return (
+    <div className="barra">
+      <div>
+        <h1>{titulo}</h1>
+        {sub && <p>{sub}</p>}
+      </div>
+      <div className="linha">{children}</div>
+    </div>
+  );
+}
+
+export function SemAcesso() {
+  return (
+    <div className="bloco vazio">
+      <ShieldCheck size={36} />
+      <h2>Sem acesso a este módulo</h2>
+      <p>Peça liberação a um administrador em Usuários e acessos.</p>
+    </div>
+  );
+}

@@ -1,0 +1,213 @@
+// Camada de dados única. Com VITE_SUPABASE_URL/ANON_KEY configurados, lê e grava
+// no Supabase; sem eles, roda em MODO DEMONSTRAÇÃO, guardando tudo no navegador.
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
+import { seed } from './seed';
+import { nowIso, uid } from './format';
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+export const configured = Boolean(url && key && !url.includes('SEU-PROJETO'));
+export const supabase: SupabaseClient | null = configured
+  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true } })
+  : null;
+export const DEMO = !configured;
+
+export type Tabela =
+  | 'associados'
+  | 'filiacoes'
+  | 'noticias'
+  | 'eventos'
+  | 'parceiros'
+  | 'oficios'
+  | 'avisos'
+  | 'contatos_site'
+  | 'modelos'
+  | 'usuarios_equipe'
+  | 'auditoria';
+
+type Row = { id: string } & Record<string, unknown>;
+
+// ---------- modo demonstração ----------
+const PREFIX = 'aspra-plataforma-demo-v1:';
+function demoRead<T>(t: Tabela): T[] {
+  const raw = localStorage.getItem(PREFIX + t);
+  if (raw) {
+    try {
+      return JSON.parse(raw) as T[];
+    } catch {
+      /* dados corrompidos: volta aos exemplos */
+    }
+  }
+  const rows = (seed()[t] ?? []) as T[];
+  localStorage.setItem(PREFIX + t, JSON.stringify(rows));
+  return rows;
+}
+function demoWrite(t: Tabela, rows: unknown[]) {
+  try {
+    localStorage.setItem(PREFIX + t, JSON.stringify(rows));
+  } catch {
+    throw new Error('O armazenamento do navegador está cheio. Use imagens menores ou restaure os exemplos.');
+  }
+}
+export function resetDemo() {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(PREFIX))
+    .forEach((k) => localStorage.removeItem(k));
+  emit('*');
+}
+
+// ---------- assinaturas para atualizar as telas ----------
+const listeners = new Set<(t: string) => void>();
+function emit(t: string) {
+  listeners.forEach((fn) => fn(t));
+}
+
+const ORDER: Partial<Record<Tabela, string>> = {
+  noticias: 'publicada_em',
+  eventos: 'inicio',
+  associados: 'nome',
+  parceiros: 'nome',
+  oficios: 'numero',
+};
+
+export async function list<T>(t: Tabela): Promise<T[]> {
+  if (DEMO) return demoRead<T>(t);
+  const col = ORDER[t] ?? 'criado_em';
+  const asc = t === 'associados' || t === 'parceiros' || t === 'eventos';
+  const all: T[] = [];
+  // busca em páginas de 1000 (limite padrão do PostgREST)
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase!
+      .from(t)
+      .select('*')
+      .order(col, { ascending: asc })
+      .range(from, from + 999);
+    if (error) throw error;
+    all.push(...((data ?? []) as T[]));
+    if (!data || data.length < 1000) break;
+  }
+  return all;
+}
+
+export async function save<T extends Partial<Row>>(t: Tabela, row: T, quem?: string): Promise<T & Row> {
+  const full = { ...row, id: row.id ?? uid() } as T & Row;
+  if (!row.id && !('criado_em' in full)) (full as Row).criado_em = nowIso();
+  if (DEMO) {
+    const rows = demoRead<Row>(t);
+    const i = rows.findIndex((r) => r.id === full.id);
+    if (t === 'oficios' && i < 0 && !full.numero) {
+      const ano = Number(full.ano) || new Date().getFullYear();
+      const max = Math.max(148, ...rows.filter((r) => r.ano === ano).map((r) => Number(r.numero)));
+      Object.assign(full, { numero: max + 1, ano });
+    }
+    if (i >= 0) rows[i] = { ...rows[i], ...full, atualizado_em: nowIso() };
+    else rows.unshift(full);
+    demoWrite(t, rows);
+    if (quem && t !== 'auditoria') audit(quem, i >= 0 ? 'editou' : 'incluiu', t, full.id);
+  } else {
+    const { data, error } = await supabase!.from(t).upsert(full).select().single();
+    if (error) throw error;
+    Object.assign(full, data);
+  }
+  emit(t);
+  return full;
+}
+
+/** Inserção pública (formulários do site): no Supabase usa insert sem leitura de volta. */
+export async function insertPublic<T extends Partial<Row>>(t: 'filiacoes' | 'contatos_site', row: T) {
+  const full = { ...row, id: uid(), criado_em: nowIso() };
+  if (DEMO) {
+    const rows = demoRead<Row>(t);
+    rows.unshift(full as Row);
+    demoWrite(t, rows);
+  } else {
+    const { error } = await supabase!.from(t).insert(full);
+    if (error) throw error;
+  }
+  emit(t);
+}
+
+export async function saveMany<T extends Partial<Row>>(t: Tabela, rows: T[], quem?: string) {
+  const full = rows.map((r) => ({ ...r, id: r.id ?? uid(), criado_em: (r as Row).criado_em ?? nowIso() }));
+  if (DEMO) {
+    const current = demoRead<Row>(t);
+    const byId = new Map(current.map((r) => [r.id, r]));
+    full.forEach((r) => byId.set(r.id, { ...(byId.get(r.id) ?? {}), ...r } as Row));
+    demoWrite(t, [...byId.values()]);
+    if (quem) audit(quem, `importou ${rows.length} registros`, t);
+  } else {
+    for (let i = 0; i < full.length; i += 500) {
+      const { error } = await supabase!.from(t).upsert(full.slice(i, i + 500));
+      if (error) throw error;
+    }
+  }
+  emit(t);
+}
+
+export async function remove(t: Tabela, id: string, quem?: string) {
+  if (DEMO) {
+    demoWrite(
+      t,
+      demoRead<Row>(t).filter((r) => r.id !== id),
+    );
+    if (quem) audit(quem, 'excluiu', t, id);
+  } else {
+    const { error } = await supabase!.from(t).delete().eq('id', id);
+    if (error) throw error;
+  }
+  emit(t);
+}
+
+function audit(quem: string, acao: string, tabela: string, registro?: string) {
+  const rows = demoRead<Row>('auditoria');
+  rows.unshift({ id: uid(), quem, acao, tabela, registro, criado_em: nowIso() });
+  demoWrite('auditoria', rows.slice(0, 500));
+}
+
+/**
+ * Envia imagem ao Storage. "midia" é público (notícias, parceiros) e devolve a URL;
+ * "documentos" é privado (identidade das filiações) e devolve só o caminho do arquivo.
+ * No modo demonstração mantém o data URL.
+ */
+export async function uploadImagem(dataUrl: string, pasta: string, bucket: 'midia' | 'documentos' = 'midia'): Promise<string> {
+  if (DEMO || !dataUrl.startsWith('data:')) return dataUrl;
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = `${pasta}/${uid()}.jpg`;
+  const { error } = await supabase!.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw error;
+  return bucket === 'midia' ? supabase!.storage.from(bucket).getPublicUrl(path).data.publicUrl : path;
+}
+
+/** Abre um arquivo do bucket privado por link temporário (10 min). */
+export async function linkDocumento(ref: string): Promise<string> {
+  if (DEMO || ref.startsWith('data:') || ref.startsWith('http')) return ref;
+  const { data, error } = await supabase!.storage.from('documentos').createSignedUrl(ref, 600);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+/** Lê uma tabela e acompanha alterações feitas em qualquer tela. */
+export function useTable<T>(t: Tabela) {
+  const [rows, setRows] = useState<T[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>();
+  const reload = useCallback(() => {
+    list<T>(t)
+      .then((r) => {
+        setRows(r);
+        setError(undefined);
+      })
+      .catch((e) => setError(String(e?.message ?? e)))
+      .finally(() => setLoading(false));
+  }, [t]);
+  useEffect(() => {
+    reload();
+    const fn = (changed: string) => (changed === t || changed === '*') && reload();
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  }, [t, reload]);
+  return { rows, loading, error, reload };
+}
