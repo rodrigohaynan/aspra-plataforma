@@ -7,6 +7,7 @@ import { DEMO, miniatura, remove, save, uploadImagem, useTable } from '../lib/st
 import { CATEGORIAS_NOTICIA, type Noticia, type UsuarioEquipe } from '../lib/types';
 import { linkNoticia } from '../site/Noticias';
 import { Barra } from './Layout';
+import { BRASAO } from '../lib/config';
 
 const localInput = (iso?: string) => isoParaCampo(iso || new Date().toISOString());
 
@@ -61,8 +62,8 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
                   return (
                     <tr key={n.id}>
                       <td>
-                        <div style={{ width: 60, height: 40, borderRadius: 8, overflow: 'hidden', background: 'var(--verde-escuro)' }}>
-                          {n.imagem && <img src={miniatura(n.imagem)} loading="lazy" decoding="async" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                        <div style={{ width: 60, height: 40, borderRadius: 8, overflow: 'hidden', background: '#eef2ef' }}>
+                          {n.imagem ? <img src={miniatura(n.imagem)} loading="lazy" decoding="async" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <img src={BRASAO} alt="" className="noticia-sem-foto" />}
                         </div>
                       </td>
                       <td><b>{n.titulo}</b>{n.destaque && <span className="tag ouro" style={{ marginLeft: 6 }}>Destaque</span>}</td>

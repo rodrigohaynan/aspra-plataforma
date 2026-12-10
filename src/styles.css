@@ -1526,3 +1526,25 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .hoje-card small { font-size: 11px; }
   .hoje-bloco { padding: 12px; }
 }
+.noticia-sem-foto { width: 70% !important; height: 70% !important; object-fit: contain !important; margin: 15%; opacity: .55; filter: grayscale(.3); }
+
+/* Associados no celular: cartões em vez de tabela */
+@media (max-width: 640px) {
+  .tabela-assoc thead { display: none; }
+  .tabela-assoc, .tabela-assoc tbody { display: block; }
+  .tabela-wrap:has(.tabela-assoc) { overflow: visible; }
+  .tabela-assoc tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "nome nome nome acao" "sit pag uni uni" "cpf cpf mat mat"; gap: 4px 8px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--linha); }
+  .tabela-assoc td { display: block; padding: 0 !important; border: 0 !important; font-size: 12.5px; min-width: 0; }
+  .tabela-assoc td:nth-child(1) { grid-area: nome; font-size: 14px; line-height: 1.3; }
+  .tabela-assoc td:nth-child(2) { grid-area: cpf; color: var(--cinza); }
+  .tabela-assoc td:nth-child(3) { grid-area: mat; color: var(--cinza); text-align: right; }
+  .tabela-assoc td:nth-child(3)::before { content: 'Mat. '; }
+  .tabela-assoc td:nth-child(4) { grid-area: uni; color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .tabela-assoc td:nth-child(5) { grid-area: pag; color: var(--cinza); }
+  .tabela-assoc td:nth-child(6) { grid-area: sit; }
+  .tabela-assoc td:nth-child(7) { grid-area: acao; align-self: start; }
+}
+@media (max-width: 640px) {
+  .tabela-noticias tr { grid-template-areas: "img tit tit" "img cat sit" "img dat ac"; }
+  .tabela-noticias td:nth-child(6) { margin-top: 0; justify-self: end; flex: none; }
+}

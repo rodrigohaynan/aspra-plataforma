@@ -114,7 +114,7 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
         <p className="muted peq-txt" aria-live="polite">{loading||error?'':lista.length+' cadastro(s) no filtro'}</p>
         {error?<p className="erro" role="alert">{error}</p>:loading ? <Vazio>Carregando…</Vazio> : (
           <div className="tabela-wrap">
-            <table className="tabela">
+            <table className="tabela tabela-assoc">
               <thead>
                 <tr><th>Nome</th><th>CPF</th><th>Matrícula</th><th>Unidade</th><th>Pagamento</th><th>Situação</th><th></th></tr>
               </thead>
