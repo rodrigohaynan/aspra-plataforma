@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, Gavel, IdCard, Landmark, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
@@ -7,6 +8,7 @@ import { NoticiaCard, usePublicadas } from './Noticias';
 import { EventoItem, ParceiroCard } from './Paginas';
 
 export function Home() {
+  const [fotoPronta, setFotoPronta] = useState(false);
   const { noticias } = usePublicadas();
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
   const { rows: eventos } = useTable<Evento>('eventos');
@@ -17,7 +19,9 @@ export function Home() {
     .slice(0, 3);
   return (
     <>
-      <section className="hero hero-inicio">
+      <section className={'hero hero-inicio' + (fotoPronta ? ' hero-com-foto' : '')}>
+        <img className="hero-foto" src="/brand/aspra-hero.webp" alt="" aria-hidden="true" fetchPriority="high" onLoad={() => setFotoPronta(true)} onError={() => setFotoPronta(false)} />
+        <div className="hero-mascara" aria-hidden="true" />
         <div className="cont">
           <div>
             <span className="selo">Filiação 100% online · em 5 minutos</span>
@@ -46,6 +50,7 @@ export function Home() {
             <img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS: União e Justiça" />
           </div>
         </div>
+        {fotoPronta && <small className="hero-foto-legenda">Imagem ilustrativa</small>}
       </section>
 
       <section className="secao">
