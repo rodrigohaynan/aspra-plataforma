@@ -323,7 +323,13 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
 
 @media (max-width: 1320px) {
   .menu { display: none; }
-  .menu.aberto { display: grid; position: absolute; top: 92px; left: 0; right: 0; background: #fff; padding: 12px 20px 20px; box-shadow: 0 20px 30px rgba(0, 0, 0, 0.12); }
+  .menu.aberto { display: grid; position: absolute; top: 92px; left: 0; right: 0; background: #fff; padding: 12px 20px 20px; box-shadow: 0 20px 30px rgba(0, 0, 0, 0.12); max-height: calc(100vh - 92px); max-height: calc(100dvh - 92px); overflow-y: auto; overscroll-behavior: contain; }
+  /* No menu recolhível, os acessos ficam abaixo do próprio botão,
+     no fluxo da navegação, e não ancorados ao extremo direito. */
+  .menu.aberto .entrar-wrap { width: 100%; min-width: 0; }
+  .menu.aberto .entrar-pop { position: static; width: min(100%, 340px); margin-top: 8px; margin-bottom: 4px; border: 1px solid var(--linha); box-shadow: 0 4px 14px rgba(4, 42, 20, .08); }
+  .menu.aberto .entrar-pop a { min-width: 0; white-space: normal; }
+  .menu.aberto .entrar-pop a > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .hamburguer { display: block; }
 }
 @media (max-width: 1000px) {
@@ -349,7 +355,7 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
   .marca-full img { width: 52px; }
   .marca-full b { font-size: 17px; }
   .marca-full small { font-size: 8.2px; max-width: 205px; letter-spacing: 0.2px; }
-  .menu.aberto { top: 80px; }
+  .menu.aberto { top: 80px; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
   .cartoes, .g2, .g3 { grid-template-columns: 1fr; }
   .col2 { grid-column: auto; }
   .topo-info .esconde-mob { display: none; }
