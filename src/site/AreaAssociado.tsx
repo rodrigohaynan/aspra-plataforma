@@ -4,12 +4,13 @@ import { Situacao } from '../components/ui';
 import { CartaoVirtual } from '../components/CartaoSocio';
 import { sair, useSessao } from '../lib/auth';
 import { JURIDICO_URL, ORG } from '../lib/config';
-import { fmtDate, fmtMoney } from '../lib/format';
+import { fmtDate } from '../lib/format';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
 import type { Associado, Aviso, Parceiro } from '../lib/types';
 import { ParceiroCard } from './Paginas';
 import { PaginaTopo } from './Layout';
+import { MeusDependentes } from './MeusDependentes';
 
 export function AreaAssociado() {
   const { sessao, pronto } = useSessao();
@@ -40,12 +41,10 @@ export function AreaAssociado() {
               <h2>Minha situação</h2>
               <div className="lista-simples">
                 <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Situação</span> <Situacao s={a.situacao} /></div>
-                <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Pagamento</span> <b>{a.forma_pagamento === 'econsig' ? 'Desconto em folha' : a.forma_pagamento?.toUpperCase()}</b></div>
-                <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Mensalidade</span> <b>{fmtMoney(a.mensalidade)}</b></div>
-                <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Associado desde</span> <b>{fmtDate(a.filiado_em)}</b></div>
-                <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Dependentes</span> <b>{a.dependentes?.length ? a.dependentes.map((d) => d.nome).join(', ') : 'Nenhum'}</b></div>
+
               </div>
             </div>
+            <MeusDependentes key={a.id} a={a} />
             <div className="bloco area-associado-avisos">
               <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">

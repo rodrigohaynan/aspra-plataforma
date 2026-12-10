@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { seed } from './seed';
+import type { Dependente } from './types';
 import { nowIso, uid } from './format';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -244,4 +245,22 @@ export function useTable<T>(t: Tabela) {
     };
   }, [t, reload]);
   return { rows, loading, error, reload };
+}
+
+/** Altera somente os dependentes do próprio associado; autorização e concorrência verificadas no servidor. */
+export async function gerenciarMeusDependentes(id: string, anteriores: Dependente[], operacao: 'inserir'|'editar'|'excluir', indice: number | null, dados: Dependente | null): Promise<Dependente[]> {
+  if (DEMO) {
+    const proximo = [...anteriores];
+    if (operacao === 'inserir' && dados) proximo.push(dados);
+    else if (operacao === 'editar' && indice !== null && dados) {
+      proximo[indice] = { ...proximo[indice], ...dados, nascimento: dados.nascimento || undefined };
+    } else if (operacao === 'excluir' && indice !== null) proximo.splice(indice, 1);
+    await save('associados', { id, dependentes: proximo }, 'Associado');
+    return proximo;
+  }
+  const { data, error } = await supabase!.rpc('gerenciar_meus_dependentes', { p_associado: id, p_esperados: anteriores, p_operacao: operacao, p_indice: indice, p_dependente: dados });
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Não foi possível confirmar a alteração.');
+  emit('associados');
+  return data as Dependente[];
 }

@@ -724,3 +724,17 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .estatuto-orientacao{background:#f0f7f1;border:1px solid #dce9df;padding:10px;border-radius:8px;font-size:13px;color:#176136}
 .estatuto-orientacao p{margin:4px 0 0;line-height:1.5;color:#39493e}
 @media(max-width:650px){.estatuto-filtros{grid-template-columns:1fr}.pasta-filtro-periodo{align-items:stretch}.pasta-filtro-periodo>*{width:100%}}
+
+/* Área pessoal: gestão de dependentes */
+.meus-dependentes-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.meus-dependentes-topo h2{display:flex;align-items:center;gap:7px;margin:0;min-width:0}
+.meus-dependentes-topo h2 svg{color:var(--verde);flex-shrink:0}
+.meus-dependentes-topo h2 small{font-size:12px;color:#64736a}
+.meus-dependentes>p{margin:12px 0}
+.meus-dependentes>small{display:block;margin-top:10px;font-size:11px;line-height:1.5}
+.meus-dependentes-lista{display:grid;gap:0;margin-top:8px}
+.meus-dependentes-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #edf1ee}
+.meus-dependentes-item:last-child{border-bottom:0}
+.meus-dependentes-item>div:first-child{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+.meus-dependentes-item small{display:block;color:#64736a;font-size:12px;margin-top:4px}
+.meus-dependentes-item .linha{gap:6px;flex-wrap:wrap}
