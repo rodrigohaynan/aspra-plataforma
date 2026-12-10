@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Campo } from './ui';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { entrar, SENHA_DEMO } from '../lib/auth';
@@ -14,6 +14,13 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const [lembrar, setLembrar] = useState(true);
+  const [verSenha, setVerSenha] = useState(false);
+  const campoSenha = useRef<HTMLInputElement>(null);
+  // no celular, mantém o campo visível acima do teclado
+  const aoFocar = (e: React.FocusEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  };
   const enviar = async (e?: React.FormEvent, c = cpf, s = senha) => {
     e?.preventDefault();
     setBusy(true);
@@ -30,11 +37,13 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   return (
     <div className="login-tela">
       <div className="login-lado">
-        <div>
+        <div className="login-lado-conteudo">
           <img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS" />
-          <h1>{destino === 'painel' ? 'Painel de gestão' : 'Área do Associado'}</h1>
-          <p style={{ color: '#cfe3d6' }}>Um só login para associados e equipe: CPF e senha.</p>
-          <p className="slogan">{ORG.slogan.toUpperCase()}.</p>
+          <div>
+            <h1>{destino === 'painel' ? 'Painel de gestão' : 'Área do Associado'}</h1>
+            <p className="login-lado-texto" style={{ color: '#cfe3d6' }}>Um só login para associados e equipe: CPF e senha.</p>
+            <p className="slogan">{ORG.slogan.toUpperCase()}.</p>
+          </div>
         </div>
       </div>
       <div className="login-form">
@@ -43,14 +52,54 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
             <ArrowLeft size={16} /> Voltar ao site
           </a>
           <h2 style={{ fontSize: 26, fontWeight: 900, margin: 0 }}>Entrar</h2>
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted login-explica" style={{ margin: 0 }}>
             O sistema reconhece pelo CPF se você é associado ou da equipe, e mostra só o que você precisa.
           </p>
           <Campo label="CPF">
-            <input value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} inputMode="numeric" autoComplete="username" required />
+            <input
+              value={maskCpf(cpf)}
+              onChange={(e) => setCpf(e.target.value)}
+              onFocus={aoFocar}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !senha) {
+                  e.preventDefault();
+                  campoSenha.current?.focus();
+                }
+              }}
+              inputMode="numeric"
+              pattern="[0-9.\-]*"
+              enterKeyHint="next"
+              autoComplete="username"
+              placeholder="000.000.000-00"
+              required
+            />
           </Campo>
           <Campo label="Senha">
-            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required />
+            <span className="senha-caixa">
+              <input
+                ref={campoSenha}
+                type={verSenha ? 'text' : 'password'}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                onFocus={aoFocar}
+                enterKeyHint="go"
+                autoComplete="current-password"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+              />
+              <button
+                type="button"
+                className="senha-olho"
+                onClick={() => setVerSenha((v) => !v)}
+                aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'}
+                aria-pressed={verSenha}
+                title={verSenha ? 'Esconder senha' : 'Mostrar senha'}
+              >
+                {verSenha ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </span>
           </Campo>
           <label className="check">
             <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> Lembrar neste aparelho

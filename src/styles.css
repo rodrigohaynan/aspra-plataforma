@@ -1092,3 +1092,25 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rodape-redes svg { width: 16px; height: 16px; }
   .rodape .base { margin-top: 10px !important; padding-top: 8px !important; font-size: 9.5px !important; gap: 2px; }
 }
+
+/* ---------- login: olhinho da senha e versão celular ---------- */
+.senha-caixa { position: relative; display: block; }
+.senha-caixa input { padding-right: 48px !important; }
+.senha-olho { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; border: 0; background: none; color: var(--cinza); border-radius: 8px; }
+.senha-olho:hover, .senha-olho[aria-pressed="true"] { color: var(--verde); }
+.senha-olho:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }
+.login-lado-conteudo { display: grid; justify-items: center; }
+@media (max-width: 1000px) {
+  .login-tela { grid-template-rows: auto 1fr; min-height: 100dvh; }
+  .login-lado { padding: 12px 16px; place-items: stretch; text-align: left; }
+  .login-lado-conteudo { display: flex; align-items: center; gap: 12px; justify-items: start; }
+  .login-lado img { width: 46px !important; margin: 0 !important; flex-shrink: 0; }
+  .login-lado h1 { font-size: 17px; margin: 0; }
+  .login-lado .login-lado-texto { display: none; }
+  .login-lado .slogan { font-size: 10px; margin: 2px 0 0; letter-spacing: .5px; }
+  .login-form { place-items: start center; padding: 14px 16px calc(40vh + env(safe-area-inset-bottom, 0px)); }
+  .login-form form { gap: 10px; }
+  .login-form h2 { font-size: 22px !important; }
+  .login-explica { font-size: 13px; }
+  .login-form .campo input { font-size: 16px; padding: 11px 12px; }
+}
