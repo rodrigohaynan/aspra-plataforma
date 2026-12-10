@@ -26,11 +26,11 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
   const marcar = (id: string) => setEnviados((s) => new Set(s).add(id));
 
   const Linha = ({ a, texto, k }: { a: Associado; texto: string; k: string }) => (
-    <div>
-      <span style={{ flex: 1 }}>
-        <b>{a.graduacao} {a.nome_guerra || a.nome}</b> <small className="muted">· {maskPhone(a.telefone ?? '')}</small>
+    <div className="msg-linha">
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <b>{a.graduacao} {a.nome_guerra || a.nome}</b> {a.telefone && <small className="muted">· {maskPhone(a.telefone)}</small>}
         <br />
-        <small className="muted" style={{ display: 'block', maxWidth: 620, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{texto}</small>
+        <small className="muted msg-previa">{texto}</small>
       </span>
       {enviados.has(k) ? <span className="tag verde"><Check size={12} /> aberto</span> : (
         <a className="btn peq primario" href={waLink(a.telefone, texto)} target="_blank" rel="noreferrer" onClick={() => marcar(k)}>

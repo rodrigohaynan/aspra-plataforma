@@ -61,15 +61,15 @@ export function Agenda({ u }: { u: UsuarioEquipe }) {
       <Barra titulo="Agendas" sub="Diretoria, secretaria, jurídico e eventos na mesma visão. Marque “aparece no site” para divulgar ao associado.">
         {pode && <button className="btn primario" onClick={() => novo()}><Plus size={16} /> Novo compromisso</button>}
       </Barra>
-      <div className="grade" style={{ gridTemplateColumns: 'minmax(0,2.2fr) minmax(0,1fr)', gap: 18 }}>
-        <div className="bloco">
+      <div className="grade agenda-layout">
+        <div className="bloco agenda-mes">
           <div className="bloco-titulo">
             <div className="linha" style={{ flexWrap: 'nowrap' }}>
               <button className="icone-btn" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} aria-label="Mês anterior"><ChevronLeft /></button>
               <h2 style={{ minWidth: 150, textAlign: 'center', whiteSpace: 'nowrap' }}>{MESES[mes.getMonth()]} {mes.getFullYear()}</h2>
               <button className="icone-btn" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} aria-label="Próximo mês"><ChevronRight /></button>
             </div>
-            <div className="linha">
+            <div className="linha agenda-filtros">
               {Object.entries(AGENDAS).map(([k, a]) => (
                 <label key={k} className="check peq-txt" style={{ alignItems: 'center' }}>
                   <input type="checkbox" checked={vis[k]} onChange={(e) => setVis({ ...vis, [k]: e.target.checked })} style={{ accentColor: a.cor, marginTop: 0 }} />
@@ -95,9 +95,9 @@ export function Agenda({ u }: { u: UsuarioEquipe }) {
               );
             })}
           </div>
-          <p className="muted peq-txt" style={{ margin: '10px 0 0' }}>Dica: clique duas vezes em um dia para marcar um compromisso.</p>
+          <p className="muted peq-txt" style={{ margin: '10px 0 0' }}><span className="so-desk">Dica: clique duas vezes em um dia para marcar um compromisso.</span><span className="so-mob">Toque em um compromisso colorido para ver ou editar.</span></p>
         </div>
-        <div className="bloco" style={{ alignSelf: 'start' }}>
+        <div className="bloco agenda-proximos" style={{ alignSelf: 'start' }}>
           <h2>Próximos compromissos</h2>
           <div className="lista-simples">
             {proximos.map((e) => (

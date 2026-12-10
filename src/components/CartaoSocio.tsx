@@ -57,11 +57,11 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
         <div className="cartao-face verso"><canvas ref={verso} width={CW} height={CH} aria-label="Verso do cartão de sócio" /></div>
         <div className="cartao-face frente"><canvas ref={frente} width={CW} height={CH} aria-label="Frente do cartão de sócio" /></div>
       </div>
-      <div className="linha" style={{ justifyContent: 'center', marginTop: 12 }}>
+      <div className="linha cartao-acoes" style={{ justifyContent: 'center', marginTop: 12 }}>
+        {!compacto && <button className="btn peq primario acao-parceiro" onClick={() => { setLado('verso'); setCheia(true); }}><Maximize2 size={14} /> Mostrar no parceiro</button>}
         <button className="btn peq" onClick={() => setLado(lado === 'frente' ? 'verso' : 'frente')}><RotateCw size={14} /> Virar</button>
-        <button className="btn peq primario" onClick={() => setEditar(true)}><Camera size={14} /> {atual.foto ? 'Trocar foto' : 'Enviar foto'}</button>
-        {!compacto && <button className="btn peq" onClick={() => { setLado('verso'); setCheia(true); }}><Maximize2 size={14} /> Mostrar no parceiro</button>}
-        <button className="btn peq" onClick={compartilhar}><Share2 size={14} /> Compartilhar</button>
+        <button className="btn peq" onClick={() => setEditar(true)}><Camera size={14} /> <span className="so-desk">{atual.foto ? 'Trocar foto' : 'Enviar foto'}</span><span className="so-mob">Foto</span></button>
+        <button className="btn peq" onClick={compartilhar}><Share2 size={14} /> <span className="so-desk">Compartilhar</span><span className="so-mob">Enviar</span></button>
         <button className="btn peq" onClick={baixar}><Download size={14} /> Baixar</button>
       </div>
       {editar && (

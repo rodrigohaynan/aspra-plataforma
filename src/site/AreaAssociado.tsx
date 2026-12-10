@@ -77,8 +77,8 @@ export function AreaAssociado() {
             <div className="linha area-associado-acoes">
               {sessao.tipo === 'equipe' && <a className="btn" href={href('/painel')}><LayoutDashboard size={16} /> Meu painel de gestão</a>}
               <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
-              <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Falar com a secretaria</a>
-              <button className="btn" onClick={() => setTrocar(true)}><KeyRound size={16} /> Trocar minha senha</button>
+              <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> <span className="so-desk">Falar com a secretaria</span><span className="so-mob">Secretaria</span></a>
+              <button className="btn" onClick={() => setTrocar(true)}><KeyRound size={16} /> <span className="so-desk">Trocar minha senha</span><span className="so-mob">Trocar senha</span></button>
               <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>
             </div>
           </div>

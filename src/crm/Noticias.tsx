@@ -40,7 +40,7 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
         </div>
         {loading ? <Vazio>Carregando…</Vazio> : (
           <div className="tabela-wrap">
-            <table className="tabela">
+            <table className="tabela tabela-noticias">
               <thead><tr><th style={{ width: 70 }}></th><th>Título</th><th>Categoria</th><th>Data</th><th>Situação</th><th></th></tr></thead>
               <tbody>
                 {lista.map((n) => {
