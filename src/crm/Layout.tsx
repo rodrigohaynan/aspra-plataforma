@@ -54,6 +54,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
   const setor = SETORES.find((s) => s.id === u.setor);
   return (
     <div className="crm">
+      {aberta && <div className="lateral-fundo" onClick={() => setAberta(false)} aria-hidden="true" />}
       <aside className={'lateral' + (aberta ? ' aberta' : '')} onClick={() => setAberta(false)}>
         <a className="marca" href={href('/painel')}>
           <img src={BRASAO} alt="" />

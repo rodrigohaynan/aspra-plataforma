@@ -1250,3 +1250,13 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 
 .so-mob { display: none; }
 @media (max-width: 640px) { .so-mob { display: inline; } .so-desk { display: none; } }
+
+/* menu lateral do painel no celular: por cima de tudo, sem barra de rolagem */
+.lateral-fundo { display: none; }
+@media (max-width: 1000px) {
+  .lateral { z-index: 100; top: 0; bottom: 0; height: 100vh; height: 100dvh; width: min(290px, 84vw); left: calc(-1 * min(300px, 90vw)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .lateral::-webkit-scrollbar, .lateral nav::-webkit-scrollbar { display: none; }
+  .lateral nav { overflow: visible; scrollbar-width: none; }
+  .lateral .usuario { margin-top: 16px; }
+  .lateral-fundo { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(2, 24, 11, 0.45); }
+}
