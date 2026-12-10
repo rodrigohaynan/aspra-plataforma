@@ -134,7 +134,7 @@ export function Home() {
           <div className="faixa-cta">
             <div>
               <h2>Ainda não é associado?</h2>
-              <p>Filie-se em 4 passos, pelo celular. Desconto em folha (Econsig), Pix ou boleto.</p>
+              <p>Filie-se em 4 passos, pelo celular. Mensalidade por desconto em folha (Econsig).</p>
             </div>
             <a className="btn ouro grande" href={href('/filiacao')}>
               Associe-se agora <ArrowRight size={18} />

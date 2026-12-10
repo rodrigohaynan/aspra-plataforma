@@ -126,6 +126,19 @@ export async function insertPublic<T extends Partial<Row>>(t: 'filiacoes' | 'con
     if (error) throw error;
   }
   emit(t);
+  return full.id;
+}
+
+/** Atualiza apenas a decisão da equipe, sem regravar os dados e evidências do pedido. */
+export async function decidirFiliacao(id: string, status: 'aprovada' | 'recusada', quem: string, motivo?: string) {
+  const dados = status === 'aprovada' ? { status, identidade_conferida: true } : { status, motivo };
+  if (DEMO) {
+    await save('filiacoes', { id, ...dados, ...(status === 'aprovada' ? { conferido_em: nowIso() } : {}) }, quem);
+  } else {
+    const { error } = await supabase!.from('filiacoes').update(dados).eq('id', id).eq('status', 'recebida').select('id').single();
+    if (error) throw error;
+    emit('filiacoes');
+  }
 }
 
 export async function saveMany<T extends Partial<Row>>(t: Tabela, rows: T[], quem?: string) {

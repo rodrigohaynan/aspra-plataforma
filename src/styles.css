@@ -514,3 +514,13 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rodape .base { flex-direction: column; align-items: flex-start; margin-top: 20px; padding-right: 66px; font-size: 12px; }
   .rodape-legal { flex-direction: column; gap: 4px; }
 }
+
+/* Ficha digital de inclusão: assinatura e revisão responsivas. */
+.filiacao-secao { padding-block: 32px; }
+.filiacao-campos { border: 0; padding: 0; margin: 0; min-width: 0; }
+.filiacao-assinatura canvas { display: block; width: 100%; height: auto; border: 1px dashed #9fb7a6; border-radius: 12px; background: #fff; touch-action: none; cursor: crosshair; }
+.filiacao-assinatura .linha { flex-wrap: wrap; }
+.filiacao-termo p, .filiacao-revisao p { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.filiacao-termo h3 { margin: 0 0 10px; }
+.filiacao-dependentes { border-top: 1px solid var(--linha); padding-top: 14px; }
+@media(max-width:640px) { .filiacao-secao { padding-block: 20px; } .filiacao-campos .linha.entre { gap: 8px; flex-wrap: wrap; } .passo { font-size: 11px; overflow-wrap: anywhere; } }

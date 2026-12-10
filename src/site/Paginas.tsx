@@ -177,7 +177,7 @@ export function SobrePage() {
 export function BeneficiosPage() {
   return (
     <>
-      <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Mensalidade acessível, com desconto em folha (Econsig), Pix ou boleto." />
+      <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Mensalidade por desconto em folha (Econsig). Situações excepcionais são analisadas pela Diretoria Financeira." />
       <section className="secao">
         <div className="cont cartoes">
           <div className="servico">

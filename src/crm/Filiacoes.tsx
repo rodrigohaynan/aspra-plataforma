@@ -3,29 +3,35 @@ import { Check, MessageCircle, X } from 'lucide-react';
 import { flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink, uid } from '../lib/format';
-import { linkDocumento, save, useTable } from '../lib/store';
+import { decidirFiliacao, linkDocumento, save, useTable } from '../lib/store';
 import type { Associado, Filiacao, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
 export function Filiacoes({ u }: { u: UsuarioEquipe }) {
   const { rows } = useTable<Filiacao>('filiacoes');
-  const { rows: assoc } = useTable<Associado>('associados');
+  const { rows: assoc, loading: carregandoAssoc, error: erroAssoc } = useTable<Associado>('associados');
   const { rows: modelos } = useTable<Modelo>('modelos');
   const [aba, setAba] = useState<'recebida' | 'aprovada' | 'recusada'>('recebida');
   const [sel, setSel] = useState<Filiacao | null>(null);
+  const [conferida, setConferida] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setConferida(false); }, [sel?.id]);
   const pode = podeEditar(u, 'filiacoes');
   const lista = rows.filter((f) => f.status === aba);
 
   const aprovar = async (f: Filiacao) => {
+    if (busy || !conferida || carregandoAssoc || erroAssoc) return;
     const cpf = onlyDigits(f.cpf);
     const ja = assoc.find((a) => onlyDigits(a.cpf) === cpf);
+    if (ja) return flash('Já existe associado com este CPF. Confira o cadastro existente; não será sobrescrito automaticamente.', true);
+    setBusy(true);
     try {
       const prox = String(Math.max(2026000, ...assoc.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
       await save<Partial<Associado>>(
         'associados',
         {
-          ...(ja ?? {}),
           nome: f.nome,
+          nome_guerra: f.nome_guerra,
           cpf,
           matricula: f.matricula,
           graduacao: f.graduacao,
@@ -36,32 +42,33 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
           telefone: f.telefone,
           email: f.email,
           cidade: f.cidade,
-          endereco: f.endereco,
-          forma_pagamento: f.forma_pagamento,
-          mensalidade: ja?.mensalidade ?? 40,
+          endereco: [f.endereco, f.numero_endereco, f.bairro, f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', '),
+          forma_pagamento: 'econsig',
+          mensalidade: 40,
           situacao: 'ativo',
           filiado_em: todayIso(),
-          numero_carteirinha: ja?.numero_carteirinha ?? prox,
-          token_carteirinha: ja?.token_carteirinha ?? uid(),
-          dependentes: ja?.dependentes ?? [],
+          numero_carteirinha: prox,
+          token_carteirinha: uid(),
+          dependentes: f.dependentes ?? [],
         },
         u.nome,
       );
-      await save('filiacoes', { ...f, status: 'aprovada' }, u.nome);
-      flash(ja ? 'Filiação aprovada e cadastro existente atualizado.' : 'Filiação aprovada. Associado incluído no cadastro.');
+      await decidirFiliacao(f.id, 'aprovada', u.nome);
+      flash('Filiação aprovada. Associado incluído no cadastro.');
       const texto = (modelos.find((m) => m.tipo === 'boas_vindas')?.texto ?? 'Bem-vindo(a) à ASPRA-MS, {nome}!').replace('{nome}', f.nome.split(' ')[0]);
       window.open(waLink(f.telefone, texto), '_blank');
       setSel(null);
     } catch (e) {
       flash(errMsg(e), true);
-    }
+    } finally { setBusy(false); }
   };
   const recusar = async (f: Filiacao) => {
     const motivo = prompt('Motivo da recusa (fica registrado):');
     if (motivo === null) return;
-    await save('filiacoes', { ...f, status: 'recusada', motivo }, u.nome);
-    flash('Filiação recusada.');
-    setSel(null);
+    if (busy) return;
+    setBusy(true);
+    try { await decidirFiliacao(f.id, 'recusada', u.nome, motivo); flash('Filiação recusada.'); setSel(null); }
+    catch(e) { flash(errMsg(e), true); } finally { setBusy(false); }
   };
 
   return (
@@ -77,14 +84,14 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
       <div className="bloco">
         <div className="tabela-wrap">
           <table className="tabela">
-            <thead><tr><th>Nome</th><th>CPF</th><th>Unidade</th><th>Pagamento</th><th>Recebida</th><th>Documento</th></tr></thead>
+            <thead><tr><th>Nome</th><th>CPF</th><th>Unidade</th><th>Assinatura</th><th>Recebida</th><th>Documento</th></tr></thead>
             <tbody>
               {lista.map((f) => (
                 <tr key={f.id} className="clicavel" onClick={() => setSel(f)}>
                   <td><b>{f.graduacao} {f.nome}</b><br /><small className="muted">{f.corporacao} · {f.cidade}</small></td>
                   <td>{maskCpf(f.cpf)}</td>
                   <td>{f.unidade}</td>
-                  <td>{f.forma_pagamento === 'econsig' ? 'Econsig' : f.forma_pagamento.toUpperCase()}</td>
+                  <td>{f.assinatura_foto ? <span className="tag verde">Enviada</span> : <span className="tag laranja">Pendente</span>}</td>
                   <td>{fmtDate(f.criado_em)} {fmtTime(f.criado_em)}</td>
                   <td>{f.documento_foto ? <span className="tag verde">Enviado</span> : <span className="tag laranja">Falta</span>}</td>
                 </tr>
@@ -105,8 +112,8 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               </a>
               {pode && sel.status === 'recebida' && (
                 <>
-                  <button className="btn perigo" onClick={() => recusar(sel)}><X size={15} /> Recusar</button>
-                  <button className="btn primario" onClick={() => aprovar(sel)}><Check size={15} /> Aprovar filiação</button>
+                  <button className="btn perigo" disabled={busy} onClick={() => recusar(sel)}><X size={15} /> Recusar</button>
+                  <button className="btn primario" disabled={busy || !conferida || carregandoAssoc || !!erroAssoc} onClick={() => aprovar(sel)}><Check size={15} /> Aprovar filiação</button>
                 </>
               )}
             </>
@@ -123,7 +130,13 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               <div><span className="muted" style={{ width: 120 }}>WhatsApp</span>{maskPhone(sel.telefone)}</div>
               <div><span className="muted" style={{ width: 120 }}>E-mail</span>{sel.email || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Endereço</span>{[sel.endereco, sel.cidade].filter(Boolean).join(' · ')}</div>
-              <div><span className="muted" style={{ width: 120 }}>Pagamento</span>{sel.forma_pagamento}</div>
+              <div><span className="muted" style={{ width: 120 }}>RG</span>{sel.rg || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Nome de guerra</span>{sel.nome_guerra || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Estado civil</span>{sel.estado_civil || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Escolaridade</span>{[sel.escolaridade,sel.area_formacao].filter(Boolean).join(' · ') || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Endereço complementar</span>{[sel.numero_endereco,sel.bairro,sel.cep].filter(Boolean).join(' · ') || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Telefone alternativo</span>{sel.telefone_alternativo || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Mensalidade</span>Econsig (exceções: Diretoria Financeira)</div>
               {sel.motivo && <div><span className="muted" style={{ width: 120 }}>Motivo</span>{sel.motivo}</div>}
             </div>
             <div>
@@ -133,6 +146,16 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
                 <div className="upload" style={{ cursor: 'default' }}><b>Sem foto do documento</b><small className="muted">Peça pelo WhatsApp antes de aprovar.</small></div>
               )}
             </div>
+          </div>
+          <div className="grade" style={{marginTop:16}}>
+            <div className="bloco"><b>Dependentes</b>{sel.dependentes?.length ? sel.dependentes.map((d,i)=><p key={i}>{d.nome} · {d.parentesco}</p>) : <p className="muted">Nenhum informado.</p>}</div>
+            <div className="bloco"><b>Requerimento e assinatura</b>
+              {sel.termo_texto ? <p style={{whiteSpace:'pre-wrap'}}>{sel.termo_texto}</p> : <p className="muted">Pedido anterior ao novo formulário. Solicite a ficha assinada.</p>}
+              <p>Registro: {sel.assinado_em ? fmtDate(sel.assinado_em)+' '+fmtTime(sel.assinado_em) : 'Não registrado'}</p>
+              {sel.assinatura_foto ? <Documento refArq={sel.assinatura_foto} /> : <p className="muted">Sem assinatura digitalizada.</p>}
+              {sel.identidade_conferida && <p>Identidade conferida em {sel.conferido_em ? fmtDate(sel.conferido_em)+' '+fmtTime(sel.conferido_em) : 'data não registrada'}.</p>}
+            </div>
+            {pode && sel.status==='recebida' && <label className="check"><input type="checkbox" checked={conferida} onChange={e=>setConferida(e.target.checked)} disabled={busy}/><span>Conferi a identidade funcional, a assinatura ou ficha assinada e confirmei o pedido diretamente com o requerente por meio confiável.</span></label>}
           </div>
         </Modal>
       )}
