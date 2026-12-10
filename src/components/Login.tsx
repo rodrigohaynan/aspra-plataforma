@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Campo } from './ui';
 import { EsqueciSenha } from './Senha';
+import { PrimeiroAcesso } from './PrimeiroAcesso';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { entrar, SENHA_DEMO } from '../lib/auth';
 import { errMsg, maskCpf } from '../lib/format';
@@ -10,6 +11,7 @@ import { DEMO } from '../lib/store';
 import { CONTAS_DEMO } from '../lib/seed';
 
 export function Login({ destino }: { destino: 'painel' | 'associado' }) {
+  const [ativacao, setAtivacao] = useState(false);
   const [cpf, setCpf] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -25,6 +27,10 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   };
   const enviar = async (e?: React.FormEvent, c = cpf, s = senha) => {
     e?.preventDefault();
+    if (busy) return;
+    if (!DEMO && destino === 'associado' && s === 'asprams123') {
+      setErro(''); setAtivacao(true); return;
+    }
     setBusy(true);
     setErro('');
     try {
@@ -49,7 +55,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
         </div>
       </div>
       <div className="login-form">
-        <form onSubmit={enviar}>
+        {ativacao ? <PrimeiroAcesso cpfInicial={cpf} senhaInicial={senha==='asprams123'?senha:''} onVoltar={()=>{setAtivacao(false);setSenha('');setVerSenha(false);setErro('');}} /> : <form onSubmit={enviar}>
           <a className="btn link" href={href('/')} style={{ justifySelf: 'start' }}>
             <ArrowLeft size={16} /> Voltar ao site
           </a>
@@ -113,9 +119,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
           <button type="button" className="btn link esqueci-link" onClick={() => setEsqueci(true)}>
             Esqueci minha senha
           </button>
-          <p className="muted peq-txt" style={{ margin: 0 }}>
-            Primeiro acesso? A senha é criada pela secretaria. Fale pelo WhatsApp {ORG.telefone}.
-          </p>
+          {!DEMO&&destino==='associado'?<><button type="button" className="btn link esqueci-link" disabled={busy} onClick={()=>{setErro('');setAtivacao(true);}}>Primeiro acesso · Criar minha senha</button><p className="muted peq-txt" style={{margin:0}}>Use seu CPF e a senha inicial da associação para iniciar a ativação. A secretaria pode ajudar pelo WhatsApp {ORG.telefone}.</p></>:<p className="muted peq-txt" style={{margin:0}}>Primeiro acesso da equipe? Fale com a secretaria pelo WhatsApp {ORG.telefone}.</p>}
           {DEMO && (
             <div className="contas-demo">
               <b>Demonstração: entre com uma conta de exemplo</b>
@@ -135,7 +139,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
               <small>Senha de todas: {SENHA_DEMO}</small>
             </div>
           )}
-        </form>
+        </form>}
         {esqueci && <EsqueciSenha cpfInicial={cpf} onClose={() => setEsqueci(false)} />}
       </div>
     </div>
