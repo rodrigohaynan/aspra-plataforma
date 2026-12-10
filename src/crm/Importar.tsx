@@ -100,9 +100,20 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
   const porNome = new Map<string, Pessoa>();
   const atencao: Atencao[] = [];
   const existentePorCpf = new Map(existentes.filter((a) => a.cpf).map((a) => [onlyDigits(a.cpf), a]));
-  // cadastros antigos sem CPF (ex.: vindos do jurídico) são reconhecidos pelo nome completo
-  const existentePorNome = new Map(existentes.filter((a) => !a.cpf).map((a) => [normName(a.nome), a]));
-  const acharExistente = (cpf: string | undefined, nn: string) => (cpf && existentePorCpf.get(cpf)) || existentePorNome.get(nn);
+  // O nome completo único continua identificando o cadastro após a correção do CPF.
+  const existentePorNome = new Map<string, Associado>();
+  const nomesAmbiguos = new Set<string>();
+  for (const a of existentes) {
+    const n = normName(a.nome);
+    if (existentePorNome.has(n)) nomesAmbiguos.add(n);
+    else existentePorNome.set(n,a);
+  }
+  const acharExistente = (cpf: string | undefined, nn: string) => {
+    const direto = cpf ? existentePorCpf.get(cpf) : undefined;
+    if (direto) return direto;
+    const a = nomesAmbiguos.has(nn) ? undefined : existentePorNome.get(nn);
+    return a && (!cpf || !onlyDigits(a.cpf) || onlyDigits(a.cpf)===cpf) ? a : undefined;
+  };
   const ordem: Tipo[] = ['socios', 'folha', 'pix'];
   const arquivos = [...arqs].sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo));
   let semCpf = 0;
@@ -286,7 +297,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
           const e = p.existente;
           const merged: Partial<Associado> = { ...e };
           (Object.keys(p.dados) as (keyof Associado)[]).forEach((k) => {
-            if (merged[k] === undefined || merged[k] === '') (merged as Record<string, unknown>)[k] = p.dados[k];
+            if (merged[k] == null || merged[k] === '') (merged as Record<string, unknown>)[k] = p.dados[k];
           });
           if (!merged.cpf && p.cpf) merged.cpf = p.cpf;
           return { ...merged, forma_pagamento: forma ?? e.forma_pagamento, observacoes: [e.observacoes, ...obs].filter(Boolean).join(' '), atualizado_em: nowIso() };
@@ -396,7 +407,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
                       <td><span className={'tag ' + COR[a.situacao]}>{a.situacao}</span></td>
                       <td><NomeConferencia nome={a.nome} existentes={existentes} pode={podeCadastro&&!busy} onEdit={setEdit}/></td>
                       <td className="peq-txt">{a.onde}</td>
-                      <td className="peq-txt">{a.sugestao}</td>
+                      <td className="peq-txt">{(a.situacao==='Sem CPF'||a.situacao==='CPF inválido')&&existentes.filter(e=>normName(e.nome)===normName(a.nome)).length===1&&existentes.some(e=>normName(e.nome)===normName(a.nome)&&validCpf(onlyDigits(e.cpf)))?<span className="tag verde">CPF preenchido no cadastro</span>:a.sugestao}</td>
                     </tr>
                   ))}
                 </tbody>
