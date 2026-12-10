@@ -793,3 +793,13 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .importacao-editar svg{flex-shrink:0;margin-top:2px}
 .importacao-nome small{font-size:11px}
 @media(max-width:800px){.importacao-colunas{grid-template-columns:minmax(0,1fr)}.importacao-colunas .tabela-wrap{max-width:100%;overflow:auto}.importacao-colunas .bloco-titulo h2{font-size:17px}}
+
+/* Indicadores e filtros cadastrais */
+.associados-indicadores{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.associados-indicadores .pasta-kpi[aria-pressed=true]{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.associados-indicadores .pasta-kpi{min-width:0;overflow-wrap:anywhere}
+.associados-filtros{flex-wrap:wrap;gap:8px}
+.associados-filtros .busca{min-width:min(100%,230px)}
+.associados-filtros select{min-width:0;max-width:100%}
+.associados-listagem{min-width:0}.associados-listagem .tabela-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.associados-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.associados-filtros .busca{flex:1 1 100%!important}.associados-filtros select{flex:1 1 140px;width:auto!important}.associados-indicadores .kpi{padding:12px}.associados-indicadores .kpi small{font-size:12px}}

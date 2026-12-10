@@ -13,6 +13,7 @@ export interface Dependente {
 
 export type Genero = 'mulher' | 'homem' | 'outro' | 'nao_informado';
 export interface Associado {
+  categoria_associativa?: 'mantenedor' | null;
   genero?: Genero | null;
   id: string;
   nome: string;

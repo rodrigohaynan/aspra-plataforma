@@ -10,13 +10,19 @@ import { CartaoVirtual } from '../components/CartaoSocio';
 import { GRADUACOES } from '../site/Filiacao';
 import { Barra } from './Layout';
 
+const statusCpf = (a: Associado) => !String(a.cpf ?? '').trim() ? 'sem' : validCpf(onlyDigits(a.cpf)) ? 'valido' : 'invalido';
+const mantenedor = (a: Partial<Associado>) => a.categoria_associativa === 'mantenedor' || ['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(a.matricula ?? ''));
 const SITUACOES: Sit[] = ['ativo', 'pendente', 'inadimplente', 'licenciado', 'desligado', 'falecido'];
 
 export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInicial?: string }) {
-  const { rows, loading } = useTable<Associado>('associados');
+  const { rows, loading, error } = useTable<Associado>('associados');
   const [q, setQ] = useState('');
   const [sit, setSit] = useState(filtroInicial ?? '');
   const [corp, setCorp] = useState('');
+  const [cpfFiltro, setCpfFiltro] = useState('');
+  const semCpf = rows.filter(a => statusCpf(a)==='sem').length;
+  const invalidos = rows.filter(a => statusCpf(a)==='invalido').length;
+  const mantenedores = rows.filter(mantenedor).length;
   const [edit, setEdit] = useState<Partial<Associado> | null>(null);
   const [cart, setCart] = useState<Associado | null>(null);
   const pode = podeEditar(u, 'associados');
@@ -26,7 +32,8 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
     const dq = onlyDigits(q);
     return rows
       .filter((a) => !sit || a.situacao === sit)
-      .filter((a) => !corp || a.corporacao === corp)
+      .filter((a) => !corp || (corp==='mantenedor' ? mantenedor(a) : corp==='sem_corporacao' ? !a.corporacao&&!mantenedor(a) : a.corporacao===corp))
+      .filter((a) => !cpfFiltro || statusCpf(a)===cpfFiltro)
       .filter(
         (a) =>
           !q ||
@@ -36,14 +43,16 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
           (dq.length >= 3 && (onlyDigits(a.cpf).includes(dq) || (a.matricula ?? '').includes(dq))),
       )
       .sort((a, b) => a.nome.localeCompare(b.nome));
-  }, [rows, q, sit, corp]);
+  }, [rows, q, sit, corp, cpfFiltro]);
 
   const exportar = () => {
     const data = lista.map((a) => ({
       Nome: a.nome,
       'Nome de guerra': a.nome_guerra,
       CPF: maskCpf(a.cpf),
-      Matrícula: a.matricula,
+      'Categoria associativa': mantenedor(a)?'Sócio mantenedor':'Não classificada',
+      'Situação do CPF': statusCpf(a)==='sem'?'Sem CPF':statusCpf(a)==='invalido'?'CPF inválido':'CPF válido (dígitos)',
+      Matrícula: mantenedor(a)&&['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(a.matricula??''))?'':a.matricula,
       Graduação: a.graduacao,
       Corporação: a.corporacao,
       Unidade: a.unidade,
@@ -76,8 +85,14 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
           </button>
         )}
       </Barra>
-      <div className="bloco">
-        <div className="linha" style={{ marginBottom: 14 }}>
+      <div className="grade associados-indicadores" aria-label="Indicadores cadastrais">
+        <button type="button" className="kpi pasta-kpi" aria-pressed={!cpfFiltro&&!corp&&!sit&&!q} onClick={()=>{setCpfFiltro('');setCorp('');setSit('');setQ('');}}><small>Total de cadastros</small><b>{loading||error?'—':rows.length}</b></button>
+        <button type="button" className="kpi pasta-kpi" aria-pressed={cpfFiltro==='sem'} onClick={()=>{setCpfFiltro(cpfFiltro==='sem'?'':'sem');setCorp('');setSit('');setQ('');}}><small>Sem CPF</small><b>{loading||error?'—':semCpf}</b><small>{loading||error?'':rows.filter(a=>a.situacao==='ativo'&&statusCpf(a)==='sem').length+' ativos'}</small></button>
+        <button type="button" className="kpi pasta-kpi" aria-pressed={cpfFiltro==='invalido'} onClick={()=>{setCpfFiltro(cpfFiltro==='invalido'?'':'invalido');setCorp('');setSit('');setQ('');}}><small>CPF inválido</small><b>{loading||error?'—':invalidos}</b></button>
+        <button type="button" className="kpi pasta-kpi" aria-pressed={corp==='mantenedor'} onClick={()=>{setCorp(corp==='mantenedor'?'':'mantenedor');setCpfFiltro('');setSit('');setQ('');}}><small>Sócios mantenedores</small><b>{loading||error?'—':mantenedores}</b></button>
+      </div>
+      <div className="bloco associados-listagem">
+        <div className="linha associados-filtros" style={{ marginBottom: 14 }}>
           <div className="busca" style={{ flex: 1 }}>
             <Search size={16} className="muted" />
             <input placeholder="Buscar por nome, CPF, matrícula ou batalhão" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -87,12 +102,16 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
             {SITUACOES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <select className="input" style={{ width: 140 }} value={corp} onChange={(e) => setCorp(e.target.value)}>
-            <option value="">PM e CBM</option>
+            <option value="">Todos os associados</option>
             <option value="PMMS">PMMS</option>
             <option value="CBMMS">CBMMS</option>
+            <option value="mantenedor">Sócio mantenedor</option>
+            <option value="sem_corporacao">Sem corporação informada</option>
           </select>
+          <select className="input" aria-label="Filtrar por CPF" value={cpfFiltro} onChange={e=>setCpfFiltro(e.target.value)}><option value="">Todos os CPFs</option><option value="sem">Sem CPF</option><option value="invalido">CPF inválido</option><option value="valido">CPF válido</option></select>
         </div>
-        {loading ? <Vazio>Carregando…</Vazio> : (
+        <p className="muted peq-txt" aria-live="polite">{loading||error?'':lista.length+' cadastro(s) no filtro'}</p>
+        {error?<p className="erro" role="alert">{error}</p>:loading ? <Vazio>Carregando…</Vazio> : (
           <div className="tabela-wrap">
             <table className="tabela">
               <thead>
@@ -101,9 +120,9 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
               <tbody>
                 {lista.map((a) => (
                   <tr key={a.id} className="clicavel" onClick={() => setEdit(a)}>
-                    <td><b>{a.graduacao} {a.nome}</b>{a.nome_guerra && <><br /><small className="muted">{a.nome_guerra} · {a.corporacao}</small></>}</td>
-                    <td>{maskCpf(a.cpf)}</td>
-                    <td>{a.matricula}</td>
+                    <td><b>{a.graduacao} {a.nome}</b>{mantenedor(a)?<><br/><span className="tag verde">Sócio mantenedor</span></>:a.nome_guerra||a.corporacao?<><br/><small className="muted">{[a.nome_guerra,a.corporacao].filter(Boolean).join(' · ')}</small></>:null}</td>
+                    <td>{statusCpf(a)==='sem'?<span className="tag vermelho">Sem CPF</span>:statusCpf(a)==='invalido'?<span className="tag laranja">CPF inválido</span>:maskCpf(a.cpf)}</td>
+                    <td>{mantenedor(a)&&['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(a.matricula??''))?'—':a.matricula||'—'}</td>
                     <td>{a.unidade}</td>
                     <td>{a.forma_pagamento === 'econsig' ? 'Econsig' : a.forma_pagamento?.toUpperCase()}</td>
                     <td><Situacao s={a.situacao} /></td>
@@ -160,7 +179,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
     if (salvando || !pode) return;
     const cpf = onlyDigits(f.cpf);
     if (!f.nome?.trim()) return setErro('Informe o nome.');
-    const semCpfPermitido = conferencia && !!a.id && !cpf && !onlyDigits(a.cpf);
+    const semCpfPermitido = !!a.id && !cpf && !onlyDigits(a.cpf) && !senhaApp;
     if (!semCpfPermitido && !validCpf(cpf)) return setErro('CPF inválido.');
     if (conferencia && (a as Partial<Associado> & {auth_user_id?: string}).auth_user_id && cpf !== onlyDigits(a.cpf)) return setErro('Este cadastro já tem acesso vinculado. Altere o CPF pelo procedimento administrativo de correção de acesso.');
     const dup = cpf ? todos.find((x) => onlyDigits(x.cpf) === cpf && x.id !== f.id) : undefined;
@@ -218,14 +237,15 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
             <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
             <Campo label="Gênero (opcional)" dica="Informação declarada pela pessoa."><select value={f.genero??''} onChange={e=>up({genero:(e.target.value||null) as Associado['genero']})}><option value="">Não cadastrado</option><option value="mulher">Mulher</option><option value="homem">Homem</option><option value="outro">Outro</option><option value="nao_informado">Prefiro não informar</option></select></Campo>
             <Campo label="Nome de guerra"><input value={f.nome_guerra ?? ''} onChange={(e) => up({ nome_guerra: e.target.value })} /></Campo>
+            <Campo label="Categoria associativa"><select value={f.categoria_associativa??(mantenedor(f)?'mantenedor':'')} onChange={e=>up({categoria_associativa:e.target.value==='mantenedor'?'mantenedor':null,...(['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(f.matricula??''))?{matricula:''}:{})})}><option value="">Não classificada</option><option value="mantenedor">Sócio mantenedor</option></select></Campo>
             <Campo label="CPF"><input value={maskCpf(f.cpf ?? '')} onChange={(e) => up({ cpf: e.target.value })} /></Campo>
             <Campo label="Matrícula"><input value={f.matricula ?? ''} onChange={(e) => up({ matricula: e.target.value })} /></Campo>
             <Campo label="Nascimento"><input type="date" value={f.nascimento ?? ''} onChange={(e) => up({ nascimento: e.target.value })} /></Campo>
             <Campo label="Corporação">
-              <select value={f.corporacao} onChange={(e) => up({ corporacao: e.target.value as Associado['corporacao'] })}><option>PMMS</option><option>CBMMS</option></select>
+              <select value={f.corporacao??''} onChange={(e) => up({ corporacao: (e.target.value||null) as Associado['corporacao'] })}><option value="">Não informada / não se aplica</option><option>PMMS</option><option>CBMMS</option></select>
             </Campo>
             <Campo label="Graduação">
-              <select value={f.graduacao} onChange={(e) => up({ graduacao: e.target.value })}>{GRADUACOES.map((g) => <option key={g}>{g}</option>)}</select>
+              <select value={f.graduacao??''} onChange={(e) => up({ graduacao: e.target.value })}><option value="">Não se aplica / não informada</option>{GRADUACOES.map((g) => <option key={g}>{g}</option>)}</select>
             </Campo>
             <Campo label="Unidade / batalhão"><input value={f.unidade ?? ''} onChange={(e) => up({ unidade: e.target.value })} /></Campo>
             <Campo label="Situação funcional">
