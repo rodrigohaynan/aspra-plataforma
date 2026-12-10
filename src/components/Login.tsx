@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Campo } from './ui';
+import { EsqueciSenha } from './Senha';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { entrar, SENHA_DEMO } from '../lib/auth';
 import { errMsg, maskCpf } from '../lib/format';
@@ -15,6 +16,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   const [busy, setBusy] = useState(false);
   const [lembrar, setLembrar] = useState(true);
   const [verSenha, setVerSenha] = useState(false);
+  const [esqueci, setEsqueci] = useState(false);
   const campoSenha = useRef<HTMLInputElement>(null);
   // no celular, mantém o campo visível acima do teclado
   const aoFocar = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -108,8 +110,11 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
           <button className="btn primario grande" disabled={busy}>
             {busy ? 'Entrando…' : 'Entrar'}
           </button>
+          <button type="button" className="btn link esqueci-link" onClick={() => setEsqueci(true)}>
+            Esqueci minha senha
+          </button>
           <p className="muted peq-txt" style={{ margin: 0 }}>
-            Primeiro acesso ou esqueceu a senha? Fale com a secretaria pelo WhatsApp {ORG.telefone}.
+            Primeiro acesso? A senha é criada pela secretaria. Fale pelo WhatsApp {ORG.telefone}.
           </p>
           {DEMO && (
             <div className="contas-demo">
@@ -131,6 +136,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
             </div>
           )}
         </form>
+        {esqueci && <EsqueciSenha cpfInicial={cpf} onClose={() => setEsqueci(false)} />}
       </div>
     </div>
   );

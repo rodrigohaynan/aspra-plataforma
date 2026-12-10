@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { TrocarSenha } from '../components/Senha';
 import {
   CalendarDays,
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   Handshake,
   Inbox,
   LayoutDashboard,
+  KeyRound,
   LogOut,
   Megaphone,
   Menu,
@@ -42,6 +44,7 @@ const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: st
 
 export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: string; children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
+  const [trocar, setTrocar] = useState(false);
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
   const badges: Partial<Record<ModuloId, number>> = {
@@ -90,11 +93,15 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <b>{u.nome}</b>
           {u.cargo} · {setor?.nome}
           {u.admin && ' · Admin'}
-          <button className="btn peq contorno-claro" style={{ marginTop: 10, width: '100%' }} onClick={() => sair()}>
+          <button className="btn peq contorno-claro" style={{ marginTop: 10, width: '100%' }} onClick={() => setTrocar(true)}>
+            <KeyRound size={14} /> Trocar minha senha
+          </button>
+          <button className="btn peq contorno-claro" style={{ marginTop: 6, width: '100%' }} onClick={() => sair()}>
             <LogOut size={14} /> Sair
           </button>
         </div>
       </aside>
+      {trocar && <TrocarSenha onClose={() => setTrocar(false)} />}
       <div className="principal">
         <div className="crm-topo-mob">
           <button className="btn peq" onClick={() => setAberta(true)} aria-label="Menu">

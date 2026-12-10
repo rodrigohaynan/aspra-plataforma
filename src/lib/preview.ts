@@ -21,6 +21,9 @@ const PERFIS: {id:string;nome:string;cargo:string;setor:SetorId;setores_adiciona
 export const PERFIS_TESTE:UsuarioEquipe[]=PERFIS.map(p=>({...p,id:'sim-'+p.id,cpf:'',admin:false,ativo:true,permissoes:{},criado_em:'2026-01-01T00:00:00Z'}));
 const chave=new URLSearchParams(window.location.search).get('simular');
 export const PERFIL_TESTE=PERFIS_TESTE.find(p=>p.id===chave);
-export const SIMULACAO=!!PERFIL_TESTE;
+/** ?simular=associado abre a Área do Associado com um sócio fictício. */
+export const SIMULA_ASSOCIADO=chave==='associado';
+export const SIMULACAO=!!PERFIL_TESTE||SIMULA_ASSOCIADO;
+export const urlTesteAssociado='/?simular=associado#/associado';
 export const urlTeste=(id:string)=>'/?simular='+encodeURIComponent(id)+'#/painel/pastas';
 export const usuarioTeste=(u:UsuarioEquipe)=>PERFIS_TESTE.find(p=>p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()===u.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase());

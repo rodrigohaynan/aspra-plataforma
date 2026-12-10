@@ -50,9 +50,6 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
                 {n}
               </a>
             ))}
-            <a href={JURIDICO_URL} target="_blank" rel="noreferrer">
-              Jurídico
-            </a>
             <div className="entrar-wrap" ref={ref}>
               <button className="btn" onClick={() => setEntrar((v) => !v)}>
                 <Lock size={15} /> Entrar <ChevronDown size={14} />
