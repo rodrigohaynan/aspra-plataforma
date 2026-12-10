@@ -653,3 +653,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .area-associado-parceiros .parceiro-card .parceiro-logo { height: clamp(200px, 70vw, 280px); flex-basis: clamp(200px, 70vw, 280px); }
   .area-associado-acoes .btn { flex: 1 1 auto; }
 }
+
+/* Pastas estatutárias */
+.pasta-seletor,.pasta-competencias,.pastas-kpis{margin-bottom:16px}.pastas-grade{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-top:14px}.pasta-atalho,.pasta-demanda,.pasta-kpi{font:inherit;color:var(--tinta);text-align:left;cursor:pointer;min-width:0}.pasta-atalho{display:grid;gap:8px;padding:14px}.pasta-atalho span,.pasta-demanda .linha span,.pasta-kpi small{display:flex;align-items:center;gap:5px}.pastas-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.pasta-demanda{display:grid;gap:8px;border:1px solid var(--linha);border-radius:12px;padding:12px;background:#fff;overflow-wrap:anywhere}.pasta-demanda:hover,.pasta-atalho:hover,.pasta-kpi:hover{border-color:var(--verde)}.pasta-titulo{flex-wrap:wrap;gap:10px}.pasta-titulo select{max-width:100%}@media(max-width:760px){.pastas-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

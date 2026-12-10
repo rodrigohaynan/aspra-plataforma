@@ -20,7 +20,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
     setErro('');
     try {
       const sessao = await entrar(c, s);
-      go(sessao.tipo === 'equipe' ? '/painel' : '/associado');
+      go(sessao.tipo === 'equipe' && destino === 'painel' ? '/painel' : '/associado');
     } catch (err) {
       setErro(errMsg(err));
     } finally {

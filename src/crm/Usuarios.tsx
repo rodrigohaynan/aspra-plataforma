@@ -15,7 +15,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
   const pode = u.admin || podeEditar(u, 'usuarios');
   return (
     <>
-      <Barra titulo="Usuários e acessos" sub="Os 9 setores da ASPRA, cada um vendo só o que precisa. Até 12 usuários da equipe no plano.">
+      <Barra titulo="Usuários e acessos" sub="Pastas e órgãos da ASPRA. Permissões dos módulos existentes e acesso à pasta de trabalho. Até 12 usuários da equipe no plano.">
         {pode && <button className="btn primario" onClick={() => setEdit({ setor: 'secretaria', ativo: true, admin: false, permissoes: {} })}><Plus size={16} /> Novo usuário</button>}
       </Barra>
       <div className="seg" style={{ marginBottom: 16 }}>

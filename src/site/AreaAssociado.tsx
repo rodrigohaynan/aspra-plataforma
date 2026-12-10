@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, Gavel, LogOut, MessageCircle } from 'lucide-react';
+import { ArrowRight, Bell, Gavel, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { Login } from '../components/Login';
 import { Situacao } from '../components/ui';
 import { CartaoVirtual } from '../components/CartaoSocio';
@@ -59,6 +59,7 @@ export function AreaAssociado() {
               {!avisosRecentes.length && <p className="muted peq-txt" role="status">{carregandoAvisos ? 'Carregando avisos…' : erroAvisos ? 'Não foi possível carregar os avisos.' : 'Nenhum aviso no momento.'}</p>}
             </div>
             <div className="linha area-associado-acoes">
+              {sessao.tipo === 'equipe' && <a className="btn" href={href('/painel')}><LayoutDashboard size={16} /> Meu painel de gestão</a>}
               <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
               <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Falar com a secretaria</a>
               <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>

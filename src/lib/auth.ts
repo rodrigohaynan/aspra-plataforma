@@ -134,6 +134,7 @@ export const PADRAO_SETOR: Record<SetorId, Padrao> = {
   eventos: { painel: 'ver', agenda: 'editar', noticias: 'editar', parceiros: 'ver', mensagens: 'editar' },
   mulheres: { painel: 'ver', agenda: 'editar', noticias: 'editar', mensagens: 'ver' },
   conselho_fiscal: { painel: 'ver', associados: 'ver', agenda: 'ver', oficios: 'ver', parceiros: 'ver' },
+  comunicacao: {}, fass: {}, conselho_consultivo: {}, regionais: {}, conselho_recursos: {},
 };
 
 export function nivel(u: UsuarioEquipe, m: ModuloId): Nivel {

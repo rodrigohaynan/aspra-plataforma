@@ -55,11 +55,14 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <img src={BRASAO} alt="" />
           <span>
             <b>ASPRA-MS</b>
-            <small>Painel de gestão</small>
+            <small>{u.admin ? "Gestão institucional" : setor?.nome || "Minha pasta"}</small>
           </span>
         </a>
         <nav>
-          {NAV.filter((n) => podeVer(u, n.id)).map((n) => (
+          <a href={href('/painel/pastas')} className={(path === '/painel/pastas' || (!u.admin && path === '/painel')) ? 'ativo' : ''}>
+            <LayoutDashboard size={18} /> {u.admin ? 'Todas as pastas' : 'Minha diretoria'}
+          </a>
+          {NAV.filter((n) => podeVer(u, n.id) && (n.id !== 'painel' || u.admin)).map((n) => (
             <div key={n.id} style={{ display: 'contents' }}>
               {n.grupo && <div className="grupo">{n.grupo}</div>}
               <a href={href(n.path)} className={(n.path === '/painel' ? path === '/painel' : path.startsWith(n.path)) ? 'ativo' : ''}>

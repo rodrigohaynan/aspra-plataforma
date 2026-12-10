@@ -24,7 +24,8 @@ export type Tabela =
   | 'contatos_site'
   | 'modelos'
   | 'usuarios_equipe'
-  | 'auditoria';
+  | 'auditoria'
+  | 'demandas_setoriais';
 
 type Row = { id: string } & Record<string, unknown>;
 

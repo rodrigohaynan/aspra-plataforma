@@ -191,9 +191,14 @@ export const SETORES = [
   { id: 'financeiro', nome: 'Financeiro', cor: '#0f7b8a' },
   { id: 'administrativo', nome: 'Administrativo', cor: '#6b7a8f' },
   { id: 'juridico', nome: 'Jurídico', cor: '#7a4bd1' },
-  { id: 'eventos', nome: 'Eventos', cor: '#e0891a' },
+  { id: 'eventos', nome: 'Atividades Sociais e Eventos', cor: '#e0891a' },
   { id: 'mulheres', nome: 'Mulheres', cor: '#d14b8f' },
   { id: 'conselho_fiscal', nome: 'Conselho Fiscal', cor: '#8a6d1f' },
+  { id: 'comunicacao', nome: 'Relações Institucionais e Comunicação Social', cor: '#176a84' },
+  { id: 'fass', nome: 'Assistência Social e Saúde (FASS)', cor: '#127565' },
+  { id: 'conselho_consultivo', nome: 'Conselho Consultivo', cor: '#596577' },
+  { id: 'regionais', nome: 'Coordenadorias Regionais', cor: '#54743d' },
+  { id: 'conselho_recursos', nome: 'Conselho de Recursos', cor: '#785e44' },
 ] as const;
 export type SetorId = (typeof SETORES)[number]['id'];
 
