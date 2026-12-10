@@ -11,6 +11,7 @@ import type { Associado, Aviso, Parceiro } from '../lib/types';
 import { ParceiroCard } from './Paginas';
 import { PaginaTopo } from './Layout';
 import { MeusDependentes } from './MeusDependentes';
+import { MeusDados } from './MeusDados';
 
 export function AreaAssociado() {
   const { sessao, pronto } = useSessao();
@@ -44,7 +45,8 @@ export function AreaAssociado() {
 
               </div>
             </div>
-            <MeusDependentes key={a.id} a={a} />
+            <MeusDados key={'dados-'+a.id} a={a} />
+            <MeusDependentes key={'dependentes-'+a.id} a={a} />
             <div className="bloco area-associado-avisos">
               <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">

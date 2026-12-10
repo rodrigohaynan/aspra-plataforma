@@ -270,3 +270,19 @@ export async function gerenciarMeusDependentes(id: string, anteriores: Dependent
   emit('associados');
   return data as Dependente[];
 }
+
+export const CAMPOS_MEUS_DADOS=['nome_guerra','nascimento','telefone','email','cidade','endereco'] as const;
+export type CampoMeuDado=typeof CAMPOS_MEUS_DADOS[number];
+export type MeusDadosPessoais=Record<CampoMeuDado,string|null>;
+export async function atualizarMeusDados(id:string,dados:Partial<MeusDadosPessoais>,anteriores:MeusDadosPessoais):Promise<MeusDadosPessoais>{
+ if(DEMO){
+  const patch=Object.fromEntries(CAMPOS_MEUS_DADOS.filter(k=>Object.prototype.hasOwnProperty.call(dados,k)).map(k=>[k,dados[k]??null]));
+  await save('associados',{id,...patch},'Associado');
+  return {...anteriores,...patch};
+ }
+ const {data,error}=await supabase!.rpc('atualizar_meus_dados',{p_associado:id,p_dados:dados,p_anteriores:anteriores});
+ if(error)throw error;
+ if(!data||typeof data!=='object')throw new Error('Não foi possível confirmar a atualização.');
+ emit('associados');
+ return data as MeusDadosPessoais;
+}
