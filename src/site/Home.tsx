@@ -39,7 +39,7 @@ export function Home() {
                 Já sou associado
               </a>
             </div>
-            <ul>
+            <ul className="hero-checks">
               <li>✔ Assessoria jurídica</li>
               <li>✔ Carteirinha digital</li>
               <li>✔ Descontos em parceiros</li>
@@ -63,7 +63,7 @@ export function Home() {
               Ver todas <ArrowRight size={16} />
             </a>
           </div>
-          <div className="cartoes">
+          <div className="cartoes rolagem-mobile">
             {noticias.slice(0, 6).map((n) => (
               <NoticiaCard key={n.id} n={n} />
             ))}
@@ -80,7 +80,7 @@ export function Home() {
               <h2>A associação que está do seu lado</h2>
             </div>
           </div>
-          <div className="cartoes">
+          <div className="cartoes servicos-grade">
             <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={JURIDICO_URL} />
             <Servico ic={<BadgePercent />} t="Clube de vantagens" d="Descontos em academias, escolas, lazer e serviços. É só mostrar a carteirinha digital." link={href('/parceiros')} />
             <Servico ic={<Landmark />} t="Representação" d="A diretoria leva as demandas dos praças ao Comando, ao Governo e à Assembleia Legislativa." link={href('/noticias')} />
@@ -118,7 +118,7 @@ export function Home() {
                 Agenda completa <ArrowRight size={16} />
               </a>
             </div>
-            <div className="grade g3">
+            <div className="grade g3 rolagem-mobile">
               {proximos.map((e) => (
                 <EventoItem key={e.id} e={e} />
               ))}

@@ -824,3 +824,52 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .carrossel-parceiros { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .carrossel-trilho { animation: none; }
 }
+
+/* ---------- celular e app (PWA): blocos compactos e menos rolagem ---------- */
+@media (max-width: 640px) {
+  /* banner */
+  .hero.hero-inicio .cont { padding-top: 22px; padding-bottom: 22px; gap: 0; }
+  .hero-inicio .selo { font-size: 11px; padding: 4px 10px; margin-bottom: 10px; }
+  .hero-inicio h1 { font-size: 27px; line-height: 1.08; letter-spacing: -0.6px; margin-bottom: 10px; }
+  .hero-inicio p { font-size: 14px; line-height: 1.5; margin-bottom: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-inicio .linha { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-inicio .linha .btn.grande { padding: 11px 10px; font-size: 13.5px; white-space: normal; text-align: center; }
+  .hero-inicio .hero-checks { display: none; }
+
+  /* títulos das seções */
+  .hero-inicio ~ .secao .secao-titulo { flex-wrap: nowrap; align-items: end; margin-bottom: 12px; }
+  .hero-inicio ~ .secao .secao-titulo h2 { font-size: 21px; letter-spacing: -0.4px; line-height: 1.15; }
+  .hero-inicio ~ .secao .secao-titulo .kicker { font-size: 10.5px; letter-spacing: 1.4px; }
+  .hero-inicio ~ .secao .secao-titulo .btn { padding: 7px 10px; font-size: 12.5px; flex-shrink: 0; }
+  .hero-inicio ~ .secao { padding-block: 18px; }
+
+  /* notícias e agenda: deslizam para o lado em vez de empilhar */
+  .rolagem-mobile { display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 2px 20px 10px; scrollbar-width: none; }
+  .rolagem-mobile::-webkit-scrollbar { display: none; }
+  .rolagem-mobile > * { flex: 0 0 78%; min-width: 0; scroll-snap-align: start; }
+  .rolagem-mobile .cartao .corpo { padding: 12px 14px 14px; gap: 6px; }
+  .rolagem-mobile .cartao h3 { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rolagem-mobile .cartao p { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rolagem-mobile .evento-item { grid-template-columns: 58px 1fr; gap: 12px; padding: 12px; }
+  .rolagem-mobile .evento-data b { font-size: 20px; }
+  .rolagem-mobile .evento-item p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* por que se associar: grade 2 x 3 de blocos pequenos */
+  .servicos-grade { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .servicos-grade .servico { padding: 12px; gap: 6px; border-top-width: 3px; border-radius: 12px; align-content: start; }
+  .servicos-grade .servico .ic { width: 34px; height: 34px; border-radius: 9px; }
+  .servicos-grade .servico .ic svg { width: 18px; height: 18px; }
+  .servicos-grade .servico h3 { font-size: 14px; line-height: 1.2; }
+  .servicos-grade .servico p { font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* parceiros e chamada final */
+  .carrossel-item { flex-basis: 210px; width: 210px; }
+  .carrossel-item .parceiro-card .parceiro-logo { height: 140px; flex-basis: 140px; }
+  .carrossel-item .parceiro-card .parceiro-card-corpo { padding: 10px 12px 12px; gap: 5px; }
+  .carrossel-item .parceiro-card-nome { font-size: 14.5px; }
+  .carrossel-item .parceiro-card-desconto { font-size: 13px; }
+  .hero-inicio ~ .secao .faixa-cta { padding: 18px; gap: 12px; border-radius: 16px; }
+  .faixa-cta h2 { font-size: 20px; }
+  .faixa-cta p { font-size: 13.5px; }
+  .faixa-cta .btn.grande { width: 100%; padding: 12px; }
+}
