@@ -782,3 +782,14 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .pasta-agenda-card .especial-filtros{margin-bottom:10px}
 @media(max-width:800px){.pasta-agenda-grade{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media(max-width:640px){.pasta-agenda-card{padding:12px}.pasta-agenda-topo .linha{width:100%}.pasta-agenda-topo .linha>*{flex:1 1 auto;justify-content:center}.pasta-agenda-grade .especial-dia{min-height:35px;padding:3px}.pasta-agenda-grade .especial-dia small{font-size:9px}.pasta-agenda-grade .especial-lista{max-height:240px}.pasta-agenda-card .especial-filtros select{width:100%}}
+
+/* Conferência de importação: abrir cadastro sem sair da lista. */
+.importacao-colunas{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.importacao-colunas>*{min-width:0}
+.importacao-colunas .bloco{min-width:0}
+.importacao-colunas .bloco-titulo{flex-wrap:wrap}
+.importacao-nome{display:grid;gap:4px;min-width:150px}
+.importacao-editar{display:flex;align-items:flex-start;gap:6px;border:0;background:transparent;padding:4px 0;text-align:left;font:inherit;font-weight:700;color:var(--verde);cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.importacao-editar svg{flex-shrink:0;margin-top:2px}
+.importacao-nome small{font-size:11px}
+@media(max-width:800px){.importacao-colunas{grid-template-columns:minmax(0,1fr)}.importacao-colunas .tabela-wrap{max-width:100%;overflow:auto}.importacao-colunas .bloco-titulo h2{font-size:17px}}

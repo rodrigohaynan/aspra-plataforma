@@ -11,6 +11,8 @@ import { cpfFicticio } from '../lib/seed';
 import type { Associado, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 import { ComplementarQDS } from './ComplementarQDS';
+import { AssociadoForm } from './Associados';
+import { NomeConferencia } from './NomeConferencia';
 
 type Tipo = 'socios' | 'folha' | 'pix';
 const TIPOS: Record<Tipo, string> = { socios: 'Sócios', folha: 'Desconto em folha (Econsig)', pix: 'Pix e boleto' };
@@ -238,7 +240,9 @@ function exemplos(): Arquivo[] {
 }
 
 export function Importar({ u }: { u: UsuarioEquipe }) {
-  const { rows: existentes } = useTable<Associado>('associados');
+  const { rows: existentes, reload } = useTable<Associado>('associados');
+  const [edit, setEdit] = useState<Associado|null>(null);
+  const podeCadastro = podeEditar(u, 'associados');
   const [arqs, setArqs] = useState<Arquivo[]>([]);
   const [busy, setBusy] = useState(false);
   const [feito, setFeito] = useState<number | null>(null);
@@ -329,7 +333,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
         )}
       </Barra>
 
-      {u.admin && <ComplementarQDS />}
+      {u.admin && <ComplementarQDS u={u} existentes={existentes} onUpdated={reload} />}
 
       {feito !== null && (
         <div className="bloco" style={{ marginBottom: 18, background: 'var(--verde-claro)' }}>
@@ -377,7 +381,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
       )}
 
       {r && (
-        <div className="grade" style={{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)', gap: 18 }}>
+        <div className="grade importacao-colunas">
           <div className="bloco">
             <div className="bloco-titulo">
               <h2>O que precisa de atenção</h2>
@@ -390,7 +394,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
                   {r.atencao.map((a, i) => (
                     <tr key={i}>
                       <td><span className={'tag ' + COR[a.situacao]}>{a.situacao}</span></td>
-                      <td><b>{a.nome}</b></td>
+                      <td><NomeConferencia nome={a.nome} existentes={existentes} pode={podeCadastro&&!busy} onEdit={setEdit}/></td>
                       <td className="peq-txt">{a.onde}</td>
                       <td className="peq-txt">{a.sugestao}</td>
                     </tr>
@@ -438,6 +442,7 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
           </div>
         </div>
       )}
+      {edit&&<AssociadoForm key={edit.id} a={edit} pode={podeCadastro} u={u} todos={existentes} conferencia onClose={()=>setEdit(null)} onSaved={reload}/>}
     </>
   );
 }

@@ -146,33 +146,47 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
   );
 }
 
-function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; pode: boolean; u: UsuarioEquipe; todos: Associado[]; onClose: () => void }) {
+export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false, onSaved }: { a: Partial<Associado>; pode: boolean; u: UsuarioEquipe; todos: Associado[]; onClose: () => void; conferencia?: boolean; onSaved?: () => void }) {
   const [f, setF] = useState<Partial<Associado>>(a);
   const [aba, setAba] = useState<'dados' | 'dep'>('dados');
   const [erro, setErro] = useState('');
   const [senhaApp, setSenhaApp] = useState('');
+  const [salvando, setSalvando] = useState(false);
   const up = (p: Partial<Associado>) => setF((x) => ({ ...x, ...p }));
   const deps = f.dependentes ?? [];
   const setDep = (i: number, p: Partial<Dependente>) => up({ dependentes: deps.map((d, j) => (j === i ? { ...d, ...p } : d)) });
 
   const salvar = async () => {
+    if (salvando || !pode) return;
     const cpf = onlyDigits(f.cpf);
     if (!f.nome?.trim()) return setErro('Informe o nome.');
-    if (!validCpf(cpf)) return setErro('CPF inválido.');
-    const dup = todos.find((x) => onlyDigits(x.cpf) === cpf && x.id !== f.id);
+    const semCpfPermitido = conferencia && !!a.id && !cpf && !onlyDigits(a.cpf);
+    if (!semCpfPermitido && !validCpf(cpf)) return setErro('CPF inválido.');
+    if (conferencia && (a as Partial<Associado> & {auth_user_id?: string}).auth_user_id && cpf !== onlyDigits(a.cpf)) return setErro('Este cadastro já tem acesso vinculado. Altere o CPF pelo procedimento administrativo de correção de acesso.');
+    const dup = cpf ? todos.find((x) => onlyDigits(x.cpf) === cpf && x.id !== f.id) : undefined;
     if (dup) return setErro(`Já existe um cadastro com este CPF: ${dup.nome}.`);
+    setSalvando(true); setErro('');
     try {
       const prox = String(Math.max(2026000, ...todos.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
-      const salvo = await save<Partial<Associado>>('associados', { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() }, u.nome);
+      const dados = { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() };
+      if (conferencia && a.id && !DEMO) {
+        // Envia apenas os campos alterados, sem recriar o registro nem regravar dados de acesso.
+        const alteracoes = Object.fromEntries(Object.entries(dados).filter(([k,v]) => k !== 'id' && k !== 'auth_user_id' && k !== 'criado_em' && k !== 'token_carteirinha' && k !== 'numero_carteirinha' && JSON.stringify(v) !== JSON.stringify((a as Record<string, unknown>)[k])));
+        for (const k of ['nascimento','filiado_em']) if (alteracoes[k] === '') alteracoes[k] = null;
+        const { error } = await supabase!.from('associados').update(alteracoes).eq('id', a.id).select('id').single();
+        if (error) throw error;
+        flash('Associado salvo.'); onClose(); onSaved?.(); return;
+      }
+      const salvo = await save<Partial<Associado>>('associados', dados, u.nome);
       if (!DEMO && senhaApp) {
         const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha: senhaApp, associado_id: salvo.id } });
         if (error) throw error;
       }
       flash('Associado salvo.');
-      onClose();
+      onClose(); onSaved?.();
     } catch (e) {
       setErro(errMsg(e));
-    }
+    } finally { setSalvando(false); }
   };
   const excluir = async () => {
     if (!f.id || !confirm(`Excluir ${f.nome} do cadastro? Prefira marcar como "desligado" para manter o histórico.`)) return;
@@ -184,13 +198,13 @@ function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; 
   return (
     <Modal
       titulo={f.id ? f.nome ?? 'Associado' : 'Novo associado'}
-      onClose={onClose}
+      onClose={() => { if (!salvando) onClose(); }}
       largo
       base={
         <>
-          {f.id && pode && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={excluir}><Trash2 size={15} /> Excluir</button>}
-          <button className="btn" onClick={onClose}>Cancelar</button>
-          {pode && <button className="btn primario" onClick={salvar}>Salvar</button>}
+          {f.id && pode && !conferencia && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={excluir}><Trash2 size={15} /> Excluir</button>}
+          <button className="btn" disabled={salvando} onClick={onClose}>Cancelar</button>
+          {pode && <button className="btn primario" disabled={salvando} onClick={salvar}>{salvando?'Salvando…':'Salvar'}</button>}
         </>
       }
     >
@@ -198,7 +212,7 @@ function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; 
         <button className={aba === 'dados' ? 'ativo' : ''} onClick={() => setAba('dados')}>Dados</button>
         <button className={aba === 'dep' ? 'ativo' : ''} onClick={() => setAba('dep')}>Dependentes ({deps.length})</button>
       </div>
-      <fieldset disabled={!pode} style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset disabled={!pode || salvando} style={{ border: 0, padding: 0, margin: 0 }}>
         {aba === 'dados' ? (
           <div className="grade g3">
             <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
@@ -234,12 +248,12 @@ function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; 
             <Campo label="Mensalidade (R$)" dica={fmtMoney(f.mensalidade)}><input type="number" step="0.01" value={f.mensalidade ?? ''} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
             <Campo label="Filiado em"><input type="date" value={f.filiado_em ?? ''} onChange={(e) => up({ filiado_em: e.target.value })} /></Campo>
             <Campo label="Observações" className="col2"><input value={f.observacoes ?? ''} onChange={(e) => up({ observacoes: e.target.value })} /></Campo>
-            {!DEMO && (
+            {!DEMO && !conferencia && (
               <Campo label="Senha do app (acesso do associado)" dica="Defina para o primeiro acesso; o associado entra com CPF e esta senha">
                 <input type="password" value={senhaApp} onChange={(e) => setSenhaApp(e.target.value)} autoComplete="new-password" />
               </Campo>
             )}
-            <Campo label="Nº carteirinha" dica="Gerado ao salvar"><input value={f.numero_carteirinha ?? ''} onChange={(e) => up({ numero_carteirinha: e.target.value })} /></Campo>
+            <Campo label="Nº carteirinha" dica="Gerado ao salvar"><input readOnly={conferencia} value={f.numero_carteirinha ?? ''} onChange={(e) => up({ numero_carteirinha: e.target.value })} /></Campo>
           </div>
         ) : (
           <div className="grade">
