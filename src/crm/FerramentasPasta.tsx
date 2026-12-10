@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Plus, CalendarDays, Wallet, Users, FileText, Megaphone, Scale, ClipboardList, Boxes, Download, Search, ChevronRight } from 'lucide-react';
+import { ArrowRight, Plus, CalendarDays, Wallet, Users, FileText, Megaphone, Scale, ClipboardList, Boxes, Download, Search, ChevronRight, Receipt } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtMoney, fmtDate, todayIso } from '../lib/format';
 import { save, useTable } from '../lib/store';
@@ -8,6 +8,7 @@ import { MODULOS, SETORES, type SetorId, type UsuarioEquipe } from '../lib/types
 import { podeVer } from '../lib/auth';
 import { JURIDICO_URL } from '../lib/config';
 import { PASTAS } from './competencias';
+import { veFinancas } from '../lib/financas';
 
 type Valor=string|number;
 type Dados=Record<string,Valor>;
@@ -41,13 +42,15 @@ const cel=(v:unknown)=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;r
 function baixar(nome:string,linhas:unknown[][]){const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=nome+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
  const info=PASTAS[setor];const ids=[...new Set(ferramentas[setor])];const [atual,setAtual]=useState(ids[0]||'');
- const financeiro=(u.admin||['financeiro','presidencia','conselho_fiscal'].includes(u.setor))&&info.especial==='financeiro';
+ const financeiro=veFinancas(u)&&info.especial==='financeiro';
+ const despesas=veFinancas(u)&&['financeiro','secretaria','presidencia','vice'].includes(setor);
  const mulheres=(u.admin||u.setor==='mulheres')&&setor==='mulheres';
  const links=[...new Set(info.modulos)].filter(m=>podeVer(u,m));
  return <div className="crm-ferramentas">
  <h2>Ferramentas de trabalho</h2>
  <div className="crm-ferramentas-grid">
  {financeiro&&<a className="bloco crm-ferramenta" href={href('/painel/financeiro')}><Wallet size={22}/><div><b>Gestão financeira</b><small>Contas, Econsig, gráficos e relatórios</small></div><ChevronRight size={16}/></a>}
+ {despesas&&<a className="bloco crm-ferramenta" href={href('/painel/despesas')}><Receipt size={22}/><div><b>Despesas e compras</b><small>Lançar, aprovar, fornecedores e relatório</small></div><ChevronRight size={16}/></a>}
  {mulheres&&<a className="bloco crm-ferramenta" href={href('/painel/mulheres')}><Users size={22}/><div><b>Rol de mulheres</b><small>Associadas e colaboradoras</small></div><ChevronRight size={16}/></a>}
  {setor==='juridico'&&(u.admin||u.setor==='juridico')&&<a className="bloco crm-ferramenta" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Scale size={22}/><div><b>Sistema jurídico</b><small>Atendimentos e processos</small></div><ChevronRight size={16}/></a>}
  {links.map(m=>{const Icon=m==='noticias'?Megaphone:m==='associados'?Users:m==='agenda'?CalendarDays:FileText;return <a className="bloco crm-ferramenta" key={m} href={href('/painel/'+m)}><Icon size={22}/><div><b>{m==='agenda'?'Agenda institucional':MODULOS.find(x=>x.id===m)?.nome||m}</b><small>{m==='agenda'?'Eventos da associação':'Abrir módulo'}</small></div><ChevronRight size={16}/></a>})}

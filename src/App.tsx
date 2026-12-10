@@ -12,6 +12,8 @@ import { Painel } from './crm/Painel';
 import { Pastas } from './crm/Pastas';
 import { AgendaSetorial, Financeiro, RolMulheres } from './crm/Especializados';
 import { Usuarios } from './crm/Usuarios';
+import { Despesas } from './crm/Despesas';
+import { veFinancas } from './lib/financas';
 import { podeVer, useSessao } from './lib/auth';
 import { useRoute } from './lib/router';
 import type { ModuloId, UsuarioEquipe } from './lib/types';
@@ -78,7 +80,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
   return (
     <CrmLayout u={u} path={path}>
-      {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (u.admin || ['financeiro','presidencia','conselho_fiscal'].includes(u.setor) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
+      {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
     </CrmLayout>
   );
 }

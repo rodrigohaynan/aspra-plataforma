@@ -32,7 +32,9 @@ export type Tabela =
   | 'financeiro_lancamentos'
   | 'financeiro_econsig'
   | 'colaboradoras'
-  | 'crm_operacoes';
+  | 'crm_operacoes'
+  | 'despesas'
+  | 'fornecedores';
 
 type Row = { id: string } & Record<string, unknown>;
 

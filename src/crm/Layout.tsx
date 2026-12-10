@@ -18,12 +18,14 @@ import {
   Scale,
   ShieldCheck,
   UserPlus,
+  Receipt,
   Users,
 } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeVer, sair } from '../lib/auth';
 import { href } from '../lib/router';
+import { aprovaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
 import { DEMO, resetDemo, useTable } from '../lib/store';
 import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type UsuarioEquipe } from '../lib/types';
@@ -47,6 +49,8 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
   const [trocar, setTrocar] = useState(false);
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
+  const { rows: despesas } = useTable<Despesa>('despesas');
+  const pendDesp = veFinancas(u) ? despesas.filter((d) => d.status === 'aguardando').length : 0;
   const badges: Partial<Record<ModuloId, number>> = {
     filiacoes: filiacoes.filter((f) => f.status === 'recebida').length,
     contatos: contatos.filter((c) => !c.lida).length,
@@ -68,7 +72,8 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
             <LayoutDashboard size={18} /> {u.admin ? 'Todas as pastas' : 'Minha diretoria'}
           </a>
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
-          {(u.admin||['financeiro','presidencia','conselho_fiscal'].includes(u.setor))&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
+          {veFinancas(u)&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
+          {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
           {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres')} className={path==='/painel/mulheres'?'ativo':''}><Users size={18}/> Rol de mulheres</a>}
           {NAV.filter((n) => podeVer(u, n.id) && (n.id !== 'painel' || u.admin)).map((n) => (
             <div key={n.id} style={{ display: 'contents' }}>

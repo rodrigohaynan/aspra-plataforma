@@ -317,6 +317,50 @@ function contatos(): ContatoSite[] {
   ];
 }
 
+function fornecedores() {
+  const f = (id: string, tipo: string, nome: string, categoria: string, extra: Record<string, unknown> = {}) => ({ id, tipo, nome, categoria, ativo: true, criado_em: diasAtras(200), ...extra });
+  return [
+    f('f1', 'orgao', 'Energisa MS', 'Energia elétrica'),
+    f('f2', 'orgao', 'Águas Guariroba', 'Água e esgoto'),
+    f('f3', 'fornecedor', 'Papelaria Centro Oeste', 'Material de escritório', { documento: '12.345.678/0001-90', telefone: '6733334444' }),
+    f('f4', 'prestador', 'Contábil Pantanal', 'Contabilidade', { documento: '23.456.789/0001-01', contato: 'Marcos' }),
+    f('f5', 'funcionario', 'Ana Paula Souza (fictícia)', 'Auxiliar administrativa'),
+    f('f6', 'funcionario', 'Carlos Henrique Dias (fictício)', 'Serviços gerais'),
+    f('f7', 'prestador', 'Net Fibra MS', 'Telefone e internet'),
+    f('f8', 'fornecedor', 'Gráfica Ipê', 'Comunicação e marketing'),
+  ];
+}
+function despesas() {
+  const hoje = new Date();
+  const comp = (n: number) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - n, 1); return d.toLocaleDateString('sv-SE').slice(0, 8) + '01'; };
+  const dia = (n: number, d: number) => comp(n).slice(0, 8) + String(d).padStart(2, '0');
+  const fixas: [string, string, string, number, number][] = [
+    ['Salário · auxiliar administrativa', 'Salários', 'f5', 2350, 5],
+    ['Salário · serviços gerais', 'Salários', 'f6', 1850, 5],
+    ['Encargos sobre a folha (INSS e FGTS)', 'Encargos (INSS, FGTS, IRRF)', '', 1290, 20],
+    ['Energia elétrica da sede', 'Energia elétrica', 'f1', 780, 12],
+    ['Água e esgoto da sede', 'Água e esgoto', 'f2', 210, 15],
+    ['Internet e telefone', 'Telefone e internet', 'f7', 189.9, 10],
+    ['Honorários contábeis', 'Contabilidade', 'f4', 1500, 10],
+  ];
+  const grupo = (c: string) => ({ 'Salários': 'Pessoal', 'Encargos (INSS, FGTS, IRRF)': 'Pessoal', 'Energia elétrica': 'Ocupação da sede', 'Água e esgoto': 'Ocupação da sede', 'Telefone e internet': 'Ocupação da sede', 'Contabilidade': 'Serviços de terceiros', 'Material de escritório': 'Administrativas', 'Eventos e confraternizações': 'Atividades associativas', 'Brindes e materiais': 'Atividades associativas', 'Tarifas bancárias': 'Financeiras e tributárias' } as Record<string, string>)[c] ?? 'Outras despesas';
+  const lista: Record<string, unknown>[] = [];
+  let k = 0;
+  for (const n of [2, 1, 0]) {
+    for (const [descricao, categoria, forn, valor, d] of fixas) {
+      const pago = n > 0;
+      lista.push({ id: 'dp' + ++k, tipo: 'despesa', descricao, categoria, grupo: grupo(categoria), fornecedor_id: forn || null, valor: Math.round(valor * (1 + n * 0.01) * 100) / 100, competencia: comp(n), vencimento: dia(n, d), forma_pagamento: 'Pix', setor_solicitante: 'secretaria', status: pago ? 'paga' : 'aprovada', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(n, 1), aprovado_por: 'Diretor Financeiro (exemplo)', aprovado_em: dia(n, 2), pago_em: pago ? dia(n, d) : null, criado_em: dia(n, 1) });
+    }
+    lista.push({ id: 'dp' + ++k, tipo: 'despesa', descricao: 'Tarifa de manutenção de conta', categoria: 'Tarifas bancárias', grupo: grupo('Tarifas bancárias'), valor: 64.5, competencia: comp(n), vencimento: dia(n, 2), status: n > 0 ? 'paga' : 'aprovada', solicitado_por: 'Financeiro (exemplo)', pago_em: n > 0 ? dia(n, 2) : null, criado_em: dia(n, 1) });
+  }
+  lista.push(
+    { id: 'dp' + ++k, tipo: 'compra', descricao: '10 resmas de papel A4 e toners', categoria: 'Material de escritório', grupo: 'Administrativas', fornecedor_id: 'f3', valor: 486.4, competencia: comp(0), vencimento: dia(0, 18), forma_pagamento: 'Boleto', documento_ref: 'Orçamento 2291', setor_solicitante: 'secretaria', justificativa: 'Estoque para emissão de ofícios e fichas de filiação.', status: 'aguardando', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(0, 3), criado_em: dia(0, 3) },
+    { id: 'dp' + ++k, tipo: 'compra', descricao: 'Faixas e banners da confraternização de fim de ano', categoria: 'Brindes e materiais', grupo: 'Atividades associativas', fornecedor_id: 'f8', valor: 1240, competencia: comp(0), vencimento: dia(0, 20), forma_pagamento: 'Pix', setor_solicitante: 'eventos', justificativa: 'Confraternização de 22/12 na sede.', status: 'aguardando', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(0, 4), criado_em: dia(0, 4) },
+    { id: 'dp' + ++k, tipo: 'despesa', descricao: 'Buffet da confraternização', categoria: 'Eventos e confraternizações', grupo: 'Atividades associativas', valor: 6800, competencia: comp(0), vencimento: dia(0, 21), setor_solicitante: 'eventos', status: 'recusada', motivo_recusa: 'Falta o segundo orçamento.', solicitado_por: 'Secretaria (exemplo)', aprovado_por: 'Diretor Financeiro (exemplo)', criado_em: dia(0, 2) },
+  );
+  return lista;
+}
+
 export function seed(): Record<string, unknown[]> {
   return {
     associados: associados(),
@@ -329,6 +373,8 @@ export function seed(): Record<string, unknown[]> {
     usuarios_equipe: usuarios(),
     avisos: avisos(),
     contatos_site: contatos(),
+    fornecedores: fornecedores(),
+    despesas: despesas(),
     auditoria: [],
   };
 }
