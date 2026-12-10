@@ -1260,3 +1260,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .lateral .usuario { margin-top: 16px; }
   .lateral-fundo { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(2, 24, 11, 0.45); }
 }
+.sim-perfil { border: 1px solid #e0cf8a; border-radius: 10px; padding: 5px 8px; background: #fff; font: inherit; font-size: 13px; max-width: 220px; }
+@media (max-width: 640px) { .sim-perfil { max-width: 130px; font-size: 12px; padding: 3px 6px; } .aviso-demo { flex-wrap: nowrap !important; align-items: center; } }

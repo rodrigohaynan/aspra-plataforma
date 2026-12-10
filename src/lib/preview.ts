@@ -25,5 +25,5 @@ export const PERFIL_TESTE=PERFIS_TESTE.find(p=>p.id===chave);
 export const SIMULA_ASSOCIADO=chave==='associado';
 export const SIMULACAO=!!PERFIL_TESTE||SIMULA_ASSOCIADO;
 export const urlTesteAssociado='/?simular=associado#/associado';
-export const urlTeste=(id:string)=>'/?simular='+encodeURIComponent(id)+'#/painel/pastas';
+export const urlTeste=(id:string)=>id==='associado'?urlTesteAssociado:'/?simular='+encodeURIComponent(id)+'#/painel/pastas';
 export const usuarioTeste=(u:UsuarioEquipe)=>PERFIS_TESTE.find(p=>p.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()===u.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase());

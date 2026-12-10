@@ -8,7 +8,7 @@ import { sair, useSessao } from '../lib/auth';
 import { JURIDICO_URL, ORG } from '../lib/config';
 import { fmtDate } from '../lib/format';
 import { href } from '../lib/router';
-import { SIMULA_ASSOCIADO } from '../lib/preview';
+import { SIMULA_ASSOCIADO, PERFIS_TESTE, urlTeste } from '../lib/preview';
 import { useTable } from '../lib/store';
 import type { Associado, Aviso, Parceiro } from '../lib/types';
 import { ParceiroCard } from './Paginas';
@@ -38,8 +38,12 @@ export function AreaAssociado() {
     <>
       {SIMULA_ASSOCIADO && (
         <div className="aviso-demo" style={{ margin: 0, borderRadius: 0, justifyContent: 'center' }}>
-          <b>DEMONSTRAÇÃO · associado fictício.</b> Nada aqui chega ao sistema real.
-          <a className="btn peq" href="/#/">Sair da demonstração</a>
+          <b>DEMONSTRAÇÃO · associado fictício.</b> <span className="so-desk">Nada aqui chega ao sistema real.</span>
+          <select className="sim-perfil" aria-label="Trocar perfil de teste" value="associado" onChange={(e) => window.location.assign(urlTeste(e.target.value))}>
+            <option value="associado">Associado</option>
+            {PERFIS_TESTE.map((p) => <option key={p.id} value={p.id}>{p.cargo}{p.setores_adicionais?.includes('fass') ? ' + FASS' : ''}</option>)}
+          </select>
+          <a className="btn peq" href="/#/">Sair</a>
         </div>
       )}
       {trocar && <TrocarSenha onClose={() => setTrocar(false)} />}
