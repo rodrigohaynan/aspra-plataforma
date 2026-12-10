@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Campo } from './ui';
+import { PrimeiroAcesso } from './PrimeiroAcesso';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { entrar, SENHA_DEMO } from '../lib/auth';
 import { errMsg, maskCpf } from '../lib/format';
@@ -9,6 +10,7 @@ import { DEMO } from '../lib/store';
 import { CONTAS_DEMO } from '../lib/seed';
 
 export function Login({ destino }: { destino: 'painel' | 'associado' }) {
+  const [ativacao,setAtivacao]=useState(false);
   const [cpf, setCpf] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -22,7 +24,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
       const sessao = await entrar(c, s);
       go(sessao.tipo === 'equipe' && destino === 'painel' ? '/painel' : '/associado');
     } catch (err) {
-      setErro(errMsg(err));
+      if(!DEMO&&destino==='associado'&&s==='asprams123'){setAtivacao(true);setErro('');}else setErro(errMsg(err));
     } finally {
       setBusy(false);
     }
@@ -38,7 +40,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
         </div>
       </div>
       <div className="login-form">
-        <form onSubmit={enviar}>
+        {ativacao ? <PrimeiroAcesso cpfInicial={cpf} senhaInicial={senha==='asprams123'?senha:''} onVoltar={()=>{setAtivacao(false);setSenha('');setErro('');}}/> : <form onSubmit={enviar}>
           <a className="btn link" href={href('/')} style={{ justifySelf: 'start' }}>
             <ArrowLeft size={16} /> Voltar ao site
           </a>
@@ -60,8 +62,9 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
             {busy ? 'Entrando…' : 'Entrar'}
           </button>
           <p className="muted peq-txt" style={{ margin: 0 }}>
-            Primeiro acesso ou esqueceu a senha? Fale com a secretaria pelo WhatsApp {ORG.telefone}.
+            Esqueceu a senha? Fale com a secretaria pelo WhatsApp {ORG.telefone}.
           </p>
+          {!DEMO&&destino==='associado'&&<button type="button" className="btn" onClick={()=>{setAtivacao(true);setErro('');}}>Primeiro acesso · Ativar minha conta</button>}
           {DEMO && (
             <div className="contas-demo">
               <b>Demonstração: entre com uma conta de exemplo</b>
@@ -81,7 +84,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
               <small>Senha de todas: {SENHA_DEMO}</small>
             </div>
           )}
-        </form>
+        </form>}
       </div>
     </div>
   );
