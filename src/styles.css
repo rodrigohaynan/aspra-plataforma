@@ -460,5 +460,20 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .parceiro-editor .linha { flex-wrap: wrap; }
 
 /* Página inicial sem o bloco de indicadores sobreposto ao banner. */
-.hero.hero-inicio .cont { padding-bottom: 70px; }
-@media (max-width: 1000px) { .hero.hero-inicio .cont { padding-bottom: 46px; } }
+.hero.hero-inicio .cont { padding-bottom: 48px; }
+.hero-inicio ~ .secao { padding-block: 38px; }
+.hero-inicio ~ .secao .secao-titulo { margin-bottom: 20px; }
+.hero-inicio ~ .secao .cartoes { gap: 16px; }
+.hero-inicio ~ .secao .faixa-cta + p { margin-bottom: 0; }
+@media (max-width: 1000px) {
+  .hero.hero-inicio .cont { padding-bottom: 32px; }
+  .hero-inicio ~ .secao { padding-block: 28px; }
+}
+@media (max-width: 640px) {
+  .hero.hero-inicio .cont { padding-bottom: 24px; }
+  .hero-inicio ~ .secao { padding-block: 20px; }
+  .hero-inicio ~ .secao .secao-titulo { gap: 12px; margin-bottom: 16px; }
+  .hero-inicio ~ .secao .cartoes { gap: 12px; }
+  .hero-inicio ~ .secao .faixa-cta { padding: 24px; gap: 16px; }
+  .hero-inicio ~ .secao:last-child { padding-bottom: 24px; }
+}
