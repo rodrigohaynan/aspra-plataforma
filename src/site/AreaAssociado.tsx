@@ -12,7 +12,7 @@ import { PaginaTopo } from './Layout';
 
 export function AreaAssociado() {
   const { sessao, pronto } = useSessao();
-  const { rows: avisos } = useTable<Aviso>('avisos');
+  const { rows: avisos, loading: carregandoAvisos, error: erroAvisos } = useTable<Aviso>('avisos');
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
   const { rows: associados } = useTable<Associado>('associados');
   if (!pronto) return null;
@@ -26,12 +26,13 @@ export function AreaAssociado() {
     if (associados.length || sessao.tipo === 'associado') window.location.hash = '/painel';
     return null;
   }
+  const avisosRecentes = avisos.filter((v) => v.publico === 'associados').slice(0, 5);
   return (
     <>
       <PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." />
-      <section className="secao">
-        <div className="cont grade g2" style={{ gap: 28, alignItems: 'start' }}>
-          <div className="grade" style={{ gap: 18 }}>
+      <section className="secao area-associado-secao">
+        <div className="cont area-associado-grid">
+          <div className="grade area-associado-coluna">
             <CartaoVirtual a={a} />
             <p className="muted peq-txt" style={{ margin: 0 }}>Apresente o verso do cartão nos parceiros. O cartão vale enquanto o QR Code indicar <b>sócio ativo</b>.</p>
             <div className="bloco">
@@ -44,26 +45,27 @@ export function AreaAssociado() {
                 <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Dependentes</span> <b>{a.dependentes?.length ? a.dependentes.map((d) => d.nome).join(', ') : 'Nenhum'}</b></div>
               </div>
             </div>
-            <div className="linha">
-              <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
-              <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Falar com a secretaria</a>
-              <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>
-            </div>
-          </div>
-          <div className="grade" style={{ gap: 18 }}>
-            <div className="bloco">
-              <h2><Bell size={16} style={{ verticalAlign: -2 }} /> Avisos</h2>
+            <div className="bloco area-associado-avisos">
+              <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">
-                {avisos.filter((v) => v.publico === 'associados').slice(0, 5).map((v) => (
+                {avisosRecentes.map((v) => (
                   <div key={v.id} style={{ display: 'block' }}>
                     <b>{v.titulo}</b> <span className="data">· {fmtDate(v.criado_em)}</span>
                     <p className="peq-txt" style={{ margin: '4px 0 0' }}>{v.texto}</p>
                   </div>
                 ))}
               </div>
+              {!avisosRecentes.length && <p className="muted peq-txt" role="status">{carregandoAvisos ? 'Carregando avisos…' : erroAvisos ? 'Não foi possível carregar os avisos.' : 'Nenhum aviso no momento.'}</p>}
             </div>
-            <h2 style={{ fontWeight: 900, margin: '6px 0 0' }}>Seus descontos</h2>
-            <div className="grade g2">
+            <div className="linha area-associado-acoes">
+              <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
+              <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Falar com a secretaria</a>
+              <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>
+            </div>
+          </div>
+          <div className="grade area-associado-coluna area-associado-beneficios">
+            <h2>Seus descontos</h2>
+            <div className="grade area-associado-parceiros">
               {parceiros.filter((p) => p.ativo).slice(0, 4).map((p) => <ParceiroCard key={p.id} p={p} />)}
             </div>
           </div>

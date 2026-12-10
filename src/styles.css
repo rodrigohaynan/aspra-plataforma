@@ -625,3 +625,29 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 @media (min-width: 1001px) { .hero-inicio.hero-com-foto .cont { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); min-height: 475px; } }
 @media (max-width: 1000px) { .hero-inicio.hero-com-foto .cont { max-width: 760px; margin-left: 0; } .hero-inicio.hero-com-foto .hero-mascara { background: linear-gradient(90deg, rgba(4,37,21,.88), rgba(4,37,21,.60)); } .hero-inicio .hero-foto { object-position: 75% center; } }
 @media (max-width: 640px) { .hero-inicio.hero-com-foto .hero-mascara { background: linear-gradient(180deg, rgba(4,37,21,.83), rgba(4,37,21,.65) 60%, rgba(4,37,21,.87)); } .hero-inicio.hero-com-foto .cont { padding-bottom: 44px; } }
+
+/* Área do associado: informações e avisos à esquerda, benefícios à direita. */
+.area-associado-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 24px; align-items: start; }
+.area-associado-coluna { min-width: 0; gap: 14px; align-content: start; }
+.area-associado-coluna > * { min-width: 0; }
+.area-associado-coluna .cartao-socio { justify-self: center; }
+.area-associado-avisos h2 { display: flex; align-items: center; gap: 8px; }
+.area-associado-avisos h2 svg { flex-shrink: 0; color: var(--verde); }
+.area-associado-avisos > p { margin: 8px 0 0; }
+.area-associado-avisos .lista-simples p { overflow-wrap: anywhere; white-space: pre-line; }
+.area-associado-acoes { gap: 8px; }
+.area-associado-acoes .btn { min-width: 0; }
+.area-associado-beneficios > h2 { margin: 0; font-weight: 900; }
+.area-associado-parceiros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.area-associado-parceiros .parceiro-card { min-width: 0; }
+.area-associado-parceiros .parceiro-card .parceiro-logo { height: 200px; flex-basis: 200px; }
+@media (max-width: 799px) {
+  .area-associado-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .area-associado-coluna { gap: 12px; }
+}
+@media (max-width: 640px) {
+  .area-associado-grid { gap: 20px; }
+  .area-associado-parceiros { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .area-associado-parceiros .parceiro-card .parceiro-logo { height: clamp(200px, 70vw, 280px); flex-basis: clamp(200px, 70vw, 280px); }
+  .area-associado-acoes .btn { flex: 1 1 auto; }
+}
