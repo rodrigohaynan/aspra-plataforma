@@ -123,3 +123,15 @@ export function isBirthdayToday(nasc?: string) {
 
 /** Dia (AAAA-MM-DD) de uma data-hora no fuso de Campo Grande. */
 export const diaLocal = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: TZ });
+
+/** Enquadramento não destrutivo da imagem do parceiro, compartilhado pela prévia e pelo card. */
+export function enquadramentoParceiro(p: { logo_zoom?: number; logo_x?: number; logo_y?: number }) {
+  const limitar = (valor: number | undefined, padrao: number, min: number, max: number) => {
+    const n = Number(valor ?? padrao);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : padrao;
+  };
+  const zoom = limitar(p.logo_zoom, 1, 0.5, 3);
+  const x = limitar(p.logo_x, 0, -50, 50);
+  const y = limitar(p.logo_y, 0, -50, 50);
+  return { transform: `translate(${x}%, ${y}%) scale(${zoom})`, transformOrigin: 'center' };
+}

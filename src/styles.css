@@ -451,3 +451,10 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .parceiro-dialog .modal-corpo { padding: 16px; }
   .parceiro-dialog .modal-topo { padding: 14px 16px; }
 }
+
+/* Enquadramento de parceiros: prévia com o mesmo componente visual do site. */
+.parceiro-editor { display: grid; gap: 14px; min-width: 0; border: 1px solid var(--linha); border-radius: 14px; padding: 14px; }
+.parceiro-editor-preview { width: 100%; max-width: 360px; justify-self: center; pointer-events: none; }
+.parceiro-editor-controles { gap: 14px; min-width: 0; }
+.parceiro-editor-controles input[type="range"] { width: 100%; padding: 0; min-height: 32px; accent-color: var(--verde); cursor: pointer; }
+.parceiro-editor .linha { flex-wrap: wrap; }

@@ -114,6 +114,9 @@ export interface Parceiro {
   telefone?: string;
   site?: string;
   logo?: string;
+  logo_zoom?: number;
+  logo_x?: number;
+  logo_y?: number;
   contrato_inicio?: string;
   contrato_fim?: string;
   ativo: boolean;

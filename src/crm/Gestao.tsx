@@ -3,7 +3,7 @@ import { ImagePlus, Plus, Printer, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { BRASAO, ORG } from '../lib/config';
-import { compressImage, errMsg, fmtDate, fmtDateLong } from '../lib/format';
+import { compressImage, enquadramentoParceiro, errMsg, fmtDate, fmtDateLong } from '../lib/format';
 import { remove, save, uploadImagem, useTable } from '../lib/store';
 import { SETORES, type Oficio, type Parceiro, type UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
@@ -186,9 +186,13 @@ export function ParceirosAdmin({ u }: { u: UsuarioEquipe }) {
 
 function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: UsuarioEquipe; pode: boolean; onClose: () => void }) {
   const [f, setF] = useState(p);
+  const [busy, setBusy] = useState(false);
+  const [carregandoLogo, setCarregandoLogo] = useState(false);
   const up = (x: Partial<Parceiro>) => setF((y) => ({ ...y, ...x }));
   const salvar = async () => {
+    if (busy || carregandoLogo) return;
     if (!f.nome?.trim()) return flash('Informe o nome.', true);
+    setBusy(true);
     try {
       const logo = f.logo ? await uploadImagem(f.logo, 'parceiros') : undefined;
       await save('parceiros', { ...f, logo, desconto: f.desconto ?? '' }, u.nome);
@@ -196,6 +200,8 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
       onClose();
     } catch (e) {
       flash(errMsg(e), true);
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -206,11 +212,11 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
         <>
           {f.id && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={async () => { if (confirm('Excluir parceiro?')) { await remove('parceiros', f.id!, u.nome); onClose(); } }}><Trash2 size={15} /> Excluir</button>}
           <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn primario" onClick={salvar}>Salvar</button>
+          <button className="btn primario" disabled={busy || carregandoLogo} onClick={salvar}>{busy ? "Salvando…" : "Salvar"}</button>
         </>
       )}
     >
-      <fieldset disabled={!pode} style={{ border: 0, padding: 0, margin: 0 }} className="grade g2">
+      <fieldset disabled={!pode || busy} style={{ border: 0, padding: 0, margin: 0 }} className="grade g2">
         <Campo label="Nome"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
         <Campo label="Categoria">
           <input list="cats-parceiro" value={f.categoria ?? ''} onChange={(e) => up({ categoria: e.target.value })} />
@@ -218,15 +224,55 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
         </Campo>
         <Campo label="Desconto / benefício"><input value={f.desconto ?? ''} onChange={(e) => up({ desconto: e.target.value })} placeholder="Ex.: até 50% na matrícula" /></Campo>
         <Campo label="Cidade"><input value={f.cidade ?? ''} onChange={(e) => up({ cidade: e.target.value })} /></Campo>
-        <Campo label="Descrição" className="col2"><input value={f.descricao ?? ''} onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        <Campo label="Descrição" className="col2"><textarea rows={5} value={f.descricao ?? ''} onChange={(e) => up({ descricao: e.target.value })} /></Campo>
         <Campo label="Telefone"><input value={f.telefone ?? ''} onChange={(e) => up({ telefone: e.target.value })} /></Campo>
         <Campo label="Site / Instagram"><input value={f.site ?? ''} onChange={(e) => up({ site: e.target.value })} /></Campo>
         <Campo label="Início do contrato"><input type="date" value={f.contrato_inicio ?? ''} onChange={(e) => up({ contrato_inicio: e.target.value })} /></Campo>
         <Campo label="Fim do contrato"><input type="date" value={f.contrato_fim ?? ''} onChange={(e) => up({ contrato_fim: e.target.value })} /></Campo>
-        <label className="btn" style={{ justifySelf: 'start' }}>
-          <ImagePlus size={16} /> {f.logo ? 'Trocar logo' : 'Logo'}
-          <input type="file" accept="image/*" hidden onChange={async (e) => { const file = e.target.files?.[0]; if (file) up({ logo: await compressImage(file, 500) }); }} />
-        </label>
+        <div className="col2 parceiro-editor">
+          <div className="linha" style={{ justifyContent: 'space-between' }}>
+            <b>Imagem do parceiro</b>
+            <label className="btn">
+              <ImagePlus size={16} /> {carregandoLogo ? 'Carregando…' : f.logo ? 'Trocar imagem' : 'Adicionar imagem'}
+              <input type="file" accept="image/*" hidden disabled={carregandoLogo} onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                setCarregandoLogo(true);
+                try {
+                  up({ logo: await compressImage(file, 1600, 0.9), logo_zoom: 1, logo_x: 0, logo_y: 0 });
+                } catch (error) { flash(errMsg(error), true); }
+                finally { setCarregandoLogo(false); }
+              }} />
+            </label>
+          </div>
+          {f.logo && <>
+            <small className="muted">Prévia do card — ajuste a imagem antes de salvar. A imagem original não será recortada.</small>
+            <div className="cartao parceiro-card parceiro-editor-preview">
+              <div className="parceiro-logo">
+                <img src={f.logo} alt="Prévia da imagem do parceiro" style={enquadramentoParceiro(f)} />
+              </div>
+              <div className="corpo parceiro-card-corpo">
+                <span className="tag verde">{f.categoria || 'Categoria'}</span>
+                <span className="parceiro-card-nome">{f.nome || 'Nome do parceiro'}</span>
+                <span className="desconto">{f.desconto || 'Benefício'}</span>
+                <span className="parceiro-card-cta">Ver detalhes</span>
+              </div>
+            </div>
+            <div className="grade parceiro-editor-controles">
+              <Campo label={`Zoom — ${Math.round((f.logo_zoom ?? 1) * 100)}%`}>
+                <input type="range" min={0.5} max={3} step={0.05} value={f.logo_zoom ?? 1} onChange={(e) => up({ logo_zoom: Number(e.target.value) })} />
+              </Campo>
+              <Campo label={`Posição horizontal — ${f.logo_x ?? 0}%`} dica="Esquerda ↔ Direita">
+                <input type="range" min={-50} max={50} step={1} value={f.logo_x ?? 0} onChange={(e) => up({ logo_x: Number(e.target.value) })} />
+              </Campo>
+              <Campo label={`Posição vertical — ${f.logo_y ?? 0}%`} dica="Acima ↕ Abaixo">
+                <input type="range" min={-50} max={50} step={1} value={f.logo_y ?? 0} onChange={(e) => up({ logo_y: Number(e.target.value) })} />
+              </Campo>
+              <button type="button" className="btn" onClick={() => up({ logo_zoom: 1, logo_x: 0, logo_y: 0 })}>Restaurar enquadramento</button>
+            </div>
+          </>}
+        </div>
         <label className="check" style={{ alignSelf: 'center' }}><input type="checkbox" checked={!!f.ativo} onChange={(e) => up({ ativo: e.target.checked })} /> Mostrar no site e no app</label>
       </fieldset>
     </Modal>

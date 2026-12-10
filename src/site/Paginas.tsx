@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BadgePercent, ChevronRight, Clock, Gavel, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
 import { JURIDICO_URL, ORG } from '../lib/config';
-import { errMsg, fmtTime, maskPhone } from '../lib/format';
+import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, useTable } from '../lib/store';
 import type { Evento, Parceiro, UsuarioEquipe } from '../lib/types';
@@ -22,6 +22,7 @@ export function ParceiroCard({ p }: { p: Parceiro }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [aberto, setAberto] = useState(false);
   const [logoFalhou, setLogoFalhou] = useState(false);
+  useEffect(() => { setLogoFalhou(false); }, [p.logo]);
   const logo = p.logo && !logoFalhou ? p.logo : undefined;
   const site = linkParceiro(p.site) || (p.site && /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(p.site.trim()) ? linkParceiro('https://' + p.site.trim()) : undefined);
   const telefone = p.telefone?.replace(/\D/g, '');
@@ -43,7 +44,7 @@ export function ParceiroCard({ p }: { p: Parceiro }) {
         }
       }}>
         <span className="parceiro-logo">
-          {logo ? <img src={logo} alt="" loading="lazy" onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
+          {logo ? <img src={logo} alt="" loading="lazy" style={enquadramentoParceiro(p)} onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
         </span>
         <span className="corpo parceiro-card-corpo">
           {p.categoria && <span className="tag verde">{p.categoria}</span>}
