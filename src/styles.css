@@ -704,3 +704,23 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .aspra-governanca small {display:block;margin-top:8px;}
 @media(max-width:850px){.aspra-identidade-grade{grid-template-columns:1fr;gap:18px}.aspra-atuacao-grade{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:640px){.aspra-identidade,.aspra-proposito,.aspra-atuacao{padding-block:24px}.aspra-pilares,.aspra-atuacao-grade{grid-template-columns:1fr;gap:10px}.aspra-lead{font-size:15px}.aspra-marco{grid-template-columns:55px minmax(0,1fr);gap:8px}}
+
+/* CRM: competências estatutárias e acompanhamento por pasta. */
+.pasta-acessos{margin-bottom:16px;flex-wrap:wrap}
+.pasta-filtro-periodo{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pasta-filtro-periodo>label{min-width:0;flex:0 1 245px}
+.estatuto-kpis{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr))}
+.estatuto-kpis .pasta-kpi[aria-pressed=true]{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.estatuto-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px}
+.estatuto-card{min-width:0;display:flex;flex-direction:column;gap:8px;border:1px solid var(--linha);border-radius:11px;padding:14px;background:#fff}
+.estatuto-card.selecionado{border-color:#176136;background:#f3f9f4}
+.estatuto-ref{font-size:11px;font-weight:800;color:#176136}
+.estatuto-card h3{font-size:15px;font-weight:800;line-height:1.35;margin:0}
+.estatuto-card p{font-size:12px;line-height:1.55;color:#59655d;margin:0;flex:1}
+.estatuto-contagem{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700}
+.estatuto-card .linha{flex-wrap:wrap}
+.estatuto-filtros{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
+.estatuto-filtros>*{min-width:0;max-width:100%}
+.estatuto-orientacao{background:#f0f7f1;border:1px solid #dce9df;padding:10px;border-radius:8px;font-size:13px;color:#176136}
+.estatuto-orientacao p{margin:4px 0 0;line-height:1.5;color:#39493e}
+@media(max-width:650px){.estatuto-filtros{grid-template-columns:1fr}.pasta-filtro-periodo{align-items:stretch}.pasta-filtro-periodo>*{width:100%}}
