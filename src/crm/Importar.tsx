@@ -11,6 +11,7 @@ import { cpfFicticio } from '../lib/seed';
 import type { Associado, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 import { ComplementarQDS } from './ComplementarQDS';
+import { regraMensalidade } from '../lib/mensalidade';
 import { AssociadoForm } from './Associados';
 import { NomeConferencia } from './NomeConferencia';
 
@@ -171,8 +172,7 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
       set('email', get('email') as string);
       set('cidade', get('cidade') as string);
       set('nascimento', dataIso(get('nascimento')));
-      const valor = Number(String(get('valor') ?? '').replace(/[^\d,.-]/g, '').replace(',', '.'));
-      if (valor > 0) set('mensalidade', valor);
+      // Valores de folhas e comprovantes não definem a mensalidade cadastral.
     }
   }
   const pessoas = [...porCpf.values()];
@@ -300,14 +300,14 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
             if (merged[k] == null || merged[k] === '') (merged as Record<string, unknown>)[k] = p.dados[k];
           });
           if (!merged.cpf && p.cpf) merged.cpf = p.cpf;
-          return { ...merged, forma_pagamento: forma ?? e.forma_pagamento, observacoes: [e.observacoes, ...obs].filter(Boolean).join(' '), atualizado_em: nowIso() };
+          return { ...merged, forma_pagamento: forma ?? e.forma_pagamento, ...regraMensalidade({...merged,forma_pagamento:forma??e.forma_pagamento}), observacoes: [e.observacoes, ...obs].filter(Boolean).join(' '), atualizado_em: nowIso() };
         }
         return {
           ...p.dados,
           cpf: p.cpf ?? '',
           situacao,
           forma_pagamento: forma ?? 'econsig',
-          mensalidade: p.dados.mensalidade ?? 40,
+          ...regraMensalidade({...p.dados,situacao,forma_pagamento:forma??'econsig'}),
           numero_carteirinha: String(++n),
           token_carteirinha: uid(),
           observacoes: obs.join(' ') || undefined,

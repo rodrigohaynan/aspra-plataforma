@@ -45,7 +45,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
           cidade: f.cidade,
           endereco: [f.endereco, f.numero_endereco, f.complemento, f.bairro, f.uf, f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', '),
           forma_pagamento: 'econsig',
-          mensalidade: 40,
+          mensalidade: 89.18,
           situacao: 'ativo',
           filiado_em: todayIso(),
           numero_carteirinha: prox,

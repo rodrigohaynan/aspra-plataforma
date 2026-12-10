@@ -9,6 +9,7 @@ import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../l
 import { CartaoVirtual } from '../components/CartaoSocio';
 import { GRADUACOES } from '../site/Filiacao';
 import { Barra } from './Layout';
+import { MENSALIDADE_PADRAO, regraMensalidade } from '../lib/mensalidade';
 
 const statusCpf = (a: Associado) => !String(a.cpf ?? '').trim() ? 'sem' : validCpf(onlyDigits(a.cpf)) ? 'valido' : 'invalido';
 const mantenedor = (a: Partial<Associado>) => a.categoria_associativa === 'mantenedor' || ['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(a.matricula ?? ''));
@@ -80,7 +81,7 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
           <Download size={16} /> Excel
         </button>
         {pode && (
-          <button className="btn primario" onClick={() => setEdit({ situacao: 'ativo', corporacao: 'PMMS', graduacao: 'Sd', forma_pagamento: 'econsig', mensalidade: 40, dependentes: [] })}>
+          <button className="btn primario" onClick={() => setEdit({ situacao: 'ativo', corporacao: 'PMMS', graduacao: 'Sd', forma_pagamento: 'econsig', mensalidade: MENSALIDADE_PADRAO, dependentes: [] })}>
             <Plus size={16} /> Novo associado
           </button>
         )}
@@ -173,6 +174,10 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
   const [salvando, setSalvando] = useState(false);
   const up = (p: Partial<Associado>) => setF((x) => ({ ...x, ...p }));
   const deps = f.dependentes ?? [];
+  const historico=f.situacao==='desligado'||f.situacao==='falecido';
+  const financeiro=regraMensalidade(f);
+  const mensalidadeAtual=financeiro.mensalidade??f.mensalidade;
+  const pagamentoAtual=financeiro.forma_pagamento??f.forma_pagamento;
   const setDep = (i: number, p: Partial<Dependente>) => up({ dependentes: deps.map((d, j) => (j === i ? { ...d, ...p } : d)) });
 
   const salvar = async () => {
@@ -187,7 +192,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
     setSalvando(true); setErro('');
     try {
       const prox = String(Math.max(2026000, ...todos.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
-      const dados = { ...f, cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() };
+      const dados = { ...f, ...regraMensalidade(f), cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() };
       if (conferencia && a.id && !DEMO) {
         // Envia apenas os campos alterados, sem recriar o registro nem regravar dados de acesso.
         const alteracoes = Object.fromEntries(Object.entries(dados).filter(([k,v]) => k !== 'id' && k !== 'auth_user_id' && k !== 'criado_em' && k !== 'token_carteirinha' && k !== 'numero_carteirinha' && JSON.stringify(v) !== JSON.stringify((a as Record<string, unknown>)[k])));
@@ -261,11 +266,11 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
               <select value={f.situacao} onChange={(e) => up({ situacao: e.target.value as Sit })}>{SITUACOES.map((s) => <option key={s}>{s}</option>)}</select>
             </Campo>
             <Campo label="Forma de pagamento">
-              <select value={f.forma_pagamento} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
-                <option value="econsig">Econsig (folha)</option><option value="pix">Pix</option><option value="boleto">Boleto</option>
+              <select value={pagamentoAtual??''} disabled={!historico&&mantenedor(f)} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
+                {historico&&<option value="">Não informado</option>}<option value="econsig">Econsig (folha)</option><option value="pix">Pix</option>{historico&&<option value="boleto">Boleto (histórico)</option>}
               </select>
             </Campo>
-            <Campo label="Mensalidade (R$)" dica={fmtMoney(f.mensalidade)}><input type="number" step="0.01" value={f.mensalidade ?? ''} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
+            <Campo label="Mensalidade (R$)" dica={historico?'Valor histórico':mantenedor(f)?'Sócio mantenedor · Pix':'Valor padrão vigente'}><input type="number" step="0.01" value={mensalidadeAtual ?? ''} readOnly={!historico} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
             <Campo label="Filiado em"><input type="date" value={f.filiado_em ?? ''} onChange={(e) => up({ filiado_em: e.target.value })} /></Campo>
             <Campo label="Observações" className="col2"><input value={f.observacoes ?? ''} onChange={(e) => up({ observacoes: e.target.value })} /></Campo>
             {!DEMO && !conferencia && (
