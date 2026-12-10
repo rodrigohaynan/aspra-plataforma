@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { BadgePercent, ChevronRight, Clock, Gavel, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Users, X } from 'lucide-react';
+import { BadgePercent, ChevronRight, Clock, Copy, Gavel, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
-import { JURIDICO_URL, ORG } from '../lib/config';
+import { JURIDICO_URL, ORG, SITE_URL } from '../lib/config';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, useTable } from '../lib/store';
@@ -18,7 +18,8 @@ function linkParceiro(valor?: string) {
   }
 }
 
-export function ParceiroCard({ p }: { p: Parceiro }) {
+export const linkParceiroPublico = (p: Pick<Parceiro, 'id'>) => new URL('/parceiros/' + encodeURIComponent(p.id), SITE_URL).href;
+export function ParceiroCard({ p, abrirInicial = false }: { p: Parceiro; abrirInicial?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [aberto, setAberto] = useState(false);
   const [logoFalhou, setLogoFalhou] = useState(false);
@@ -27,6 +28,8 @@ export function ParceiroCard({ p }: { p: Parceiro }) {
   const site = linkParceiro(p.site) || (p.site && /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(p.site.trim()) ? linkParceiro('https://' + p.site.trim()) : undefined);
   const telefone = p.telefone?.replace(/\D/g, '');
   const fechar = () => dialog.current?.close();
+  const linkPublico = linkParceiroPublico(p);
+  useEffect(() => { if (abrirInicial && dialog.current && !dialog.current.open) { dialog.current.showModal(); setAberto(true); } }, [abrirInicial]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -84,7 +87,12 @@ export function ParceiroCard({ p }: { p: Parceiro }) {
               </div>}
             </div>
           )}
-          <footer className="modal-base"><button type="button" className="btn primario" onClick={fechar}>Fechar</button></footer>
+          <footer className="modal-base" style={{ flexWrap: 'wrap' }}>
+            <a className="btn peq" href={'https://wa.me/?text=' + encodeURIComponent(p.nome + '\n' + linkPublico)} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a>
+            <button type="button" className="btn peq" onClick={async()=>{try{await navigator.clipboard.writeText(linkPublico);flash('Link do parceiro copiado.');}catch{flash('Não foi possível copiar. Abra o link direto.');}}}><Copy size={15}/> Copiar link</button>
+            <a className="btn peq" href={linkPublico}>Link direto</a>
+            <button type="button" className="btn primario" onClick={fechar}>Fechar</button>
+          </footer>
         </div>
       </dialog>
     </>
@@ -204,6 +212,13 @@ export function BeneficiosPage() {
   );
 }
 
+export function ParceiroPage({id}: {id: string}) {
+  const {rows,loading}=useTable<Parceiro>('parceiros');
+  const p=rows.find(x=>x.id===id&&x.ativo);
+  return <><PaginaTopo kicker="Parceiros" titulo={p?.nome||'Clube de vantagens ASPRA-MS'} texto={p?.desconto||'Benefícios para associados'}/>
+    <section className="secao"><div className="cont"><a className="btn" href={href('/parceiros')}>Todos os parceiros</a>
+    {loading?<Vazio>Carregando…</Vazio>:p?<div style={{maxWidth:480,margin:'18px auto'}}><ParceiroCard key={p.id} p={p} abrirInicial/></div>:<Vazio>Parceiro não encontrado ou indisponível.</Vazio>}</div></section></>;
+}
 export function ParceirosPage() {
   const { rows, loading } = useTable<Parceiro>('parceiros');
   const ativos = rows.filter((p) => p.ativo);

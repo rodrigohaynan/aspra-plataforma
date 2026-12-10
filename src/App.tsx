@@ -21,7 +21,7 @@ import { FiliacaoPage } from './site/Filiacao';
 import { Home } from './site/Home';
 import { SiteLayout } from './site/Layout';
 import { NoticiaPage, NoticiasPage } from './site/Noticias';
-import { AgendaPage, BeneficiosPage, ContatoPage, ParceirosPage, SobrePage } from './site/Paginas';
+import { AgendaPage, BeneficiosPage, ContatoPage, ParceiroPage, ParceirosPage, SobrePage } from './site/Paginas';
 
 export default function App() {
   const { path, query } = useRoute();
@@ -42,6 +42,7 @@ function Site({ path, query }: { path: string; query: URLSearchParams }) {
   if (path === '/a-aspra') return <SobrePage />;
   if (path === '/beneficios') return <BeneficiosPage />;
   if (path === '/parceiros') return <ParceirosPage />;
+  if (path.startsWith('/parceiros/')) return <ParceiroPage key={path} id={decodeURIComponent(path.slice(11))} />;
   if (path === '/agenda') return <AgendaPage />;
   if (path === '/contato') return <ContatoPage assunto={query.get('assunto') ?? undefined} />;
   if (path === '/filiacao') return <FiliacaoPage />;

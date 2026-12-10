@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 
 function atual() {
-  const h = window.location.hash.replace(/^#/, '') || '/';
+  const clean = /^\/(noticias|parceiros)\/[^/]+\/?$/.test(window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '/';
+  const h = window.location.hash.replace(/^#/, '') || clean;
   const [path, query = ''] = h.split('?');
   return { path: path || '/', query: new URLSearchParams(query) };
 }
@@ -22,6 +23,7 @@ export function useRoute() {
 }
 
 export const go = (path: string) => {
-  window.location.hash = path;
+  if (window.location.pathname !== '/' || /^\/(noticias|parceiros)\/[^/?]+$/.test(path)) window.location.assign(href(path));
+  else window.location.hash = path;
 };
-export const href = (path: string) => '#' + path;
+export const href = (path: string) => /^\/(noticias|parceiros)\/[^/?]+$/.test(path) ? path : (window.location.pathname === '/' ? '#' : '/#') + path;

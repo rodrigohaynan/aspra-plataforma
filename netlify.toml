@@ -2,7 +2,7 @@
 # Variáveis de ambiente de BUILD no Netlify: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY,
 # VITE_JURIDICO_URL e VITE_SITE_URL. Nunca coloque a service_role aqui.
 [build]
-  command = "npm run build"
+  command = "npm run build && node scripts/preparar-compartilhamento.mjs && node --test scripts/compartilhamento.test.mjs"
   publish = "dist"
 
 [build.environment]

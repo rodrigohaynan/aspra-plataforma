@@ -25,9 +25,9 @@ export const JURIDICO_URL: string =
 
 /** Endereço público do site, usado nos links de compartilhamento. */
 export const SITE_URL: string =
-  (import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin + window.location.pathname;
+  (import.meta.env.VITE_SITE_URL as string | undefined) || window.location.origin;
 
 /** Brasão com contorno branco fino (padrão para fundos escuros e artes). */
-export const BRASAO = 'brand/brasao-contorno-256.png';
-export const BRASAO_GRANDE = 'brand/brasao-contorno-512.png';
-export const BRASAO_ARTE = 'brand/brasao-contorno-1024.png';
+export const BRASAO = '/brand/brasao-contorno-256.png';
+export const BRASAO_GRANDE = '/brand/brasao-contorno-512.png';
+export const BRASAO_ARTE = '/brand/brasao-contorno-1024.png';

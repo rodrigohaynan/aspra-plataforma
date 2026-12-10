@@ -59,7 +59,7 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                         <button className="btn peq primario" onClick={() => setPost(n)}><Megaphone size={14} /> Gerar post</button>{' '}
                         {pode && <button className="icone-btn" style={{ display: 'inline-grid' }} title="Editar" onClick={() => setEdit(n)}><Pencil size={16} /></button>}
-                        {n.publicada && <a className="icone-btn" style={{ display: 'inline-grid' }} title="Ver no site" href={'#/noticias/' + n.slug} target="_blank" rel="noreferrer"><ExternalLink size={16} /></a>}
+                        {n.publicada && <a className="icone-btn" style={{ display: 'inline-grid' }} title="Ver no site" href={linkNoticia(n)} target="_blank" rel="noreferrer"><ExternalLink size={16} /></a>}
                       </td>
                     </tr>
                   );

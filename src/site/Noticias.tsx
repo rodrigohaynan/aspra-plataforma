@@ -8,7 +8,7 @@ import { useTable } from '../lib/store';
 import { CATEGORIAS_NOTICIA, type Noticia } from '../lib/types';
 import { PaginaTopo } from './Layout';
 
-export const linkNoticia = (n: Pick<Noticia, 'slug'>) => `${SITE_URL}#/noticias/${n.slug}`;
+export const linkNoticia = (n: Pick<Noticia, 'slug'>) => new URL('/noticias/' + encodeURIComponent(n.slug), SITE_URL).href;
 
 export function usePublicadas() {
   const { rows, loading } = useTable<Noticia>('noticias');
@@ -24,7 +24,7 @@ export function usePublicadas() {
 
 export function NoticiaCard({ n }: { n: Noticia }) {
   return (
-    <a className="cartao" href={href('/noticias/' + n.slug)}>
+    <a className="cartao" href={href('/noticias/' + encodeURIComponent(n.slug))}>
       <Capa src={n.imagem} categoria={n.categoria} alt={n.titulo} />
       <div className="corpo">
         <span className="data">{fmtDate(n.publicada_em)}</span>
@@ -66,7 +66,7 @@ export function NoticiasPage({ categoria }: { categoria?: string }) {
             <Vazio>Nenhuma notícia nesta categoria ainda.</Vazio>
           ) : (
             <>
-              <a className="destaque" href={href('/noticias/' + primeira.slug)}>
+              <a className="destaque" href={href('/noticias/' + encodeURIComponent(primeira.slug))}>
                 <Capa src={primeira.imagem} categoria={primeira.categoria} alt={primeira.titulo} />
                 <div className="corpo">
                   <span className="data">{fmtDateLong(primeira.publicada_em)}</span>
