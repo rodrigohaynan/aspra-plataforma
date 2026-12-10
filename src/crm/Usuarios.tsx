@@ -6,6 +6,7 @@ import { errMsg, fmtDate, fmtTime, maskCpf, onlyDigits, validCpf } from '../lib/
 import { DEMO, save, supabase, useTable } from '../lib/store';
 import { MODULOS, SETORES, type Nivel, type RegistroAuditoria, type UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
+import { PERFIS_TESTE,urlTeste,usuarioTeste,SIMULACAO } from '../lib/preview';
 
 export function Usuarios({ u }: { u: UsuarioEquipe }) {
   const { rows } = useTable<UsuarioEquipe>('usuarios_equipe');
@@ -18,6 +19,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
       <Barra titulo="Usuários e acessos" sub="Pastas e órgãos da ASPRA. Permissões dos módulos existentes e acesso à pasta de trabalho. Até 12 usuários da equipe no plano.">
         {pode && <button className="btn primario" onClick={() => setEdit({ setor: 'secretaria', ativo: true, admin: false, permissoes: {} })}><Plus size={16} /> Novo usuário</button>}
       </Barra>
+      {u.admin&&!SIMULACAO&&<div className="bloco" style={{marginBottom:16}}><h2>Testar visão de uma diretoria</h2><p className="muted peq-txt">Abre uma sessão de demonstração em outra aba, sem acessar os dados reais nem alterar a sua conta. As alterações de teste desaparecem ao recarregar.</p><div className="grade g3">{PERFIS_TESTE.map(p=><a className="btn" key={p.id} href={urlTeste(p.id)} target="_blank" rel="noopener noreferrer">{p.cargo}{p.setores_adicionais?.includes('fass')?' + FASS':''}</a>)}</div></div>}
       <div className="seg" style={{ marginBottom: 16 }}>
         <button className={aba === 'equipe' ? 'ativo' : ''} onClick={() => setAba('equipe')}>Equipe ({rows.length}/12)</button>
         <button className={aba === 'log' ? 'ativo' : ''} onClick={() => setAba('log')}>Quem fez o quê</button>
@@ -26,7 +28,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
         <div className="bloco">
           <div className="tabela-wrap">
             <table className="tabela">
-              <thead><tr><th>Nome</th><th>CPF</th><th>Cargo</th><th>Setor</th><th>Acesso</th><th>Situação</th></tr></thead>
+              <thead><tr><th>Nome</th><th>CPF</th><th>Cargo</th><th>Setor</th><th>Acesso</th><th>Situação</th><th>Login</th>{u.admin&&<th>Teste</th>}</tr></thead>
               <tbody>
                 {rows.map((x) => {
                   const s = SETORES.find((y) => y.id === x.setor);
@@ -35,9 +37,9 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
                       <td><b>{x.nome}</b></td>
                       <td>{maskCpf(x.cpf)}</td>
                       <td>{x.cargo}</td>
-                      <td><span className="tag" style={{ background: s?.cor + '1a', color: s?.cor }}>{s?.nome}</span></td>
+                      <td><span className="tag" style={{ background: s?.cor + '1a', color: s?.cor }}>{s?.nome}</span>{x.setores_adicionais?.map(id=><span key={id} className="tag">{SETORES.find(y=>y.id===id)?.nome}</span>)}</td>
                       <td>{x.admin ? <span className="tag ouro"><ShieldCheck size={12} /> Administrador</span> : `${MODULOS.filter((m) => nivel(x, m.id) === 'editar').length} módulos editáveis`}</td>
-                      <td>{x.ativo ? <span className="tag verde">Ativo</span> : <span className="tag">Bloqueado</span>}</td>
+                      <td>{x.ativo ? <span className="tag verde">Ativo</span> : <span className="tag">Bloqueado</span>}</td><td>{x.auth_user_id?<span className="tag verde">Vinculado</span>:<span className="tag laranja">Senha pendente</span>}</td>{u.admin&&<td onClick={e=>e.stopPropagation()}>{usuarioTeste(x)&&<a className="btn peq" href={urlTeste(usuarioTeste(x)!.id)} target="_blank" rel="noopener noreferrer">Testar visão</a>}</td>}
                     </tr>
                   );
                 })}
@@ -76,7 +78,7 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
     if (todos.some((t) => t.cpf === cpf && t.id !== f.id)) return setErro('Já existe usuário com este CPF.');
     if (!f.id && todos.length >= 12) return setErro('Limite de 12 usuários da equipe atingido.');
     try {
-      const salvo = await save('usuarios_equipe', { ...f, cpf }, u.nome);
+      const salvo = await save('usuarios_equipe', { ...f, cpf, setores_adicionais:(f.setores_adicionais??[]).filter(s=>s!==f.setor) }, u.nome);
       if (!DEMO && senha) {
         const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha, usuario_equipe_id: salvo.id } });
         if (error) throw error;
@@ -97,6 +99,7 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
         <Campo label="Setor">
           <select value={f.setor} onChange={(e) => up({ setor: e.target.value as UsuarioEquipe['setor'] })}>{SETORES.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select>
         </Campo>
+        <Campo label="Pastas adicionais" dica="Acesso às ferramentas e demandas das pastas selecionadas."><div className="grade" style={{maxHeight:150,overflowY:'auto',gap:4}}>{SETORES.filter(s=>s.id!==f.setor).map(s=><label className="check" key={s.id}><input type="checkbox" checked={!!f.setores_adicionais?.includes(s.id)} onChange={e=>up({setores_adicionais:e.target.checked?[...(f.setores_adicionais??[]),s.id]:(f.setores_adicionais??[]).filter(id=>id!==s.id)})}/>{s.nome}</label>)}</div></Campo>
         {!DEMO && <Campo label={f.id ? 'Nova senha (opcional)' : 'Senha inicial'} dica="Mínimo 8 caracteres"><input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} /></Campo>}
         <div className="grade" style={{ gap: 8, alignContent: 'end' }}>
           <label className="check"><input type="checkbox" checked={!!f.admin} onChange={(e) => up({ admin: e.target.checked })} /> Administrador (acesso total)</label>

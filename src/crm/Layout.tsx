@@ -22,6 +22,7 @@ import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeVer, sair } from '../lib/auth';
 import { href } from '../lib/router';
+import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
 import { DEMO, resetDemo, useTable } from '../lib/store';
 import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type UsuarioEquipe } from '../lib/types';
 
@@ -101,7 +102,8 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           </button>
           <b>ASPRA-MS · Painel</b>
         </div>
-        {DEMO && (
+        {SIMULACAO&&<div className="aviso-demo simulacao-banner"><div><b>SIMULAÇÃO · {PERFIL_TESTE?.cargo}</b><br/><small>Dados fictícios; alterações não chegam ao sistema real.</small></div><select aria-label="Trocar perfil de teste" value={PERFIL_TESTE?.id} onChange={e=>window.location.assign(urlTeste(e.target.value))}>{PERFIS_TESTE.map(p=><option key={p.id} value={p.id}>{p.cargo}{p.setores_adicionais?.includes('fass')?' + FASS':''}</option>)}</select><a className="btn peq" href="/#/painel/usuarios">Voltar à administração</a></div>}
+        {DEMO && !SIMULACAO && (
           <div className="aviso-demo">
             <b>Modo demonstração.</b> Dados fictícios guardados só neste navegador. Ligue o Supabase para usar com dados reais.
             <button className="btn peq" onClick={() => confirm('Apagar as alterações e restaurar os exemplos?') && resetDemo()}>

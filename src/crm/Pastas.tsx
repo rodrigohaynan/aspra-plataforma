@@ -26,7 +26,8 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  const [escolha,setEscolha]=useState<SetorId|'todas'>(u.admin?'todas':u.setor);
  const [filtro,setFiltro]=useState<Status|'todas'|'atrasadas'>('todas');
  const [categoria,setCategoria]=useState('');const [mes,setMes]=useState('');const [busca,setBusca]=useState('');const [edit,setEdit]=useState<Partial<Demanda>|null>(null);
- const setor=u.admin?escolha:u.setor;
+ const setoresPermitidos=u.admin?SETORES:SETORES.filter(s=>s.id===u.setor||u.setores_adicionais?.includes(s.id));
+ const setor=u.admin?escolha:escolha!=='todas'&&setoresPermitidos.some(s=>s.id===escolha)?escolha:u.setor;
  const info=setor==='todas'?null:PASTAS[setor];
  const visiveis=rows.filter(d=>(setor==='todas'||d.setor===setor)&&(!mes||d.competencia?.startsWith(mes)));
  const categorias=info?[...new Set([...info.atividades.map(a=>a.nome),...visiveis.map(d=>d.categoria)])]:[...new Set(visiveis.map(d=>d.categoria))].sort();
@@ -36,7 +37,7 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  const nova=(a?:Atividade)=>{const s=setor==='todas'?u.setor:setor;const t=a||PASTAS[s].atividades[0];const periodo=mes||todayIso().slice(0,7);setEdit({setor:s,categoria:t.nome,titulo:'',descricao:'',prioridade:'normal',status:'pendente',competencia:periodo+'-01',prazo:t.prazo==='dia15'?prazo15(periodo):null,referencia_documental:'',resultado:''});};
  return <>
  <Barra titulo={nome} sub={info?info.artigo+' · '+info.missao:'Gestão institucional: acompanhe as competências e as demandas de todos os setores.'}></Barra>
- {u.admin&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}><option value="todas">Todas as pastas</option>{SETORES.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
+ {(u.admin||setoresPermitidos.length>1)&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}>{u.admin&&<option value="todas">Todas as pastas</option>}{setoresPermitidos.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
  {setor==='todas'&&<div className="grade pastas-grade">{SETORES.map(s=><button key={s.id} className="bloco pasta-atalho" onClick={()=>trocar(s.id)}><b>{s.nome}</b><small className="muted">{PASTAS[s.id].artigo}</small><span>{loading?'—':rows.filter(d=>d.setor===s.id&&aberta(d)).length} em aberto <ArrowRight size={14}/></span></button>)}</div>}</div>}
  <section className="bloco pasta-agenda-card" aria-label="Minha agenda"><AgendaSetorial key={u.id} u={u} compacto/></section>
  {setor!=='todas'&&<FerramentasPasta key={setor} setor={setor} u={u}/>} 

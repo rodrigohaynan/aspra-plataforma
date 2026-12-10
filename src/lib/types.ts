@@ -228,6 +228,8 @@ export interface UsuarioEquipe {
   cpf: string;
   cargo: string;
   setor: SetorId;
+  setores_adicionais?: SetorId[];
+  auth_user_id?: string | null;
   admin: boolean;
   ativo: boolean;
   permissoes?: Partial<Record<ModuloId, Nivel>>;

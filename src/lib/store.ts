@@ -3,12 +3,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { seed } from './seed';
+import { SIMULACAO,PERFIS_TESTE } from './preview';
 import type { Dependente } from './types';
 import { nowIso, uid } from './format';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const configured = Boolean(url && key && !url.includes('SEU-PROJETO'));
+export const configured = !SIMULACAO && Boolean(url && key && !url.includes('SEU-PROJETO'));
 export const supabase: SupabaseClient | null = configured
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true } })
   : null;
@@ -37,7 +38,9 @@ type Row = { id: string } & Record<string, unknown>;
 
 // ---------- modo demonstração ----------
 const PREFIX = 'aspra-plataforma-demo-v1:';
+const simDados = new Map<string,unknown[]>();
 function demoRead<T>(t: Tabela): T[] {
+  if(SIMULACAO){if(!simDados.has(t)){const base=t==='usuarios_equipe'?PERFIS_TESTE:(seed()[t]??[]);simDados.set(t,base.map(x=>({...x as Record<string,unknown>,...('telefone' in (x as Record<string,unknown>)?{telefone:''}:{}),...('email' in (x as Record<string,unknown>)?{email:'teste@example.invalid'}:{})})));}return structuredClone(simDados.get(t)??[]) as T[];}
   const raw = localStorage.getItem(PREFIX + t);
   if (raw) {
     try {
@@ -51,6 +54,7 @@ function demoRead<T>(t: Tabela): T[] {
   return rows;
 }
 function demoWrite(t: Tabela, rows: unknown[]) {
+  if(SIMULACAO){simDados.set(t,structuredClone(rows));return;}
   try {
     localStorage.setItem(PREFIX + t, JSON.stringify(rows));
   } catch {
@@ -58,6 +62,7 @@ function demoWrite(t: Tabela, rows: unknown[]) {
   }
 }
 export function resetDemo() {
+  if(SIMULACAO){simDados.clear();emit('*');return;}
   Object.keys(localStorage)
     .filter((k) => k.startsWith(PREFIX))
     .forEach((k) => localStorage.removeItem(k));

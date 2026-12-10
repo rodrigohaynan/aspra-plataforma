@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DEMO, list, supabase } from './store';
 import { onlyDigits } from './format';
+import { PERFIL_TESTE,SIMULACAO } from './preview';
 import type { Associado, ModuloId, Nivel, SetorId, UsuarioEquipe } from './types';
 
 export type Sessao =
@@ -20,7 +21,7 @@ let atual: Sessao | null = null;
 const subs = new Set<(s: Sessao | null) => void>();
 function set(s: Sessao | null) {
   atual = s;
-  if (DEMO) {
+  if (DEMO && !SIMULACAO) {
     if (s) localStorage.setItem(KEY, JSON.stringify(s));
     else localStorage.removeItem(KEY);
   }
@@ -28,6 +29,7 @@ function set(s: Sessao | null) {
 }
 
 async function carregarConta(): Promise<Sessao | null> {
+  if(PERFIL_TESTE)return {tipo:'equipe',usuario:PERFIL_TESTE};
   if (DEMO) {
     const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Sessao) : null;
@@ -69,6 +71,7 @@ export async function entrar(cpf: string, senha: string): Promise<Sessao> {
 }
 
 export async function sair() {
+  if(SIMULACAO){window.location.assign('/#/painel/usuarios');return;}
   if (!DEMO) await supabase!.auth.signOut();
   set(null);
 }
