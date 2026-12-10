@@ -458,3 +458,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .parceiro-editor-controles { gap: 14px; min-width: 0; }
 .parceiro-editor-controles input[type="range"] { width: 100%; padding: 0; min-height: 32px; accent-color: var(--verde); cursor: pointer; }
 .parceiro-editor .linha { flex-wrap: wrap; }
+
+/* Página inicial sem o bloco de indicadores sobreposto ao banner. */
+.hero.hero-inicio .cont { padding-bottom: 70px; }
+@media (max-width: 1000px) { .hero.hero-inicio .cont { padding-bottom: 46px; } }

@@ -16,7 +16,7 @@ export function Home() {
     .slice(0, 3);
   return (
     <>
-      <section className="hero">
+      <section className="hero hero-inicio">
         <div className="cont">
           <div>
             <span className="selo">Filiação 100% online · em 5 minutos</span>
@@ -46,26 +46,6 @@ export function Home() {
           </div>
         </div>
       </section>
-      <div className="cont numeros">
-        <div className="grade g4">
-          <div className="numero">
-            <b>Clube de vantagens</b>
-            <small>lazer, saúde, educação e serviços</small>
-          </div>
-          <div className="numero">
-            <b>PM + CBM</b>
-            <small>praças de todo o estado</small>
-          </div>
-          <div className="numero">
-            <b>Jurídico</b>
-            <small>disciplinar, criminal e administrativo</small>
-          </div>
-          <div className="numero">
-            <b>Utilidade pública</b>
-            <small>Lei nº 4.694/2015</small>
-          </div>
-        </div>
-      </div>
 
       <section className="secao">
         <div className="cont">
