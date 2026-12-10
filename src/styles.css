@@ -1018,3 +1018,76 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .composicao-cargo { font-size: 9px; }
   .composicao-pessoas strong { font-size: 11px; line-height: 1.25; }
 }
+
+/* ---------- Benefícios, Parceiros, Contato e rodapé no celular: miniatura do desktop ---------- */
+@media (max-width: 640px) {
+  /* faixa de chamada genérica (ex.: "Quer ser parceiro?") */
+  .secao .faixa-cta { padding: 12px 14px !important; gap: 10px !important; border-radius: 12px; flex-wrap: nowrap; }
+  .secao .faixa-cta h2 { font-size: 14.5px; margin-bottom: 2px; }
+  .secao .faixa-cta p { font-size: 10.5px; line-height: 1.35; }
+  .secao .faixa-cta .btn.grande { padding: 8px 10px; font-size: 11.5px; flex-shrink: 0; width: auto; }
+
+  /* benefícios: 3 colunas */
+  .beneficios-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .beneficios-grade .servico { padding: 9px 8px; gap: 5px; border-top-width: 3px; border-radius: 10px; justify-items: center; text-align: center; align-content: start; }
+  .beneficios-grade .servico .ic { width: 30px; height: 30px; border-radius: 8px; }
+  .beneficios-grade .servico .ic svg { width: 16px; height: 16px; }
+  .beneficios-grade .servico h3 { font-size: 11.5px; line-height: 1.2; }
+  .beneficios-grade .servico p { font-size: 10px; line-height: 1.4; }
+  .beneficios-grade .servico .btn.link { font-size: 10px; padding: 2px 0; white-space: normal; }
+
+  /* parceiros: filtros numa linha e cartões em 3 colunas */
+  .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
+  .filtros::-webkit-scrollbar { display: none; }
+  .filtro { flex-shrink: 0; padding: 5px 11px; font-size: 12px; }
+  .parceiros-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .parceiros-grade .parceiro-card { border-radius: 10px; }
+  .parceiros-grade .parceiro-card .parceiro-logo { height: 84px; flex-basis: 84px; padding: 4px; }
+  .parceiros-grade .parceiro-card .parceiro-logo > span { font-size: 11px; }
+  .parceiros-grade .parceiro-card .parceiro-card-corpo { padding: 6px 7px 8px; gap: 3px; }
+  .parceiros-grade .parceiro-card .tag { font-size: 8px; padding: 1px 5px; }
+  .parceiros-grade .parceiro-card-nome { font-size: 11px; line-height: 1.2; }
+  .parceiros-grade .parceiro-card-desconto { font-size: 9.5px; gap: 3px; }
+  .parceiros-grade .parceiro-card-desconto svg { width: 10px; height: 10px; }
+  .parceiros-grade .parceiro-card-cidade { display: none; }
+  .parceiros-grade .parceiro-card-cta { font-size: 9px; padding-top: 4px; }
+  .parceiros-grade .parceiro-card-cta svg { width: 10px; height: 10px; }
+
+  /* contato: canais em 3 colunas e formulário enxuto */
+  .contato-layout { gap: 12px !important; }
+  .contato-canais { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; }
+  .contato-canais .servico { padding: 9px 7px; gap: 4px; border-top-width: 3px; border-radius: 10px; justify-items: center; text-align: center; align-content: start; }
+  .contato-canais .servico .ic { width: 30px; height: 30px; border-radius: 8px; }
+  .contato-canais .servico .ic svg { width: 16px; height: 16px; }
+  .contato-canais .servico h3 { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+  .contato-canais .servico p { font-size: 9.5px; line-height: 1.35; overflow-wrap: break-word; }
+  .contato-layout .painel-form { padding: 14px; border-radius: 14px; }
+  .contato-layout .painel-form form { gap: 9px; }
+  .contato-layout .painel-form h2 { font-size: 17px; margin: 0; }
+  .contato-layout .campo { gap: 3px; font-size: 12px; }
+  .contato-layout .campo input, .contato-layout .campo select, .contato-layout .campo textarea { padding: 8px 10px; font-size: 16px; }
+  .contato-layout .campo textarea { min-height: 78px; }
+  .contato-layout .grade.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .contato-layout .btn.grande { padding: 11px; }
+
+  /* rodapé compacto em todas as páginas */
+  .rodape { padding: 16px 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .rodape .marca-full img { width: 40px; }
+  .rodape .marca-full b { font-size: 15px; }
+  .rodape .marca-full small { font-size: 7.5px; max-width: 200px; }
+  .rodape-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) !important; gap: 10px 14px !important; }
+  .rodape-identidade { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px !important; flex-wrap: wrap; }
+  .rodape-identidade .rodape-lema { display: none; }
+  .rodape-identidade .slogan { font-size: 10px !important; margin: 0 !important; }
+  .rodape-grid > nav:first-of-type { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+  .rodape-grid > nav:first-of-type h4 { display: none; }
+  .rodape-grid h4 { font-size: 11px !important; margin-bottom: 3px !important; }
+  .rodape-links a { font-size: 11px !important; padding-block: 3px !important; }
+  .rodape-atendimento { grid-column: auto !important; padding-top: 0 !important; border-top: 0 !important; }
+  .rodape-contatos { font-size: 10.5px !important; gap: 4px !important; }
+  .rodape-contatos svg { width: 13px; height: 13px; margin-top: 1px; }
+  .rodape-redes { margin-top: 6px !important; gap: 6px; }
+  .rodape-redes a { width: 30px !important; height: 30px !important; }
+  .rodape-redes svg { width: 16px; height: 16px; }
+  .rodape .base { margin-top: 10px !important; padding-top: 8px !important; font-size: 9.5px !important; gap: 2px; }
+}

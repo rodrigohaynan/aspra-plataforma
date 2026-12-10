@@ -203,7 +203,7 @@ export function BeneficiosPage() {
     <>
       <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Mensalidade por desconto em folha (Econsig). Situações excepcionais são analisadas pela Diretoria Financeira." />
       <section className="secao">
-        <div className="cont cartoes">
+        <div className="cont cartoes beneficios-grade">
           <div className="servico">
             <span className="ic"><Gavel /></span>
             <h3>Assessoria jurídica</h3>
@@ -252,7 +252,7 @@ export function ParceirosPage() {
             ))}
           </div>
           {loading ? <Vazio>Carregando…</Vazio> : (
-            <div className="cartoes">
+            <div className="cartoes parceiros-grade">
               {ativos.filter((p) => !cat || p.categoria === cat).map((p) => <ParceiroCard key={p.id} p={p} />)}
             </div>
           )}
@@ -306,8 +306,8 @@ export function ContatoPage({ assunto }: { assunto?: string }) {
     <>
       <PaginaTopo kicker="Contato" titulo="Fale com a ASPRA-MS" texto={ORG.horario} />
       <section className="secao">
-        <div className="cont grade g2" style={{ gap: 30, alignItems: 'start' }}>
-          <div className="grade" style={{ gap: 14 }}>
+        <div className="cont grade g2 contato-layout" style={{ gap: 30, alignItems: 'start' }}>
+          <div className="grade contato-canais" style={{ gap: 14 }}>
             <a className="servico" href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
               <span className="ic"><MessageCircle /></span>
               <h3>WhatsApp {ORG.telefone}</h3>
@@ -321,7 +321,7 @@ export function ContatoPage({ assunto }: { assunto?: string }) {
             <div className="servico">
               <span className="ic"><Mail /></span>
               <h3>E-mail</h3>
-              <p>{ORG.email}</p>
+              <p>{ORG.email.replace('@', '@\u200b')}</p>
             </div>
           </div>
           <div className="painel-form">
