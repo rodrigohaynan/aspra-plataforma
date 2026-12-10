@@ -63,7 +63,7 @@ export function Home() {
               Ver todas <ArrowRight size={16} />
             </a>
           </div>
-          <div className="cartoes rolagem-mobile">
+          <div className="cartoes mini-noticias">
             {noticias.slice(0, 6).map((n) => (
               <NoticiaCard key={n.id} n={n} />
             ))}
@@ -118,7 +118,7 @@ export function Home() {
                 Agenda completa <ArrowRight size={16} />
               </a>
             </div>
-            <div className="grade g3 rolagem-mobile">
+            <div className="grade g3 mini-agenda">
               {proximos.map((e) => (
                 <EventoItem key={e.id} e={e} />
               ))}
