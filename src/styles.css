@@ -1496,3 +1496,33 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 }
 .noticia-capa-previa { margin-top: 8px; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #eef2ef; display: grid; place-items: center; color: var(--cinza); font-size: 13px; text-align: center; padding: 0; }
 .noticia-capa-previa img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== tela "Hoje" no topo da Minha diretoria ===== */
+.hoje { margin: 0 0 18px; }
+.hoje-topo { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.hoje-topo h2 { margin: 0; font-size: 20px; }
+.hoje-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.hoje-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 12px 14px; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(4, 42, 20, 0.05); }
+.hoje-card:hover { border-color: var(--verde); }
+.hoje-card .hoje-ic { grid-row: 1 / 3; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #eef2ef; color: var(--cinza); }
+.hoje-card b { font-size: 24px; line-height: 1; }
+.hoje-card small { color: var(--cinza); font-size: 12px; line-height: 1.25; }
+.hoje-card.alerta .hoje-ic { background: var(--ouro-claro); color: #8a6500; }
+.hoje-card.alerta b { color: var(--verde-escuro); }
+.hoje-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.hoje-bloco { padding: 14px 16px; }
+.hoje-bloco h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; margin: 0 0 6px; }
+.hoje-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+.hoje-item:last-child { border-bottom: 0; }
+.hoje-hora { color: var(--verde); min-width: 44px; }
+.hoje-item > span { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .hoje-topo h2 { font-size: 18px; }
+  .hoje-topo .muted { font-size: 12px; }
+  .hoje-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hoje-card { padding: 10px; column-gap: 8px; border-radius: 12px; }
+  .hoje-card .hoje-ic { width: 32px; height: 32px; }
+  .hoje-card b { font-size: 20px; }
+  .hoje-card small { font-size: 11px; }
+  .hoje-bloco { padding: 12px; }
+}

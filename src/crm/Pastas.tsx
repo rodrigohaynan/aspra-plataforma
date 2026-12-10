@@ -7,6 +7,7 @@ import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 import { PASTAS, type Atividade } from './competencias';
 import { Barra } from './Layout';
 import { FerramentasPasta } from './FerramentasPasta';
+import { Hoje } from './Hoje';
 import { AgendaSetorial } from './Especializados';
 type Status = 'pendente' | 'andamento' | 'concluida' | 'arquivada';
 type Demanda = { id: string; setor: SetorId; categoria: string; titulo: string; descricao: string; status: Status; prioridade: 'normal' | 'alta'; prazo?: string | null; competencia?: string|null; referencia_documental?: string; resultado?: string; criado_em: string };
@@ -37,6 +38,7 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  const nova=(a?:Atividade)=>{const s=setor==='todas'?u.setor:setor;const t=a||PASTAS[s].atividades[0];const periodo=mes||todayIso().slice(0,7);setEdit({setor:s,categoria:t.nome,titulo:'',descricao:'',prioridade:'normal',status:'pendente',competencia:periodo+'-01',prazo:t.prazo==='dia15'?prazo15(periodo):null,referencia_documental:'',resultado:''});};
  return <>
  <Barra titulo={nome} sub={info?info.artigo+' · '+info.missao:'Gestão institucional: acompanhe as competências e as demandas de todos os setores.'}></Barra>
+ <Hoje u={u}/>
  {(u.admin||setoresPermitidos.length>1)&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}>{u.admin&&<option value="todas">Todas as pastas</option>}{setoresPermitidos.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
  {setor==='todas'&&<div className="grade pastas-grade">{SETORES.map(s=><button key={s.id} className="bloco pasta-atalho" onClick={()=>trocar(s.id)}><b>{s.nome}</b><small className="muted">{PASTAS[s.id].artigo}</small><span>{loading?'—':rows.filter(d=>d.setor===s.id&&aberta(d)).length} em aberto <ArrowRight size={14}/></span></button>)}</div>}</div>}
  {setor!=='todas'&&<FerramentasPasta key={'ferramentas-'+setor} setor={setor} u={u}/>} 

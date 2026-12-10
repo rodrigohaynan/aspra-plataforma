@@ -1,0 +1,78 @@
+import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, UserPlus, Wallet } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
+import { podeVer } from '../lib/auth';
+import { aprovaDespesa, lancaDespesa, veFinancas, type Despesa } from '../lib/financas';
+import { href } from '../lib/router';
+import { useTable } from '../lib/store';
+import type { Associado, ContatoSite, Evento, Filiacao, UsuarioEquipe } from '../lib/types';
+
+type Comp = { id: string; autor_id: string; titulo: string; inicio: string; local?: string; visibilidade: string; destinatarios: string[]; cancelado: boolean };
+
+/** Tela "Hoje": pendências e agenda do dia de quem está logado. Só busca o que a pessoa pode ver. */
+export function Hoje({ u }: { u: UsuarioEquipe }) {
+  const verAssoc = podeVer(u, 'associados') || podeVer(u, 'mensagens');
+  const { rows: assoc } = useTable<Associado>('associados', verAssoc);
+  const { rows: filiacoes } = useTable<Filiacao>('filiacoes', podeVer(u, 'filiacoes'));
+  const { rows: contatos } = useTable<ContatoSite>('contatos_site', podeVer(u, 'contatos'));
+  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
+  const { rows: eventos } = useTable<Evento>('eventos', podeVer(u, 'agenda'));
+  const { rows: minhas } = useTable<Comp>('agenda_setorial');
+  const hoje = todayIso();
+  const niver = assoc.filter((a) => isBirthdayToday(a.nascimento) && a.situacao !== 'falecido');
+  const atrasados = assoc.filter((a) => a.situacao === 'inadimplente');
+  const filPend = filiacoes.filter((f) => f.status === 'recebida');
+  const naoLidas = contatos.filter((c) => !c.lida);
+  const despAprovar = aprovaDespesa(u) ? despesas.filter((d) => d.status === 'aguardando') : [];
+  const despCorrigir = lancaDespesa(u) && !aprovaDespesa(u) ? despesas.filter((d) => d.status === 'recusada') : [];
+  const despVencidas = aprovaDespesa(u) ? despesas.filter((d) => d.status === 'aprovada' && d.vencimento && d.vencimento <= hoje) : [];
+  const agenda = [
+    ...eventos.filter((e) => diaLocal(e.inicio) === hoje).map((e) => ({ id: 'e' + e.id, titulo: e.titulo, inicio: e.inicio, local: e.local })),
+    ...minhas.filter((c) => !c.cancelado && diaLocal(c.inicio) === hoje && (c.autor_id === u.id || c.visibilidade === 'diretoria' || c.destinatarios?.includes(u.id))).map((c) => ({ id: 'c' + c.id, titulo: c.titulo, inicio: c.inicio, local: c.local })),
+  ].sort((a, b) => a.inicio.localeCompare(b.inicio));
+
+  const cards: { ic: ReactNode; n: number; titulo: string; link: string; alerta?: boolean }[] = [];
+  if (podeVer(u, 'filiacoes')) cards.push({ ic: <UserPlus size={20} />, n: filPend.length, titulo: 'Filiações para aprovar', link: '/painel/filiacoes', alerta: filPend.length > 0 });
+  if (podeVer(u, 'mensagens')) cards.push({ ic: <Wallet size={20} />, n: atrasados.length, titulo: 'Mensalidades para cobrar', link: '/painel/mensagens', alerta: atrasados.length > 0 });
+  if (podeVer(u, 'contatos')) cards.push({ ic: <Inbox size={20} />, n: naoLidas.length, titulo: 'Fale conosco sem resposta', link: '/painel/contatos', alerta: naoLidas.length > 0 });
+  if (aprovaDespesa(u)) cards.push({ ic: <Receipt size={20} />, n: despAprovar.length, titulo: 'Despesas para aprovar', link: '/painel/despesas', alerta: despAprovar.length > 0 });
+  if (aprovaDespesa(u)) cards.push({ ic: <AlertCircle size={20} />, n: despVencidas.length, titulo: 'Contas vencendo ou vencidas', link: '/painel/despesas', alerta: despVencidas.length > 0 });
+  if (despCorrigir.length) cards.push({ ic: <Receipt size={20} />, n: despCorrigir.length, titulo: 'Despesas recusadas para corrigir', link: '/painel/despesas', alerta: true });
+
+  const dataExtenso = new Date(hoje + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (!cards.length && !agenda.length && !niver.length) return null;
+  return (
+    <section className="hoje" aria-label="Hoje">
+      <div className="hoje-topo"><h2>Hoje</h2><span className="muted">{dataExtenso[0].toUpperCase() + dataExtenso.slice(1)}</span></div>
+      {cards.length > 0 && (
+        <div className="hoje-cards">
+          {cards.map((c) => (
+            <a key={c.titulo} href={href(c.link)} className={'hoje-card' + (c.alerta ? ' alerta' : '')}>
+              <span className="hoje-ic">{c.ic}</span>
+              <b>{c.n}</b>
+              <small>{c.titulo}</small>
+            </a>
+          ))}
+        </div>
+      )}
+      <div className="hoje-listas">
+        <div className="bloco hoje-bloco">
+          <h3><CalendarDays size={16} /> Agenda do dia</h3>
+          {agenda.length ? agenda.map((a) => <div key={a.id} className="hoje-item"><b className="hoje-hora">{fmtTime(a.inicio)}</b><span>{a.titulo}{a.local ? <small className="muted"> · {a.local}</small> : null}</span></div>) : <p className="muted peq-txt">Nada marcado para hoje.</p>}
+        </div>
+        {verAssoc && podeVer(u, 'mensagens') && (
+          <div className="bloco hoje-bloco">
+            <h3><Cake size={16} /> Aniversariantes ({niver.length})</h3>
+            {niver.length ? niver.slice(0, 6).map((a) => (
+              <div key={a.id} className="hoje-item">
+                <span>{a.graduacao} {a.nome_guerra || a.nome.split(' ')[0]}</span>
+                {a.telefone ? <a className="btn peq" href={waLink(a.telefone, `Olá, ${a.nome_guerra || a.nome.split(' ')[0]}! 🎉 A ASPRA-MS deseja a você um feliz aniversário!`)} target="_blank" rel="noreferrer">Parabéns</a> : <small className="muted">sem celular</small>}
+              </div>
+            )) : <p className="muted peq-txt">Nenhum aniversariante hoje.</p>}
+            {niver.length > 6 && <a className="btn link peq" href={href('/painel/mensagens')}>Ver todos</a>}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
