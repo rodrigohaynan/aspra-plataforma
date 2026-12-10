@@ -130,9 +130,20 @@ export function NoticiaPage({ slug }: { slug: string }) {
           <p className="lead">{n.resumo}</p>
           <Capa src={n.imagem} alt={n.titulo} />
           <div className="texto">
-            {n.corpo.split(/\n{2,}/).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {n.corpo.split(/\n{2,}/).map((p, i) => {
+              const valor = p.trim();
+              let url: URL | undefined;
+              if (/^https?:\/\/\S+$/i.test(valor)) {
+                try { url = new URL(valor); } catch { /* texto comum */ }
+              }
+              if (url && ['https:', 'http:'].includes(url.protocol)) {
+                if (/\.(?:jpe?g|png|webp|gif|avif)$/i.test(url.pathname)) {
+                  return <figure key={i} style={{ margin: '16px 0' }}><a href={url.href} target="_blank" rel="noreferrer"><img src={url.href} alt={`Foto da notícia: ${n.titulo}`} loading="lazy" style={{ maxWidth: '100%', height: 'auto', margin: '0 auto', borderRadius: 10 }} /></a></figure>;
+                }
+                return <p key={i} style={{ overflowWrap: 'anywhere' }}><a href={url.href} target="_blank" rel="noreferrer">{/\.(pdf|docx)$/i.test(url.pathname) ? 'Abrir documento: ' : ''}{valor}</a></p>;
+              }
+              return <p key={i}>{p}</p>;
+            })}
           </div>
           <div className="compartilhar">
             <b style={{ marginRight: 6 }}>Compartilhe:</b>
