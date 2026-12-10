@@ -661,3 +661,17 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 
 /* Rol de mulheres: contatos e vínculos, com filtros responsivos. */
 .especial-kpis .pasta-kpi[aria-pressed=true]{border-color:var(--verde);background:var(--verde-claro)}
+
+/* Composição institucional pública, independente das credenciais do CRM. */
+.composicao-institucional { padding-block: 34px 48px; }
+.composicao-grade { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 16px; align-items: start; }
+.composicao-diretoria { grid-row: span 2; }
+.composicao-grupo { min-width: 0; }
+.composicao-grupo h3 { display: flex; align-items: center; gap: 9px; font-size: 19px; margin: 0 0 12px; }
+.composicao-grupo h3 svg { flex-shrink: 0; color: var(--verde); }
+.composicao-pessoas { list-style: none; margin: 0; padding: 0; display: grid; }
+.composicao-pessoas li { display: grid; gap: 3px; padding: 10px 0; border-bottom: 1px solid #edf1ee; overflow-wrap: anywhere; }
+.composicao-pessoas li:last-child { border-bottom: 0; padding-bottom: 0; }
+.composicao-cargo { font-size: 12px; font-weight: 700; color: #176136; }
+.composicao-pessoas strong { font-size: 15px; }
+@media (max-width: 700px) { .composicao-grade { grid-template-columns: minmax(0,1fr); gap: 12px; } .composicao-diretoria { grid-row: auto; } .composicao-institucional { padding-block: 24px 30px; } }

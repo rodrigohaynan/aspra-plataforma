@@ -5,8 +5,9 @@ import { JURIDICO_URL, ORG, SITE_URL } from '../lib/config';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, useTable } from '../lib/store';
-import type { Evento, Parceiro, UsuarioEquipe } from '../lib/types';
+import type { Evento, Parceiro } from '../lib/types';
 import { PaginaTopo } from './Layout';
+import { COMPOSICAO_INSTITUCIONAL } from '../lib/diretoria';
 
 function linkParceiro(valor?: string) {
   if (!valor?.trim()) return undefined;
@@ -124,8 +125,6 @@ export function EventoItem({ e }: { e: Evento }) {
 }
 
 export function SobrePage() {
-  const { rows: equipe } = useTable<UsuarioEquipe>('usuarios_equipe');
-  const diretoria = equipe.filter((u) => u.ativo && ['presidencia', 'vice', 'juridico', 'financeiro', 'secretaria'].includes(u.setor));
   return (
     <>
       <PaginaTopo kicker="A ASPRA" titulo={ORG.nome} texto={`ASPRA-MS · ${ORG.lema}`} />
@@ -160,21 +159,22 @@ export function SobrePage() {
               <h3>Missão</h3>
               <p>Defender os direitos e valorizar os praças da PMMS e do CBMMS, com união e justiça.</p>
             </div>
-            {diretoria.length > 0 && (
-              <div className="bloco">
-                <h2>Diretoria</h2>
-                <div className="lista-simples">
-                  {diretoria.map((u) => (
-                    <div key={u.id}>
-                      <Users size={16} className="muted" />
-                      <span>
-                        <b>{u.nome}</b> <span className="muted peq-txt">· {u.cargo}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+
+          </div>
+        </div>
+      </section>
+      <section className="secao composicao-institucional" aria-labelledby="composicao-titulo">
+        <div className="cont">
+          <div className="secao-titulo"><div><div className="kicker">Gestão institucional</div><h2 id="composicao-titulo">Diretoria e órgãos da ASPRA-MS</h2></div></div>
+          <div className="composicao-grade">
+            {COMPOSICAO_INSTITUCIONAL.map(grupo => (
+              <section key={grupo.titulo} className={'bloco composicao-grupo' + (grupo.id === 'diretoria' ? ' composicao-diretoria' : '')}>
+                <h3><Users size={20} aria-hidden="true"/> {grupo.titulo}</h3>
+                <ul className="composicao-pessoas">
+                  {grupo.membros.map(m => <li key={m.cargo + m.nome}><span className="composicao-cargo">{m.cargo}</span><strong>{m.nome}</strong></li>)}
+                </ul>
+              </section>
+            ))}
           </div>
         </div>
       </section>
