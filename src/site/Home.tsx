@@ -10,6 +10,7 @@ export function Home() {
   const { noticias } = usePublicadas();
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
   const { rows: eventos } = useTable<Evento>('eventos');
+  const parceirosVitrine = parceiros.filter((p) => p.ativo).slice(0, 4);
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -97,13 +98,12 @@ export function Home() {
               Todos os parceiros <ArrowRight size={16} />
             </a>
           </div>
-          <div className="cartoes">
-            {parceiros
-              .filter((p) => p.ativo)
-              .slice(0, 3)
-              .map((p) => (
-                <ParceiroCard key={p.id} p={p} />
-              ))}
+          <div className={'cartoes vitrine-parceiros vitrine-parceiros-' + parceirosVitrine.length}>
+            {parceirosVitrine.map((p, i) => (
+              <div key={p.id} className={'vitrine-parceiro' + (i === 3 ? ' vitrine-parceiro-extra' : '')}>
+                <ParceiroCard p={p} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
