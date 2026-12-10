@@ -1,10 +1,11 @@
-import { Bell, Gavel, LogOut, MessageCircle } from 'lucide-react';
+import { ArrowRight, Bell, Gavel, LogOut, MessageCircle } from 'lucide-react';
 import { Login } from '../components/Login';
 import { Situacao } from '../components/ui';
 import { CartaoVirtual } from '../components/CartaoSocio';
 import { sair, useSessao } from '../lib/auth';
 import { JURIDICO_URL, ORG } from '../lib/config';
 import { fmtDate, fmtMoney } from '../lib/format';
+import { href } from '../lib/router';
 import { useTable } from '../lib/store';
 import type { Associado, Aviso, Parceiro } from '../lib/types';
 import { ParceiroCard } from './Paginas';
@@ -64,7 +65,10 @@ export function AreaAssociado() {
             </div>
           </div>
           <div className="grade area-associado-coluna area-associado-beneficios">
-            <h2>Seus descontos</h2>
+            <div className="area-associado-beneficios-topo">
+              <h2>Seus descontos</h2>
+              <a className="btn peq" href={href('/parceiros')} aria-label="Ver todos os parceiros">Ver todos <ArrowRight size={15} aria-hidden="true" /></a>
+            </div>
             <div className="grade area-associado-parceiros">
               {parceiros.filter((p) => p.ativo).slice(0, 4).map((p) => <ParceiroCard key={p.id} p={p} />)}
             </div>

@@ -637,7 +637,9 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .area-associado-avisos .lista-simples p { overflow-wrap: anywhere; white-space: pre-line; }
 .area-associado-acoes { gap: 8px; }
 .area-associado-acoes .btn { min-width: 0; }
-.area-associado-beneficios > h2 { margin: 0; font-weight: 900; }
+.area-associado-beneficios-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.area-associado-beneficios-topo h2 { margin: 0; font-weight: 900; }
+.area-associado-beneficios-topo .btn { flex-shrink: 0; white-space: nowrap; }
 .area-associado-parceiros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .area-associado-parceiros .parceiro-card { min-width: 0; }
 .area-associado-parceiros .parceiro-card .parceiro-logo { height: 200px; flex-basis: 200px; }
