@@ -1,15 +1,31 @@
 // Service worker simples: abre o app sem internet com a última versão carregada.
-const CACHE = 'aspra-plataforma-v2';
+const CACHE = 'aspra-plataforma-v3';
+// Imagens públicas (notícias e parceiros) do Supabase Storage: guardadas no aparelho, para não baixar de novo.
+const MIDIA = 'aspra-midia-v1';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest'])));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MIDIA).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
+  if (req.method === 'GET' && url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/public/')) {
+    e.respondWith(
+      caches.open(MIDIA).then((c) =>
+        c.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res.ok) {
+            c.put(req, res.clone());
+            c.keys().then((ks) => ks.length > 200 && c.delete(ks[0]));
+          }
+          return res;
+        })),
+      ),
+    );
+    return;
+  }
   if (req.method !== 'GET' || url.origin !== location.origin || /^\/(noticias|parceiros)\/[^/]+/.test(url.pathname)) return;
   e.respondWith(
     fetch(req)

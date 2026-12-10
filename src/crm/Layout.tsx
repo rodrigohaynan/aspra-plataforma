@@ -49,7 +49,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
   const [trocar, setTrocar] = useState(false);
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
-  const { rows: despesas } = useTable<Despesa>('despesas');
+  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
   const pendDesp = veFinancas(u) ? despesas.filter((d) => d.status === 'aguardando').length : 0;
   const badges: Partial<Record<ModuloId, number>> = {
     filiacoes: filiacoes.filter((f) => f.status === 'recebida').length,

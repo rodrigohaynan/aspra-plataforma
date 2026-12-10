@@ -73,7 +73,11 @@ export function resetDemo() {
 
 // ---------- assinaturas para atualizar as telas ----------
 const listeners = new Set<(t: string) => void>();
+// Cache curto das leituras: várias telas pedem a mesma tabela; assim o Supabase recebe uma consulta só.
+const CACHE_MS = 2 * 60 * 1000;
+const cache = new Map<string, { em: number; dados: Promise<unknown[]> }>();
 function emit(t: string) {
+  if (t === '*') cache.clear(); else cache.delete(t);
   listeners.forEach((fn) => fn(t));
 }
 
@@ -87,6 +91,15 @@ const ORDER: Partial<Record<Tabela, string>> = {
 
 export async function list<T>(t: Tabela): Promise<T[]> {
   if (DEMO) return demoRead<T>(t);
+  const c = cache.get(t);
+  if (c && Date.now() - c.em < CACHE_MS) return structuredClone(await c.dados) as T[];
+  const dados = listRemoto<T>(t);
+  cache.set(t, { em: Date.now(), dados });
+  dados.catch(() => cache.delete(t));
+  return structuredClone(await dados) as T[];
+}
+
+async function listRemoto<T>(t: Tabela): Promise<T[]> {
   const col = ORDER[t] ?? 'criado_em';
   const asc = t === 'associados' || t === 'parceiros' || t === 'eventos';
   const all: T[] = [];
@@ -199,12 +212,43 @@ function audit(quem: string, acao: string, tabela: string, registro?: string) {
  */
 export async function uploadImagem(dataUrl: string, pasta: string, bucket: 'midia' | 'documentos' = 'midia'): Promise<string> {
   if (DEMO || !dataUrl.startsWith('data:')) return dataUrl;
+  if (bucket === 'midia') {
+    // imagem pública: versão leve (1280 px) + miniatura (480 px) para as listas, com cache de 1 ano no navegador
+    const id = uid();
+    const [grande, mini] = await Promise.all([reduzirImagem(dataUrl, 1280, 0.8), reduzirImagem(dataUrl, 480, 0.72)]);
+    const path = `${pasta}/v2/${id}.jpg`;
+    const opts = { contentType: 'image/jpeg', cacheControl: '31536000' };
+    const r1 = await supabase!.storage.from(bucket).upload(path, grande, opts);
+    if (r1.error) throw r1.error;
+    await supabase!.storage.from(bucket).upload(`${pasta}/v2/${id}-p.jpg`, mini, opts);
+    return supabase!.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  }
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${pasta}/${uid()}.jpg`;
   const { error } = await supabase!.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg' });
   if (error) throw error;
-  return bucket === 'midia' ? supabase!.storage.from(bucket).getPublicUrl(path).data.publicUrl : path;
+  return path;
 }
+
+/** Redimensiona uma imagem (data URL) e devolve um JPEG leve. */
+function reduzirImagem(dataUrl: string, max: number, q: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('Imagem inválida'));
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error('Falha ao converter imagem'))), 'image/jpeg', q);
+    };
+    img.src = dataUrl;
+  });
+}
+
+/** Miniatura gerada no envio (só imagens enviadas a partir desta versão). */
+export const miniatura = (src?: string) => (src && /\/v2\/[\w-]+\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-p.jpg') : src);
 
 /** PDF opcional da identidade funcional, no mesmo bucket privado das filiações. */
 export async function uploadPdfFiliacao(file: File): Promise<string> {
@@ -231,11 +275,12 @@ export async function linkDocumento(ref: string): Promise<string> {
 }
 
 /** Lê uma tabela e acompanha alterações feitas em qualquer tela. */
-export function useTable<T>(t: Tabela) {
+export function useTable<T>(t: Tabela, ativo = true) {
   const [rows, setRows] = useState<T[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(ativo);
   const [error, setError] = useState<string>();
   const reload = useCallback(() => {
+    if (!ativo) return;
     list<T>(t)
       .then((r) => {
         setRows(r);
@@ -243,7 +288,7 @@ export function useTable<T>(t: Tabela) {
       })
       .catch((e) => setError(String(e?.message ?? e)))
       .finally(() => setLoading(false));
-  }, [t]);
+  }, [t, ativo]);
   useEffect(() => {
     reload();
     const fn = (changed: string) => (changed === t || changed === '*') && reload();

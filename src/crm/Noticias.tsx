@@ -4,7 +4,7 @@ import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { compressImage, errMsg, fmtDate, nowIso, slugify } from '../lib/format';
 import { canvasBlob, desenharPost, FORMATOS, gerarLegenda, type Formato } from '../lib/social';
-import { remove, save, uploadImagem, useTable } from '../lib/store';
+import { DEMO, miniatura, remove, save, uploadImagem, useTable } from '../lib/store';
 import { CATEGORIAS_NOTICIA, type Noticia, type UsuarioEquipe } from '../lib/types';
 import { linkNoticia } from '../site/Noticias';
 import { Barra } from './Layout';
@@ -23,6 +23,23 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
   const lista = rows
     .filter((n) => !q || n.titulo.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => b.publicada_em.localeCompare(a.publicada_em));
+  const antigas = rows.filter((n) => n.imagem && !n.imagem.startsWith('data:') && !/\/v2\/[\w-]+\.jpg$/.test(n.imagem));
+  const [otimizando, setOtimizando] = useState('');
+  const otimizar = async () => {
+    if (otimizando || !confirm(`Gerar versões leves de ${antigas.length} imagem(ns)? É feito uma vez e deixa o site mais rápido.`)) return;
+    let ok = 0;
+    for (const [i, n] of antigas.entries()) {
+      setOtimizando(`${i + 1}/${antigas.length}`);
+      try {
+        const blob = await (await fetch(n.imagem!)).blob();
+        const dataUrl = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+        await save('noticias', { id: n.id, imagem: await uploadImagem(dataUrl, 'noticias') }, u.nome);
+        ok++;
+      } catch { /* imagem de outro site sem permissão: fica como está */ }
+    }
+    setOtimizando('');
+    flash(`${ok} de ${antigas.length} imagens otimizadas.`);
+  };
   const status = (n: Noticia) => (!n.publicada ? ['Rascunho', ''] : new Date(n.publicada_em) > new Date() ? ['Agendada', 'azul'] : ['No site', 'verde']);
 
   return (
@@ -37,6 +54,7 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
       <div className="bloco">
         <div className="linha" style={{ marginBottom: 12 }}>
           <input className="input" style={{ maxWidth: 360 }} placeholder="Buscar notícia" value={q} onChange={(e) => setQ(e.target.value)} />
+          {pode && !DEMO && antigas.length > 0 && <button className="btn peq" style={{ marginLeft: 'auto' }} disabled={!!otimizando} onClick={otimizar}>{otimizando ? 'Otimizando ' + otimizando + '…' : `Deixar ${antigas.length} imagem(ns) mais leves`}</button>}
         </div>
         {loading ? <Vazio>Carregando…</Vazio> : (
           <div className="tabela-wrap">
@@ -49,7 +67,7 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
                     <tr key={n.id}>
                       <td>
                         <div style={{ width: 60, height: 40, borderRadius: 8, overflow: 'hidden', background: 'var(--verde-escuro)' }}>
-                          {n.imagem && <img src={n.imagem} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                          {n.imagem && <img src={miniatura(n.imagem)} loading="lazy" decoding="async" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                         </div>
                       </td>
                       <td><b>{n.titulo}</b>{n.destaque && <span className="tag ouro" style={{ marginLeft: 6 }}>Destaque</span>}</td>

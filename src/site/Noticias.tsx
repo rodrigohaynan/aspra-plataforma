@@ -25,7 +25,7 @@ export function usePublicadas() {
 export function NoticiaCard({ n }: { n: Noticia }) {
   return (
     <a className="cartao" href={href('/noticias/' + encodeURIComponent(n.slug))}>
-      <Capa src={n.imagem} categoria={n.categoria} alt={n.titulo} />
+      <Capa src={n.imagem} categoria={n.categoria} alt={n.titulo} mini />
       <div className="corpo">
         <span className="data">{fmtDate(n.publicada_em)}</span>
         <h3>{n.titulo}</h3>

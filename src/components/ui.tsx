@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { BRASAO } from '../lib/config';
+import { miniatura } from '../lib/store';
 
 export function Modal({
   titulo,
@@ -60,12 +61,14 @@ export function FlashHost() {
   return f ? <div className={'flash' + (f.erro ? ' erro' : '')}>{f.msg}</div> : null;
 }
 
-export function Capa({ src, categoria, alt }: { src?: string; categoria?: string; alt?: string }) {
+export function Capa({ src, categoria, alt, mini = false }: { src?: string; categoria?: string; alt?: string; mini?: boolean }) {
+  const [falhou, setFalhou] = useState(false);
+  const url = mini && !falhou ? miniatura(src) : src;
   return (
     <div className="capa">
       {categoria && <span className="tag ouro">{categoria}</span>}
       {src ? (
-        <img src={src} alt={alt ?? ''} loading="lazy" />
+        <img src={url} alt={alt ?? ''} loading="lazy" decoding="async" onError={() => url !== src && setFalhou(true)} />
       ) : (
         <div className="capa-padrao">
           <img src={BRASAO} alt="" />
