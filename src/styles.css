@@ -1040,18 +1040,19 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
   .filtros::-webkit-scrollbar { display: none; }
   .filtro { flex-shrink: 0; padding: 5px 11px; font-size: 12px; }
-  .parceiros-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
-  .parceiros-grade .parceiro-card { border-radius: 10px; }
-  .parceiros-grade .parceiro-card .parceiro-logo { height: 84px; flex-basis: 84px; padding: 4px; }
-  .parceiros-grade .parceiro-card .parceiro-logo > span { font-size: 11px; }
-  .parceiros-grade .parceiro-card .parceiro-card-corpo { padding: 6px 7px 8px; gap: 3px; }
-  .parceiros-grade .parceiro-card .tag { font-size: 8px; padding: 1px 5px; }
-  .parceiros-grade .parceiro-card-nome { font-size: 11px; line-height: 1.2; }
-  .parceiros-grade .parceiro-card-desconto { font-size: 9.5px; gap: 3px; }
-  .parceiros-grade .parceiro-card-desconto svg { width: 10px; height: 10px; }
-  .parceiros-grade .parceiro-card-cidade { display: none; }
-  .parceiros-grade .parceiro-card-cta { font-size: 9px; padding-top: 4px; }
-  .parceiros-grade .parceiro-card-cta svg { width: 10px; height: 10px; }
+  /* parceiros: 2 colunas, com a arte do parceiro quadrada e legível */
+  .parceiros-grade { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .parceiros-grade .parceiro-card { border-radius: 12px; }
+  .parceiros-grade .parceiro-card .parceiro-logo { height: auto !important; flex: 0 0 auto !important; aspect-ratio: 8 / 7; padding: 0; background: #fff; border-bottom: 1px solid #eef2ef; }
+  .parceiros-grade .parceiro-card .parceiro-logo > span { font-size: 14px; padding: 8px; }
+  .parceiros-grade .parceiro-card .parceiro-card-corpo { padding: 9px 10px 10px; gap: 4px; }
+  .parceiros-grade .parceiro-card .tag { font-size: 9.5px; padding: 2px 7px; }
+  .parceiros-grade .parceiro-card-nome { font-size: 13px; line-height: 1.25; }
+  .parceiros-grade .parceiro-card-desconto { font-size: 11.5px; gap: 4px; }
+  .parceiros-grade .parceiro-card-desconto svg { width: 13px; height: 13px; margin-top: 1px; }
+  .parceiros-grade .parceiro-card-cidade { font-size: 10.5px; }
+  .parceiros-grade .parceiro-card-cta { font-size: 11.5px; padding-top: 6px; }
+  .parceiros-grade .parceiro-card-cta svg { width: 13px; height: 13px; }
 
   /* contato: canais em 3 colunas e formulário enxuto */
   .contato-layout { gap: 12px !important; }
