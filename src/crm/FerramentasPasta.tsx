@@ -47,11 +47,10 @@ export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
  return <div className="crm-ferramentas">
  <h2>Ferramentas de trabalho</h2>
  <div className="crm-ferramentas-grid">
- <a className="bloco crm-ferramenta" href={href('/painel/minha-agenda')}><CalendarDays size={22}/><div><b>Minha agenda</b><small>Compromissos e reuniões</small></div><ChevronRight size={16}/></a>
  {financeiro&&<a className="bloco crm-ferramenta" href={href('/painel/financeiro')}><Wallet size={22}/><div><b>Gestão financeira</b><small>Contas, Econsig, gráficos e relatórios</small></div><ChevronRight size={16}/></a>}
  {mulheres&&<a className="bloco crm-ferramenta" href={href('/painel/mulheres')}><Users size={22}/><div><b>Rol de mulheres</b><small>Associadas e colaboradoras</small></div><ChevronRight size={16}/></a>}
  {setor==='juridico'&&(u.admin||u.setor==='juridico')&&<a className="bloco crm-ferramenta" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Scale size={22}/><div><b>Sistema jurídico</b><small>Atendimentos e processos</small></div><ChevronRight size={16}/></a>}
- {links.map(m=>{const Icon=m==='noticias'?Megaphone:m==='associados'?Users:m==='agenda'?CalendarDays:FileText;return <a className="bloco crm-ferramenta" key={m} href={href('/painel/'+m)}><Icon size={22}/><div><b>{MODULOS.find(x=>x.id===m)?.nome||m}</b><small>Abrir módulo</small></div><ChevronRight size={16}/></a>})}
+ {links.map(m=>{const Icon=m==='noticias'?Megaphone:m==='associados'?Users:m==='agenda'?CalendarDays:FileText;return <a className="bloco crm-ferramenta" key={m} href={href('/painel/'+m)}><Icon size={22}/><div><b>{m==='agenda'?'Agenda institucional':MODULOS.find(x=>x.id===m)?.nome||m}</b><small>{m==='agenda'?'Eventos da associação':'Abrir módulo'}</small></div><ChevronRight size={16}/></a>})}
  {ids.map(id=>{const Icon=id==='patrimonio'?Boxes:ClipboardList;return <button className={'bloco crm-ferramenta'+(atual===id?' selecionada':'')} type="button" aria-pressed={atual===id} key={id} onClick={()=>setAtual(atual===id?'':id)}><Icon size={22}/><div><b>{defs[id].nome}</b><small>{atual===id?'Ferramenta aberta':'Abrir ferramenta'}</small></div><ChevronRight size={16}/></button>})}
  </div>
  {atual&&ids.includes(atual)&&<Operacoes key={atual+':'+setor} id={atual} u={u} somenteLeitura={!u.admin&&u.setor==='conselho_fiscal'&&atual==='patrimonio'}/>}

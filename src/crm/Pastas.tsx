@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { ArrowRight, Plus, CalendarDays, ClipboardList, CheckCircle2, Clock, Archive, Download, AlertCircle, FileText } from 'lucide-react';
 import { Campo, flash, Modal } from '../components/ui';
 import { errMsg, fmtDate, todayIso } from '../lib/format';
-import { href } from '../lib/router';
 import { save, useTable } from '../lib/store';
 import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 import { PASTAS, type Atividade } from './competencias';
 import { Barra } from './Layout';
 import { FerramentasPasta } from './FerramentasPasta';
+import { AgendaSetorial } from './Especializados';
 type Status = 'pendente' | 'andamento' | 'concluida' | 'arquivada';
 type Demanda = { id: string; setor: SetorId; categoria: string; titulo: string; descricao: string; status: Status; prioridade: 'normal' | 'alta'; prazo?: string | null; competencia?: string|null; referencia_documental?: string; resultado?: string; criado_em: string };
 const STATUS: Record<Status,string> = { pendente:'Pendente', andamento:'Em andamento', concluida:'Concluída', arquivada:'Arquivada' };
@@ -38,8 +38,8 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  <Barra titulo={nome} sub={info?info.artigo+' · '+info.missao:'Gestão institucional: acompanhe as competências e as demandas de todos os setores.'}></Barra>
  {u.admin&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}><option value="todas">Todas as pastas</option>{SETORES.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
  {setor==='todas'&&<div className="grade pastas-grade">{SETORES.map(s=><button key={s.id} className="bloco pasta-atalho" onClick={()=>trocar(s.id)}><b>{s.nome}</b><small className="muted">{PASTAS[s.id].artigo}</small><span>{loading?'—':rows.filter(d=>d.setor===s.id&&aberta(d)).length} em aberto <ArrowRight size={14}/></span></button>)}</div>}</div>}
- {setor!=='todas'&&<FerramentasPasta key={setor} setor={setor} u={u}/>}
- {setor==='todas'&&<div className="linha pasta-acessos"><a className="btn primario" href={href('/painel/minha-agenda')}><CalendarDays size={16}/> Minha agenda</a></div>}
+ <section className="bloco pasta-agenda-card" aria-label="Minha agenda"><AgendaSetorial key={u.id} u={u} compacto/></section>
+ {setor!=='todas'&&<FerramentasPasta key={setor} setor={setor} u={u}/>} 
  <details key={'demandas-'+setor} className="bloco pasta-recolhivel"><summary><b>Demandas e relatórios administrativos</b><small>{rows.filter(d=>(setor==='todas'||d.setor===setor)&&aberta(d)).length} em aberto</small></summary>
  <div className="linha" style={{margin:'12px 0'}}><button className="btn primario" onClick={()=>nova()}><Plus size={16}/> Nova demanda</button></div>
  <div className="bloco pasta-filtro-periodo"><Campo label="Competência do relatório (opcional)"><input type="month" value={mes} onChange={e=>setMes(e.target.value)}/></Campo>{mes&&<button className="btn peq" onClick={()=>setMes('')}>Todas as competências</button>}<button className="btn" disabled={loading||!!error} onClick={()=>exportar(lista,setor)}><Download size={15}/> Exportar lista filtrada (CSV)</button></div>

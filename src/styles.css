@@ -764,3 +764,21 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .estatuto-texto{padding-top:10px;line-height:1.6;font-size:13px}
 .estatuto-texto p{margin:8px 0}
 @media(max-width:640px){.crm-ferramentas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.crm-ferramenta{padding:10px;gap:7px}.crm-ferramenta>svg:first-child{width:18px}.crm-ferramenta>svg:last-child{display:none}.crm-ferramenta b{font-size:12px}.crm-ferramenta small{font-size:10px}.pasta-recolhivel>summary small{margin-left:0}}
+
+/* Agenda permanente no painel de todas as diretorias. */
+.pasta-agenda-card{margin-bottom:18px;min-width:0}
+.pasta-agenda-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pasta-agenda-topo h2{font-size:18px;margin:0}
+.pasta-agenda-topo p{margin:4px 0 0}
+.pasta-agenda-topo .linha{gap:6px;flex-wrap:wrap}
+.pasta-agenda-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pasta-agenda-grade>.bloco{min-width:0;border:1px solid var(--linha);box-shadow:none;padding:10px}
+.pasta-agenda-grade .agenda-compromissos h2{font-size:15px;margin:0 0 10px}
+.pasta-agenda-grade .especial-dia{min-height:42px;font-size:12px}
+.pasta-agenda-grade .especial-lista{max-height:310px;overflow-y:auto;overscroll-behavior:contain}
+.pasta-agenda-grade .especial-item{padding:8px}
+.pasta-agenda-grade .especial-item b{font-size:13px}
+.pasta-agenda-grade .especial-item small{font-size:11px}
+.pasta-agenda-card .especial-filtros{margin-bottom:10px}
+@media(max-width:800px){.pasta-agenda-grade{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:640px){.pasta-agenda-card{padding:12px}.pasta-agenda-topo .linha{width:100%}.pasta-agenda-topo .linha>*{flex:1 1 auto;justify-content:center}.pasta-agenda-grade .especial-dia{min-height:35px;padding:3px}.pasta-agenda-grade .especial-dia small{font-size:9px}.pasta-agenda-grade .especial-lista{max-height:240px}.pasta-agenda-card .especial-filtros select{width:100%}}
