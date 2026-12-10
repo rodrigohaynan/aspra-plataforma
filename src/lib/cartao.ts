@@ -61,6 +61,7 @@ async function fontes() {
   await Promise.all([
     document.fonts?.load(`900 100px Montserrat`),
     document.fonts?.load(`400 40px Montserrat`),
+    document.fonts?.load(`600 40px Montserrat`),
   ]).catch(() => undefined);
 }
 
@@ -163,27 +164,8 @@ export async function desenharVerso(canvas: HTMLCanvasElement, a: Associado) {
   ctx.textAlign = 'center';
   ctx.fillText('ASSOCIADO ASPRA-MS', 1385, 222);
 
-  // quadro branco com os dados
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(855, 312, 1060, 380);
-  ctx.fillStyle = '#000';
-  ctx.fillRect(855, 564, 1060, 2);
-  ctx.fillStyle = '#111';
-  const nome = `NOME: ${a.nome.toUpperCase()}`;
-  let tam = 44;
-  let esp = 6;
-  for (; tam > 24; tam -= 2, esp = Math.max(1, esp - 0.6)) {
-    ctx.font = `400 ${tam}px ${F}`;
-    const larg = [...nome].reduce((s, c) => s + ctx.measureText(c).width + esp, 0);
-    if (larg <= 1020) break;
-  }
-  espacado(ctx, nome, 874, 388, esp);
-  ctx.font = `400 44px ${F}`;
-  const nasc = a.nascimento ? a.nascimento.split('-').reverse().join('/') : '—';
-  espacado(ctx, `DATA NASC.: ${nasc}`, 874, 518, 6);
-  ctx.font = `400 31px ${F}`;
-  espacado(ctx, 'VÁLIDO ENQUANTO O QR CODE', 874, 620, 4);
-  espacado(ctx, 'INDICAR SÓCIO ATIVO', 874, 664, 4);
+  // quadro branco com os dados (mesma posição e tamanho do cartão oficial)
+  quadroDados(ctx, a);
 
   // QR Code de verificação
   ctx.fillStyle = '#fff';
@@ -204,6 +186,100 @@ export async function desenharVerso(canvas: HTMLCanvasElement, a: Associado) {
   espacado(ctx, 'descontos e vantagens das empresas parceiras', 1915, 1128, 5.5, 'right');
   ctx.fillStyle = '#fff';
   espacado(ctx, 'Saiba mais em: www.asprams.com.br', 1920, 1203, 5, 'right');
+}
+
+/* ---------- quadro branco de identificação ----------
+   Rótulo e valor em linhas separadas. O nome ocupa até 2 linhas com fonte padrão;
+   só nomes excepcionais reduzem a fonte (até um mínimo legível). Nada é abreviado ou cortado. */
+const Q = { x: 855, y: 312, w: 1060, h: 380, pad: 24 };
+const larguraEsp = (ctx: CanvasRenderingContext2D, t: string, esp: number) => [...t].reduce((s, c) => s + ctx.measureText(c).width + esp, -esp);
+
+/** Quebra o texto em linhas que cabem na largura (por palavras; palavra gigante quebra por letras). */
+function quebrar(ctx: CanvasRenderingContext2D, texto: string, max: number, esp: number): string[] {
+  const linhas: string[] = [];
+  let atual = '';
+  for (const palavra of texto.split(/\s+/).filter(Boolean)) {
+    const tentativa = atual ? atual + ' ' + palavra : palavra;
+    if (larguraEsp(ctx, tentativa, esp) <= max) { atual = tentativa; continue; }
+    if (atual) linhas.push(atual);
+    atual = palavra;
+    while (larguraEsp(ctx, atual, esp) > max) {
+      let i = atual.length - 1;
+      while (i > 1 && larguraEsp(ctx, atual.slice(0, i), esp) > max) i--;
+      linhas.push(atual.slice(0, i));
+      atual = atual.slice(i);
+    }
+  }
+  if (atual) linhas.push(atual);
+  return linhas;
+}
+
+/** Divide o nome em 2 linhas de largura parecida (como "LIENE CRISTINA DE OLIVEIRA / RODRIGUES MOREIRA"). */
+function equilibrar(ctx: CanvasRenderingContext2D, texto: string, max: number, esp: number): string[] | null {
+  const p = texto.split(/\s+/).filter(Boolean);
+  let melhor: string[] | null = null;
+  let menor = Infinity;
+  for (let i = 1; i < p.length; i++) {
+    const a = p.slice(0, i).join(' ');
+    const b = p.slice(i).join(' ');
+    const m = Math.max(larguraEsp(ctx, a, esp), larguraEsp(ctx, b, esp));
+    if (m <= max && m < menor) { menor = m; melhor = [a, b]; }
+  }
+  return melhor;
+}
+
+/** Escolhe o tamanho do nome: 40 px em até 2 linhas; se não couber, reduz até 26 px; no limite, 3 linhas. */
+export function layoutNome(ctx: CanvasRenderingContext2D, nome: string, max = Q.w - Q.pad * 2) {
+  for (let tam = 40; tam >= 26; tam -= 1) {
+    const esp = tam >= 36 ? 2 : 1;
+    ctx.font = `600 ${tam}px ${F}`;
+    const linhas = quebrar(ctx, nome, max, esp);
+    if (linhas.length <= 2) return { tam, esp, linhas: linhas.length === 2 ? equilibrar(ctx, nome, max, esp) ?? linhas : linhas, alt: Math.round(tam * 1.22) };
+  }
+  for (let tam = 26; tam >= 20; tam -= 1) {
+    ctx.font = `600 ${tam}px ${F}`;
+    const linhas = quebrar(ctx, nome, max, 1);
+    if (linhas.length <= 3) return { tam, esp: 1, linhas, alt: Math.round(tam * 1.18) };
+  }
+  ctx.font = `600 20px ${F}`;
+  return { tam: 20, esp: 0, linhas: quebrar(ctx, nome, max, 0), alt: 23 };
+}
+
+function quadroDados(ctx: CanvasRenderingContext2D, a: Associado) {
+  const x = Q.x + Q.pad;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(Q.x, Q.y, Q.w, Q.h);
+
+  // NOME (rótulo) + nome completo em área fixa de 2 linhas
+  ctx.fillStyle = '#5d6b63';
+  ctx.font = `600 23px ${F}`;
+  espacado(ctx, 'NOME', x, Q.y + 44, 4);
+  const n = layoutNome(ctx, a.nome.toUpperCase().replace(/\s+/g, ' ').trim());
+  const areaNome = { topo: Q.y + 60, altura: 104 }; // espaço reservado para 2 linhas de 40 px
+  const blocoAlt = n.linhas.length * n.alt;
+  let y = areaNome.topo + Math.max(0, (areaNome.altura - blocoAlt) / 2) + n.tam * 0.86;
+  if (n.linhas.length === 1) y = areaNome.topo + n.tam * 0.86 + 4; // nome curto fica no alto, alinhado ao rótulo
+  ctx.fillStyle = '#111';
+  ctx.font = `600 ${n.tam}px ${F}`;
+  for (const l of n.linhas) { espacado(ctx, l, x, y, n.esp); y += n.alt; }
+
+  // DATA DE NASCIMENTO
+  ctx.fillStyle = '#5d6b63';
+  ctx.font = `600 23px ${F}`;
+  espacado(ctx, 'DATA DE NASCIMENTO', x, Q.y + 202, 4);
+  ctx.fillStyle = '#111';
+  ctx.font = `600 38px ${F}`;
+  espacado(ctx, a.nascimento ? a.nascimento.split('-').reverse().join('/') : '—', x, Q.y + 246, 3);
+
+  // divisória + validade em duas linhas
+  ctx.fillStyle = '#000';
+  ctx.fillRect(Q.x, Q.y + 272, Q.w, 2);
+  ctx.fillStyle = '#111';
+  ctx.font = `400 29px ${F}`;
+  espacado(ctx, 'VÁLIDO ENQUANTO O QR CODE', x, Q.y + 318, 4);
+  espacado(ctx, 'INDICAR SÓCIO ATIVO', x, Q.y + 357, 4);
 }
 
 /** Gera uma imagem única com frente em cima e verso embaixo (para baixar/compartilhar). */
