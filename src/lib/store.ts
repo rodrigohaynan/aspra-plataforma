@@ -30,7 +30,8 @@ export type Tabela =
   | 'agenda_setorial'
   | 'financeiro_lancamentos'
   | 'financeiro_econsig'
-  | 'colaboradoras';
+  | 'colaboradoras'
+  | 'crm_operacoes';
 
 type Row = { id: string } & Record<string, unknown>;
 

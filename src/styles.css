@@ -738,3 +738,29 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .meus-dependentes-item>div:first-child{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
 .meus-dependentes-item small{display:block;color:#64736a;font-size:12px;margin-top:4px}
 .meus-dependentes-item .linha{gap:6px;flex-wrap:wrap}
+
+/* CRM operacional: módulos antes das atribuições e demandas */
+.crm-ferramentas{display:grid;gap:12px;margin-bottom:16px}
+.crm-ferramentas h2{font-size:17px;margin:0}
+.crm-ferramentas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.crm-ferramenta{display:flex;align-items:center;gap:10px;text-align:left;color:inherit;font:inherit;padding:14px;min-width:0;cursor:pointer;text-decoration:none}
+.crm-ferramenta>svg:first-child{color:var(--verde);flex-shrink:0}
+.crm-ferramenta>svg:last-child{margin-left:auto;flex-shrink:0;color:#728078}
+.crm-ferramenta>div{min-width:0;display:grid;gap:4px}
+.crm-ferramenta b{font-size:14px;line-height:1.3}
+.crm-ferramenta small{font-size:12px;color:#66736b}
+.crm-ferramenta:hover,.crm-ferramenta.selecionada{border-color:var(--verde);background:#f0f8f2}
+.crm-operacoes{min-width:0}
+.crm-operacoes .bloco-titulo p{margin:4px 0 0}
+.crm-busca{display:flex;align-items:center;gap:5px;min-width:0}
+.crm-busca input{width:100%;min-width:0}
+.crm-capacidade{display:grid;gap:10px;margin-bottom:16px}
+.crm-capacidade>div{display:grid;gap:6px}
+.pasta-recolhivel{margin-top:12px}
+.pasta-recolhivel>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pasta-recolhivel>summary::before{content:'▸';color:var(--verde)}
+.pasta-recolhivel[open]>summary::before{content:'▾'}
+.pasta-recolhivel>summary small{color:#64736a;font-size:12px;margin-left:auto}
+.estatuto-texto{padding-top:10px;line-height:1.6;font-size:13px}
+.estatuto-texto p{margin:8px 0}
+@media(max-width:640px){.crm-ferramentas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.crm-ferramenta{padding:10px;gap:7px}.crm-ferramenta>svg:first-child{width:18px}.crm-ferramenta>svg:last-child{display:none}.crm-ferramenta b{font-size:12px}.crm-ferramenta small{font-size:10px}.pasta-recolhivel>summary small{margin-left:0}}
