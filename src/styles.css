@@ -805,3 +805,22 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 @media(max-width:800px){.associados-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.associados-filtros .busca{flex:1 1 100%!important}.associados-filtros select{flex:1 1 140px;width:auto!important}.associados-indicadores .kpi{padding:12px}.associados-indicadores .kpi small{font-size:12px}}
 
 .simulacao-banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:relative}.simulacao-banner select{min-width:0;max-width:100%;flex:1}.simulacao-banner a{white-space:normal}.simulacao-banner>div{flex:1 1 180px}
+
+/* ---------- carrossel de parceiros (passa sozinho, devagar) ---------- */
+.carrossel-parceiros { overflow: hidden; padding: 6px 0 14px; margin: 0 -6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.carrossel-trilho { display: flex; gap: 20px; width: max-content; animation: carrossel-passa linear infinite; will-change: transform; }
+.carrossel-item { flex: 0 0 300px; width: 300px; display: flex; }
+.carrossel-item > .parceiro-card { flex: 1; min-width: 0; }
+.carrossel-item .parceiro-card .parceiro-logo { height: 200px; flex-basis: 200px; }
+.carrossel-parceiros:hover .carrossel-trilho,
+.carrossel-parceiros:focus-within .carrossel-trilho,
+.carrossel-parceiros:active .carrossel-trilho { animation-play-state: paused; }
+@keyframes carrossel-passa { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 10px)); } }
+@media (max-width: 640px) {
+  .carrossel-item { flex-basis: 250px; width: 250px; }
+  .carrossel-item .parceiro-card .parceiro-logo { height: 170px; flex-basis: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carrossel-parceiros { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .carrossel-trilho { animation: none; }
+}

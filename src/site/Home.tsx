@@ -12,7 +12,6 @@ export function Home() {
   const { noticias } = usePublicadas();
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
   const { rows: eventos } = useTable<Evento>('eventos');
-  const parceirosVitrine = parceiros.filter((p) => p.ativo).slice(0, 4);
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -103,13 +102,7 @@ export function Home() {
               Todos os parceiros <ArrowRight size={16} />
             </a>
           </div>
-          <div className={'cartoes vitrine-parceiros vitrine-parceiros-' + parceirosVitrine.length}>
-            {parceirosVitrine.map((p, i) => (
-              <div key={p.id} className={'vitrine-parceiro' + (i === 3 ? ' vitrine-parceiro-extra' : '')}>
-                <ParceiroCard p={p} />
-              </div>
-            ))}
-          </div>
+          <CarrosselParceiros parceiros={parceiros.filter((p) => p.ativo)} />
         </div>
       </section>
 
@@ -161,5 +154,26 @@ function Servico({ ic, t, d, link }: { ic: React.ReactNode; t: string; d: string
       <h3>{t}</h3>
       <p>{d}</p>
     </a>
+  );
+}
+
+/** Faixa de parceiros que passa sozinha, bem devagar. Para quando o mouse ou o dedo está em cima. */
+function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
+  if (!parceiros.length) return null;
+  // repete a lista até encher a faixa e depois duplica, para o giro não ter emenda
+  let base = parceiros;
+  while (base.length < 8) base = [...base, ...parceiros];
+  const voltas = [...base, ...base];
+  const segundosPorCartao = 14; // quanto maior, mais devagar
+  return (
+    <div className="carrossel-parceiros" aria-label="Parceiros da ASPRA-MS">
+      <div className="carrossel-trilho" style={{ animationDuration: `${base.length * segundosPorCartao}s` }}>
+        {voltas.map((p, i) => (
+          <div key={p.id + '-' + i} className="carrossel-item" aria-hidden={i >= parceiros.length || undefined} inert={i >= parceiros.length || undefined}>
+            <ParceiroCard p={p} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
