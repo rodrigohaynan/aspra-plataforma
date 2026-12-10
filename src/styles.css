@@ -675,3 +675,32 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .composicao-cargo { font-size: 12px; font-weight: 700; color: #176136; }
 .composicao-pessoas strong { font-size: 15px; }
 @media (max-width: 700px) { .composicao-grade { grid-template-columns: minmax(0,1fr); gap: 12px; } .composicao-diretoria { grid-row: auto; } .composicao-institucional { padding-block: 24px 30px; } }
+
+/* A ASPRA — identidade, história e finalidades estatutárias. */
+.aspra-identidade,.aspra-proposito,.aspra-atuacao {padding-block:36px;}
+.aspra-identidade-grade {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:28px;align-items:start;}
+.aspra-intro h2 {font-size:clamp(26px,4vw,38px);font-weight:900;margin:6px 0 12px;}
+.aspra-intro p,.aspra-pilar p,.aspra-eixo p,.aspra-governanca p {line-height:1.65;}
+.aspra-lead {font-weight:700;font-size:17px;color:#13532d;}
+.aspra-registro,.aspra-compromisso {display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f0f7f1;}
+.aspra-registro svg,.aspra-compromisso svg,.aspra-governanca>svg {flex-shrink:0;color:#176136;}
+.aspra-registro div {display:grid;gap:4px;min-width:0;}
+.aspra-registro span {font-size:12px;overflow-wrap:anywhere;}
+.aspra-historia h3 {font-size:22px;margin:6px 0 16px;}
+.aspra-marco {display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid #edf1ee;align-items:start;}
+.aspra-marco>strong {color:#176136;font-size:22px;font-weight:900;}
+.aspra-marco p,.aspra-fundadora {font-size:13px;line-height:1.55;margin:5px 0 0;}
+.aspra-fundadora {border-top:1px solid #edf1ee;padding-top:12px;}
+.aspra-pilares,.aspra-atuacao-grade {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.aspra-pilar,.aspra-eixo {min-width:0;}
+.aspra-icone {display:inline-grid;place-items:center;background:#eaf3ec;color:#176136;border-radius:11px;width:42px;height:42px;flex-shrink:0;}
+.aspra-pilar h3,.aspra-eixo h3,.aspra-governanca h3 {font-size:17px;font-weight:800;margin:10px 0 6px;}
+.aspra-pilar p,.aspra-eixo p,.aspra-governanca p {font-size:14px;margin:0;}
+.aspra-compromisso {margin-top:14px;}
+.aspra-compromisso p {margin:0;font-size:14px;line-height:1.55;}
+.aspra-eixo,.aspra-governanca {display:flex;gap:12px;align-items:flex-start;}
+.aspra-eixo h3,.aspra-governanca h3 {margin:0 0 6px;}
+.aspra-governanca {margin-top:16px;}
+.aspra-governanca small {display:block;margin-top:8px;}
+@media(max-width:850px){.aspra-identidade-grade{grid-template-columns:1fr;gap:18px}.aspra-atuacao-grade{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.aspra-identidade,.aspra-proposito,.aspra-atuacao{padding-block:24px}.aspra-pilares,.aspra-atuacao-grade{grid-template-columns:1fr;gap:10px}.aspra-lead{font-size:15px}.aspra-marco{grid-template-columns:55px minmax(0,1fr);gap:8px}}
