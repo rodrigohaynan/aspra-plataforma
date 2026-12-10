@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, MessageCircle, X } from 'lucide-react';
+import { Check, FileText, MessageCircle, X } from 'lucide-react';
 import { flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink, uid } from '../lib/format';
@@ -93,7 +93,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
                   <td>{f.unidade}</td>
                   <td>{f.assinatura_foto ? <span className="tag verde">Enviada</span> : <span className="tag laranja">Pendente</span>}</td>
                   <td>{fmtDate(f.criado_em)} {fmtTime(f.criado_em)}</td>
-                  <td>{f.documento_foto ? <span className="tag verde">Enviado</span> : <span className="tag laranja">Falta</span>}</td>
+                  <td>{f.documento_foto ? <span className="tag verde">{ehPdf(f.documento_foto) ? "PDF" : f.documento_verso ? "Frente e verso" : "Imagem"}</span> : <span className="muted">Não anexado</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -139,11 +139,13 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               <div><span className="muted" style={{ width: 120 }}>Mensalidade</span>Econsig (exceções: Diretoria Financeira)</div>
               {sel.motivo && <div><span className="muted" style={{ width: 120 }}>Motivo</span>{sel.motivo}</div>}
             </div>
-            <div>
-              {sel.documento_foto ? (
-                <Documento refArq={sel.documento_foto} />
-              ) : (
-                <div className="upload" style={{ cursor: 'default' }}><b>Sem foto do documento</b><small className="muted">Peça pelo WhatsApp antes de aprovar.</small></div>
+            <div className="grade">
+              <b>Documento funcional</b>
+              {sel.documento_foto ? <>
+                <Documento refArq={sel.documento_foto} titulo={ehPdf(sel.documento_foto) ? "Documento funcional em PDF" : "Frente do documento"} />
+                {sel.documento_verso && <Documento refArq={sel.documento_verso} titulo="Verso do documento" />}
+              </> : (
+                <div className="upload" style={{ cursor: 'default' }}><b>Nenhum documento anexado</b><small className="muted">Envio opcional. Confirme a identidade por meio confiável e solicite o documento, se necessário.</small></div>
               )}
             </div>
           </div>
@@ -155,7 +157,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               {sel.assinatura_foto ? <Documento refArq={sel.assinatura_foto} /> : <p className="muted">Sem assinatura digitalizada.</p>}
               {sel.identidade_conferida && <p>Identidade conferida em {sel.conferido_em ? fmtDate(sel.conferido_em)+' '+fmtTime(sel.conferido_em) : 'data não registrada'}.</p>}
             </div>
-            {pode && sel.status==='recebida' && <label className="check"><input type="checkbox" checked={conferida} onChange={e=>setConferida(e.target.checked)} disabled={busy}/><span>Conferi a identidade funcional, a assinatura ou ficha assinada e confirmei o pedido diretamente com o requerente por meio confiável.</span></label>}
+            {pode && sel.status==='recebida' && <label className="check"><input type="checkbox" checked={conferida} onChange={e=>setConferida(e.target.checked)} disabled={busy}/><span>Conferi a identidade e o vínculo funcional por meio confiável, a assinatura ou ficha assinada e confirmei o pedido diretamente com o requerente.</span></label>}
           </div>
         </Modal>
       )}
@@ -163,15 +165,24 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
   );
 }
 
-function Documento({ refArq }: { refArq: string }) {
+function ehPdf(refArq: string) {
+  return /^data:application\/pdf[;,]/i.test(refArq) || /\.pdf(?:[?#]|$)/i.test(refArq);
+}
+
+function Documento({ refArq, titulo = 'Assinatura' }: { refArq: string; titulo?: string }) {
   const [url, setUrl] = useState('');
+  const [erro, setErro] = useState(false);
   useEffect(() => {
-    linkDocumento(refArq).then(setUrl).catch(() => setUrl(''));
+    let ativo = true;
+    setUrl(''); setErro(false);
+    linkDocumento(refArq).then(u => { if (ativo) setUrl(u); }).catch(() => { if (ativo) setErro(true); });
+    return () => { ativo = false; };
   }, [refArq]);
+  if (erro) return <div className="upload" style={{ cursor: 'default' }}>Não foi possível abrir {titulo.toLowerCase()}.</div>;
   if (!url) return <div className="upload" style={{ cursor: 'default' }}>Abrindo documento…</div>;
-  return (
-    <a href={url} target="_blank" rel="noreferrer">
-      <img src={url} alt="Documento" style={{ borderRadius: 12, border: '1px solid var(--linha)' }} />
-    </a>
-  );
+  return <div className="grade" style={{gap:6}}>
+    {ehPdf(refArq) ? <a className="btn" href={url} target="_blank" rel="noopener noreferrer" download={url.startsWith('data:') ? 'identidade-funcional.pdf' : undefined}><FileText size={18}/> Abrir PDF</a> :
+      <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={titulo} style={{ borderRadius: 12, border: '1px solid var(--linha)', maxWidth:'100%', maxHeight:320, objectFit:'contain' }} /></a>}
+    <small className="muted">{titulo}</small>
+  </div>;
 }

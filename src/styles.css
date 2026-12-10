@@ -553,3 +553,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .secao .artigo .capa { margin-block: 16px; }
   .secao .artigo .compartilhar { margin-block: 16px; }
 }
+
+/* Anexos opcionais da filiação: PDF ou frente e verso. */
+.filiacao-documentos { border-top: 1px solid var(--linha); padding-top: 14px; min-width: 0; }
+.filiacao-documentos .upload { min-width: 0; overflow-wrap: anywhere; }
+.filiacao-documentos .upload img { max-width: 100%; max-height: 180px; border-radius: 10px; object-fit: contain; }

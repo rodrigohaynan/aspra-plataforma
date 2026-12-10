@@ -67,7 +67,8 @@ export interface Filiacao {
   cep?: string;
   telefone_alternativo?: string;
   dependentes?: Dependente[];
-  documento_foto?: string;
+  documento_foto?: string; // imagem da frente ou PDF
+  documento_verso?: string;
   assinatura_foto?: string;
   termo_versao?: string;
   termo_texto?: string;

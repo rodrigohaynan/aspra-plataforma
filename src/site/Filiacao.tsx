@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Camera, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { Camera, CheckCircle2, FileText, Plus, Trash2 } from 'lucide-react';
 import { Campo } from '../components/ui';
 import { ORG } from '../lib/config';
 import { compressImage, errMsg, maskCpf, maskPhone, onlyDigits, validCpf } from '../lib/format';
 import { href } from '../lib/router';
-import { insertPublic, uploadImagem } from '../lib/store';
+import { insertPublic, uploadImagem, uploadPdfFiliacao } from '../lib/store';
 import type { Dependente, Filiacao } from '../lib/types';
 import { PaginaTopo } from './Layout';
 
@@ -76,6 +76,8 @@ export function FiliacaoPage() {
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const [lendo, setLendo] = useState(false);
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [erroDocumento, setErroDocumento] = useState('');
   const [protocolo, setProtocolo] = useState('');
   const [assinatura, setAssinatura] = useState('');
   const [buscandoCep, setBuscandoCep] = useState(false);
@@ -119,6 +121,31 @@ export function FiliacaoPage() {
     setF(x => ({ ...x, cep: novo, endereco: '', bairro: '', cidade: '', uf: '', numero_endereco: '', complemento: '' }));
   };
   const up = (p: Partial<F>) => setF((x) => ({ ...x, ...p }));
+  const carregarDocumento = async (arquivos: File[], verso = false) => {
+    if (!arquivos.length || lendo || busy) return;
+    setLendo(true);
+    setErroDocumento('');
+    try {
+      const pdfs = arquivos.filter(a => a.type === 'application/pdf' || /\.pdf$/i.test(a.name));
+      if (pdfs.length) {
+        if (verso || arquivos.length !== 1) throw new Error('Selecione um único PDF ou até duas imagens.');
+        const arquivo = pdfs[0];
+        if (arquivo.size > 5 * 1024 * 1024) throw new Error('O PDF deve ter até 5 MB.');
+        if (await arquivo.slice(0, 5).text() !== '%PDF-') throw new Error('Arquivo PDF inválido.');
+        setPdf(arquivo);
+        up({ documento_foto: undefined, documento_verso: undefined });
+      } else {
+        if (arquivos.length > (verso ? 1 : 2)) throw new Error('Selecione até duas imagens: frente e verso.');
+        if (arquivos.some(a => !['image/jpeg','image/png','image/webp'].includes(a.type))) throw new Error('Selecione imagens JPG, PNG ou WEBP.');
+        const imagens = await Promise.all(arquivos.map(a => compressImage(a, 1600, 0.9)));
+        if (imagens.some(a => a.length * 0.75 > 5 * 1024 * 1024)) throw new Error('Cada imagem deve ter até 5 MB após a compressão.');
+        setPdf(null);
+        if (verso) up({ documento_verso: imagens[0] });
+        else up({ documento_foto: imagens[0], documento_verso: imagens[1] ?? f.documento_verso });
+      }
+    } catch (err) { setErroDocumento(errMsg(err)); }
+    finally { setLendo(false); }
+  };
   const deps = f.dependentes ?? [];
   const depUp = (i: number, p: Partial<Dependente>) => up({dependentes: deps.map((d,j) => i===j ? {...d,...p} : d)});
   const validar = (etapa: number) => {
@@ -139,7 +166,6 @@ export function FiliacaoPage() {
       if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return 'Informe um e-mail válido.';
       if (!f.cidade?.trim() || !f.endereco?.trim() || !f.numero_endereco?.trim() || !f.bairro?.trim() || !/^[A-Z]{2}$/.test(f.uf ?? '') || onlyDigits(f.cep ?? '').length !== 8) return 'Preencha o endereço completo e o CEP.';
       if (deps.some(d => !d.nome.trim() || !d.parentesco.trim())) return 'Preencha o nome e parentesco dos dependentes ou remova o campo vazio.';
-      if (!f.documento_foto) return 'Envie uma foto legível da identidade funcional.';
     }
     if (etapa === 3 && (!f.aceite_estatuto || !assinatura)) return 'Confirme o termo e desenhe sua assinatura.';
     return '';
@@ -152,11 +178,12 @@ export function FiliacaoPage() {
     if (passo < 3) { setPasso(passo+1); return; }
     setBusy(true);
     try {
-      const foto = await uploadImagem(f.documento_foto!, 'filiacoes', 'documentos');
+      const foto = pdf ? await uploadPdfFiliacao(pdf) : f.documento_foto ? await uploadImagem(f.documento_foto, 'filiacoes', 'documentos') : undefined;
+      const verso = !pdf && f.documento_verso ? await uploadImagem(f.documento_verso, 'filiacoes', 'documentos') : undefined;
       const ass = await uploadImagem(assinatura, 'filiacoes', 'documentos');
       const id = await insertPublic('filiacoes', {
         ...f, nome: f.nome.trim(), cpf: onlyDigits(f.cpf), telefone: onlyDigits(f.telefone), cep: onlyDigits(f.cep ?? ''),
-        documento_foto: foto, assinatura_foto: ass, termo_versao: 'aspra-filiacao-v1', termo_texto: TERMO,
+        documento_foto: foto, documento_verso: verso, assinatura_foto: ass, termo_versao: 'aspra-filiacao-v1', termo_texto: TERMO,
         forma_pagamento: 'econsig', status: 'recebida',
       });
       setProtocolo(id);
@@ -165,7 +192,7 @@ export function FiliacaoPage() {
   };
 
   return <>
-    <PaginaTopo kicker="Associe-se" titulo="Ficha de inclusão no quadro de sócios" texto="Preencha seus dados, envie a identidade funcional e assine o pedido. A secretaria fará a conferência antes da aprovação." />
+    <PaginaTopo kicker="Associe-se" titulo="Ficha de inclusão no quadro de sócios" texto="Preencha seus dados e assine o pedido. Se desejar, anexe a identidade funcional. A secretaria fará a conferência antes da aprovação." />
     <section className="secao filiacao-secao">
       <div className="cont" style={{maxWidth:760}}>
         <div className="painel-form">
@@ -223,23 +250,38 @@ export function FiliacaoPage() {
                   </div>)}
                   <button className="btn" type="button" style={{justifySelf:'start'}} onClick={()=>up({dependentes:[...deps,{nome:'',parentesco:''}]})}><Plus size={16}/> Adicionar dependente</button>
                 </div>
-                <label className="upload">
-                  {f.documento_foto?<img src={f.documento_foto} alt="Prévia da identidade funcional" style={{maxHeight:180,borderRadius:10}}/>:<Camera size={30} className="muted"/>}
-                  <b>{lendo?'Carregando…':f.documento_foto?'Trocar foto':'Foto da identidade funcional *'}</b>
-                  <small className="muted">Envie uma imagem legível que permita conferir sua identidade. A foto ficará em área privada da equipe autorizada.</small>
-                  <input type="file" accept="image/*" hidden onChange={async e=>{
-                    const file=e.target.files?.[0]; e.target.value=''; if(!file)return;
-                    setLendo(true); setErro('');
-                    try {up({documento_foto:await compressImage(file,1600,0.9)});} catch(err){setErro(errMsg(err));} finally{setLendo(false);}
-                  }}/>
-                </label>
+                <div className="grade filiacao-documentos">
+                  <b>Identidade funcional (opcional)</b>
+                  <small className="muted">Envie um PDF de até 5 MB ou até duas imagens (frente e verso). Você pode continuar sem anexar documentos.</small>
+                  <label className="upload">
+                    {pdf ? <FileText size={30}/> : f.documento_foto ? <img src={f.documento_foto} alt="Frente do documento"/> : <Camera size={30} className="muted"/>}
+                    <b>{lendo ? 'Carregando…' : pdf ? pdf.name : f.documento_foto ? 'Trocar imagem da frente' : 'Anexar PDF ou imagem'}</b>
+                    <small className="muted">PDF, JPG, PNG ou WEBP. Selecione até duas imagens de uma vez.</small>
+                    <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf" multiple hidden onChange={e=>{
+                      const arquivos=Array.from(e.target.files??[]);e.target.value='';void carregarDocumento(arquivos);
+                    }}/>
+                  </label>
+                  {(pdf || f.documento_foto) && <button className="btn" type="button" style={{justifySelf:'start'}} onClick={()=>{setPdf(null);up({documento_foto:undefined,documento_verso:undefined});setErroDocumento('');}}><Trash2 size={15}/> Remover documento</button>}
+                  {!pdf && f.documento_foto && <>
+                    <label className="upload">
+                      {f.documento_verso ? <img src={f.documento_verso} alt="Verso do documento"/> : <Camera size={28} className="muted"/>}
+                      <b>{f.documento_verso ? 'Trocar imagem do verso' : 'Adicionar verso (opcional)'}</b>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>{
+                        const arquivos=Array.from(e.target.files??[]);e.target.value='';void carregarDocumento(arquivos,true);
+                      }}/>
+                    </label>
+                    {f.documento_verso && <button className="btn" type="button" style={{justifySelf:'start'}} onClick={()=>up({documento_verso:undefined})}><Trash2 size={15}/> Remover verso</button>}
+                  </>}
+                  {erroDocumento && <div className="erro" role="alert">{erroDocumento}</div>}
+                  <small className="muted">Os anexos ficam em armazenamento privado, disponível somente à equipe autorizada. Se necessário, a secretaria solicitará o documento posteriormente.</small>
+                </div>
               </>}
               {passo===3 && <>
-                <div className="bloco filiacao-revisao"><b>Confira seus dados</b><p>{f.nome} · {maskCpf(f.cpf)}<br/>{f.corporacao} · {f.graduacao} · Matrícula {f.matricula}<br/>{maskPhone(f.telefone)}<br/>{[f.endereco,f.numero_endereco,f.complemento,f.bairro,[f.cidade,f.uf].filter(Boolean).join('/'),f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', ')}<br/>{deps.length} dependente(s)</p></div>
+                <div className="bloco filiacao-revisao"><b>Confira seus dados</b><p>{f.nome} · {maskCpf(f.cpf)}<br/>{f.corporacao} · {f.graduacao} · Matrícula {f.matricula}<br/>{maskPhone(f.telefone)}<br/>{[f.endereco,f.numero_endereco,f.complemento,f.bairro,[f.cidade,f.uf].filter(Boolean).join('/'),f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', ')}<br/>{deps.length} dependente(s)<br/>{pdf ? 'Documento: PDF anexado' : f.documento_foto ? (f.documento_verso ? 'Documento: frente e verso anexados' : 'Documento: uma imagem anexada') : 'Documento funcional: não anexado (opcional)'}</p></div>
                 <div className="bloco filiacao-termo"><h3>Requerimento de inclusão</h3><p>{TERMO}</p><p><b>Mensalidade:</b> desconto em folha via Econsig. Situações excepcionais serão analisadas pela Diretoria Financeira, mediante solicitação.</p></div>
                 <label className="check"><input type="checkbox" checked={f.aceite_estatuto} onChange={e=>up({aceite_estatuto:e.target.checked})}/><span>Li o requerimento, confirmo que sou o próprio requerente e concordo com as declarações e autorizações acima.</span></label>
                 <b>Assinatura do requerente *</b><Assinatura onChange={setAssinatura}/>
-                <small className="muted">A assinatura desenhada não comprova sozinha sua identidade. A ASPRA-MS conferirá o documento funcional e confirmará o pedido antes de aprovar.</small>
+                <small className="muted">A assinatura desenhada não comprova sozinha sua identidade. A ASPRA-MS confirmará sua identidade e o pedido antes de aprovar, podendo solicitar o documento funcional posteriormente.</small>
               </>}
               {erro&&<div className="erro" role="alert">{erro}</div>}
               <div className="linha entre" style={{marginTop:6}}>

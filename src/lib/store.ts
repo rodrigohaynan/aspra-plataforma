@@ -192,6 +192,22 @@ export async function uploadImagem(dataUrl: string, pasta: string, bucket: 'midi
   return bucket === 'midia' ? supabase!.storage.from(bucket).getPublicUrl(path).data.publicUrl : path;
 }
 
+/** PDF opcional da identidade funcional, no mesmo bucket privado das filiações. */
+export async function uploadPdfFiliacao(file: File): Promise<string> {
+  if (file.size > 5 * 1024 * 1024) throw new Error('O PDF deve ter até 5 MB.');
+  if (await file.slice(0, 5).text() !== '%PDF-') throw new Error('Arquivo PDF inválido.');
+  if (DEMO) return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Não foi possível ler o PDF.'));
+    reader.readAsDataURL(new Blob([file], { type: 'application/pdf' }));
+  });
+  const path = `filiacoes/${uid()}.pdf`;
+  const { error } = await supabase!.storage.from('documentos').upload(path, file, { contentType: 'application/pdf' });
+  if (error) throw error;
+  return path;
+}
+
 /** Abre um arquivo do bucket privado por link temporário (10 min). */
 export async function linkDocumento(ref: string): Promise<string> {
   if (DEMO || ref.startsWith('data:') || ref.startsWith('http')) return ref;
