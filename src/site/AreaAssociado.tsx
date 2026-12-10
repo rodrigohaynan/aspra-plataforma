@@ -53,6 +53,8 @@ export function AreaAssociado() {
           <div className="grade area-associado-coluna">
             <CartaoVirtual a={a} />
             <p className="muted peq-txt aa-dica" style={{ margin: 0 }}>No parceiro, abra o cartão em tela cheia: ele lê o QR Code. Vale enquanto indicar <b>sócio ativo</b>.</p>
+          </div>
+          <div className="grade area-associado-coluna area-associado-lado">
             <div className="bloco aa-situacao">
               <h2>Minha situação</h2>
               <div className="lista-simples">
@@ -83,7 +85,9 @@ export function AreaAssociado() {
               <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>
             </div>
           </div>
-          <div className="grade area-associado-coluna area-associado-beneficios">
+        </div>
+        <div className="cont area-associado-descontos">
+          <div className="area-associado-beneficios">
             <div className="area-associado-beneficios-topo">
               <h2>Seus descontos</h2>
               <a className="btn peq" href={href('/parceiros')} aria-label="Ver todos os parceiros">Ver todos <ArrowRight size={15} aria-hidden="true" /></a>

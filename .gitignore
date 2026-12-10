@@ -4,3 +4,4 @@ dist
 .env
 
 netlify/generated/
+public/artes-parceiros/

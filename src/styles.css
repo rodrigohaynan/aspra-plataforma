@@ -1339,3 +1339,35 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .area-associado-grid .area-associado-parceiros { margin: 0; width: 100%; }
 }
 @media (max-width: 640px) { .area-associado-grid { min-width: 0; max-width: 100%; } }
+
+/* Área do Associado: cartão à esquerda, situação/avisos/ações à direita, descontos embaixo em toda a largura */
+.area-associado-descontos { margin-top: 30px; }
+.area-associado-beneficios-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.area-associado-beneficios-topo h2 { margin: 0; }
+.area-associado-lado { align-content: start; }
+.aa-situacao { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; }
+.aa-situacao h2 { margin: 0; font-size: 16px; }
+.aa-situacao .lista-simples > div { padding: 0; border: 0; }
+.aa-situacao .lista-simples .muted { display: none; }
+@media (min-width: 641px) {
+  .area-associado-acoes { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .area-associado-acoes .btn { justify-content: center; }
+}
+/* cards maiores no carrossel da Área do Associado */
+.area-associado-parceiros .carrossel-item { flex-basis: 240px; width: 240px; }
+.area-associado-parceiros .carrossel-item .parceiro-card .parceiro-logo { height: 210px; flex-basis: 210px; }
+@media (max-width: 640px) {
+  .area-associado-descontos { margin-top: 14px; }
+  .area-associado-beneficios-topo h2 { font-size: 17px; }
+  .area-associado-parceiros .carrossel-item { flex-basis: 190px; width: 190px; }
+  .area-associado-parceiros .carrossel-item .parceiro-card .parceiro-logo { height: 170px; flex-basis: 170px; padding: 0; }
+  .area-associado-parceiros .carrossel-item .parceiro-card .parceiro-logo > span { font-size: 15px; }
+  .area-associado-parceiros .carrossel-item .parceiro-card .parceiro-card-corpo { padding: 10px 12px 12px; gap: 5px; }
+  .area-associado-parceiros .carrossel-item .parceiro-card-nome { font-size: 14px; }
+  .area-associado-parceiros .carrossel-item .parceiro-card-desconto { font-size: 12.5px; }
+}
+/* arte do parceiro preenche a área da imagem */
+.parceiro-logo img.arte-parceiro { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.area-associado-acoes .btn svg { flex-shrink: 0; }
+@media (min-width: 641px) { .area-associado-acoes .btn { white-space: nowrap; font-size: 13.5px; padding-inline: 8px; } }
+.parceiro-logo:has(img.arte-parceiro) { padding: 0 !important; background: #0b3d1f; }
