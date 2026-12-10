@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { BadgePercent, Clock, Gavel, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BadgePercent, ChevronRight, Clock, Gavel, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
 import { JURIDICO_URL, ORG } from '../lib/config';
 import { errMsg, fmtTime, maskPhone } from '../lib/format';
@@ -8,22 +8,85 @@ import { insertPublic, useTable } from '../lib/store';
 import type { Evento, Parceiro, UsuarioEquipe } from '../lib/types';
 import { PaginaTopo } from './Layout';
 
+function linkParceiro(valor?: string) {
+  if (!valor?.trim()) return undefined;
+  try {
+    const url = new URL(valor.trim());
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function ParceiroCard({ p }: { p: Parceiro }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [aberto, setAberto] = useState(false);
+  const [logoFalhou, setLogoFalhou] = useState(false);
+  const logo = p.logo && !logoFalhou ? p.logo : undefined;
+  const site = linkParceiro(p.site) || (p.site && /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(p.site.trim()) ? linkParceiro('https://' + p.site.trim()) : undefined);
+  const telefone = p.telefone?.replace(/\D/g, '');
+  const fechar = () => dialog.current?.close();
+
+  useEffect(() => {
+    if (!aberto) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = anterior; };
+  }, [aberto]);
+
   return (
-    <div className="cartao">
-      <div className="parceiro-logo">{p.logo ? <img src={p.logo} alt={p.nome} /> : p.nome}</div>
-      <div className="corpo">
-        <span className="tag verde" style={{ justifySelf: 'start' }}>
-          {p.categoria}
+    <>
+      <button type="button" className="cartao parceiro-card" aria-haspopup="dialog" onClick={() => {
+        if (dialog.current && !dialog.current.open) {
+          dialog.current.showModal();
+          setAberto(true);
+        }
+      }}>
+        <span className="parceiro-logo">
+          {logo ? <img src={logo} alt="" loading="lazy" onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
         </span>
-        <h3>{p.nome}</h3>
-        <span className="desconto">
-          <BadgePercent size={16} style={{ verticalAlign: -3 }} /> {p.desconto}
+        <span className="corpo parceiro-card-corpo">
+          {p.categoria && <span className="tag verde">{p.categoria}</span>}
+          <span className="parceiro-card-nome">{p.nome}</span>
+          {p.desconto && <span className="desconto parceiro-card-desconto"><BadgePercent size={16} aria-hidden="true" /><span>{p.desconto}</span></span>}
+          {p.cidade && <small className="muted parceiro-card-cidade">{p.cidade}</small>}
+          <span className="parceiro-card-cta">Ver detalhes <ChevronRight size={16} aria-hidden="true" /></span>
         </span>
-        {p.descricao && <p>{p.descricao}</p>}
-        <small className="muted">{p.cidade}</small>
-      </div>
-    </div>
+      </button>
+      <dialog ref={dialog} className="parceiro-dialog" aria-label={p.nome} onClose={() => setAberto(false)} onClick={(e) => {
+        if (e.target === e.currentTarget) fechar();
+      }}>
+        <div className="parceiro-dialog-conteudo">
+          <header className="modal-topo parceiro-dialog-topo">
+            <h2>{p.nome}</h2>
+            <button type="button" className="icone-btn" aria-label="Fechar detalhes" onClick={fechar}><X size={22} /></button>
+          </header>
+          {aberto && (
+            <div className="modal-corpo parceiro-dialog-corpo">
+              {logo && <div className="parceiro-dialog-logo"><img src={logo} alt={p.nome} onError={() => setLogoFalhou(true)} /></div>}
+              {p.categoria && <span className="tag verde">{p.categoria}</span>}
+              {p.desconto && <p className="desconto parceiro-dialog-beneficio"><BadgePercent size={20} aria-hidden="true" /> {p.desconto}</p>}
+              {p.descricao && <div className="parceiro-dialog-texto">
+                {p.descricao.split(/\n{2,}/).filter((parte) => parte.trim()).map((parte, i) => {
+                  const valor = parte.trim();
+                  const url = /^https?:\/\/\S+$/i.test(valor) ? linkParceiro(valor) : undefined;
+                  if (url && /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i.test(url)) {
+                    return <a key={i} href={url} target="_blank" rel="noreferrer"><img src={url} alt={'Imagem do convênio ' + p.nome} loading="lazy" /></a>;
+                  }
+                  return url ? <p key={i}><a href={url} target="_blank" rel="noreferrer">Abrir link ou documento</a></p> : <p key={i}>{valor}</p>;
+                })}
+              </div>}
+              {(p.cidade || p.telefone || p.site) && <div className="parceiro-dialog-contatos">
+                {p.cidade && <p><MapPin size={17} aria-hidden="true" /> {p.cidade}</p>}
+                {p.telefone && <p><Phone size={17} aria-hidden="true" /> {telefone && telefone.length >= 8 ? <a href={'tel:' + telefone}>{p.telefone}</a> : p.telefone}</p>}
+                {p.site && <p>{site ? <a href={site} target="_blank" rel="noreferrer">Acessar site do parceiro <ChevronRight size={15} aria-hidden="true" /></a> : p.site}</p>}
+              </div>}
+            </div>
+          )}
+          <footer className="modal-base"><button type="button" className="btn primario" onClick={fechar}>Fechar</button></footer>
+        </div>
+      </dialog>
+    </>
   );
 }
 
