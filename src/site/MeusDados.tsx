@@ -6,7 +6,7 @@ import { atualizarMeusDados,CAMPOS_MEUS_DADOS,type MeusDadosPessoais,type CampoM
 import type { Associado } from '../lib/types';
 const extrair=(a:Associado):MeusDadosPessoais=>({nome_guerra:a.nome_guerra??null,nascimento:a.nascimento??null,telefone:a.telefone??null,email:a.email??null,cidade:a.cidade??null,endereco:a.endereco??null});
 const texto=(v:string|null|undefined)=>v||'Não informado';
-export function MeusDados({a}:{a:Associado}){
+export function MeusDados({a,botao=false}:{a:Associado;botao?:boolean}){
  const [dados,setDados]=useState(()=>extrair(a));
  const [form,setForm]=useState<MeusDadosPessoais|null>(null);
  const [orig,setOrig]=useState<MeusDadosPessoais|null>(null);
@@ -32,11 +32,8 @@ export function MeusDados({a}:{a:Associado}){
   catch(e){setErro(errMsg(e));}finally{setBusy(false);}
  };
  const itens=[['Nome completo',a.nome],['CPF',a.cpf?maskCpf(a.cpf):'Não informado'],['Nome de guerra',texto(dados.nome_guerra)],['Nascimento',dados.nascimento?fmtDate(dados.nascimento):'Não informado'],['Celular / WhatsApp',dados.telefone?maskPhone(dados.telefone):'Não informado'],['E-mail',texto(dados.email)],['Cidade',texto(dados.cidade)],['Endereço',texto(dados.endereco)]];
- return <section className="bloco meus-dados" aria-labelledby="meus-dados-titulo">
-  <div className="meus-dependentes-topo"><h2 id="meus-dados-titulo"><UserRound size={18} aria-hidden="true"/> Meus dados</h2><button className="btn peq primario" type="button" onClick={abrir}><Pencil size={15}/> Editar dados</button></div>
-  <dl className="meus-dados-lista">{itens.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-  <small className="muted">Mantenha seus contatos atualizados. Nome completo, CPF e dados funcionais são conferidos pela secretaria.</small>
-  {form&&<Modal titulo="Editar meus dados" onClose={fechar} base={<><button className="btn" type="button" disabled={busy} onClick={fechar}>Cancelar</button><button className="btn primario" type="button" disabled={busy} onClick={salvar}>{busy?'Salvando…':'Salvar alterações'}</button></>}>
+ const janela=form&&<Modal titulo="Editar meus dados" onClose={fechar} base={<><button className="btn" type="button" disabled={busy} onClick={fechar}>Cancelar</button><button className="btn primario" type="button" disabled={busy} onClick={salvar}>{busy?'Salvando…':'Salvar alterações'}</button></>}>
+   <p className="muted peq-txt" style={{marginTop:0}}>Mantenha seus contatos atualizados. Nome completo, CPF e dados funcionais são conferidos pela secretaria.</p>
    <fieldset className="grade" disabled={busy} style={{border:0,padding:0,margin:0}}>
     <Campo label="Nome completo"><input readOnly value={a.nome}/></Campo>
     <Campo label="CPF" dica="Alterações de identificação devem ser solicitadas à secretaria."><input readOnly value={maskCpf(a.cpf||'')}/></Campo>
@@ -48,6 +45,12 @@ export function MeusDados({a}:{a:Associado}){
     <Campo label="Endereço completo"><textarea rows={3} maxLength={500} autoComplete="street-address" value={form.endereco??''} onChange={e=>up('endereco',e.target.value)}/></Campo>
    </fieldset>
    {erro&&<p className="erro" role="alert">{erro}</p>}
-  </Modal>}
+  </Modal>;
+ if(botao)return <><button className="btn" type="button" onClick={abrir}><Pencil size={16}/> Editar perfil</button>{janela}</>;
+ return <section className="bloco meus-dados" aria-labelledby="meus-dados-titulo">
+  <div className="meus-dependentes-topo"><h2 id="meus-dados-titulo"><UserRound size={18} aria-hidden="true"/> Meus dados</h2><button className="btn peq primario" type="button" onClick={abrir}><Pencil size={15}/> Editar dados</button></div>
+  <dl className="meus-dados-lista">{itens.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  <small className="muted">Mantenha seus contatos atualizados. Nome completo, CPF e dados funcionais são conferidos pela secretaria.</small>
+  {janela}
  </section>;
 }

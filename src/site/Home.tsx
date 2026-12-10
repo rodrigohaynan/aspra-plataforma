@@ -161,7 +161,7 @@ function Servico({ ic, t, d, link }: { ic: React.ReactNode; t: string; d: string
  * Faixa de parceiros que passa sozinha, bem devagar, e também anda com o dedo
  * (arrastar para o lado) ou pelas setas. Ao tocar, para; volta a andar sozinha logo depois.
  */
-function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
+export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
   const faixa = useRef<HTMLDivElement>(null);
   const pausa = useRef(0); // até quando fica parado (ms)
   const segurando = useRef(false);

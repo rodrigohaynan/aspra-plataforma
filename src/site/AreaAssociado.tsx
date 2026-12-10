@@ -11,8 +11,8 @@ import { href } from '../lib/router';
 import { SIMULA_ASSOCIADO, PERFIS_TESTE, urlTeste } from '../lib/preview';
 import { useTable } from '../lib/store';
 import type { Associado, Aviso, Parceiro } from '../lib/types';
-import { ParceiroCard } from './Paginas';
 import { PaginaTopo } from './Layout';
+import { CarrosselParceiros } from './Home';
 import { MeusDependentes } from './MeusDependentes';
 import { MeusDados } from './MeusDados';
 
@@ -52,7 +52,7 @@ export function AreaAssociado() {
         <div className="cont area-associado-grid">
           <div className="grade area-associado-coluna">
             <CartaoVirtual a={a} />
-            <p className="muted peq-txt aa-dica" style={{ margin: 0 }}>Apresente o verso do cartão nos parceiros. O cartão vale enquanto o QR Code indicar <b>sócio ativo</b>.</p>
+            <p className="muted peq-txt aa-dica" style={{ margin: 0 }}>No parceiro, abra o cartão em tela cheia: ele lê o QR Code. Vale enquanto indicar <b>sócio ativo</b>.</p>
             <div className="bloco aa-situacao">
               <h2>Minha situação</h2>
               <div className="lista-simples">
@@ -60,8 +60,7 @@ export function AreaAssociado() {
 
               </div>
             </div>
-            <div className="aa-dados"><MeusDados key={'dados-'+a.id} a={a} /></div>
-            <div className="aa-dependentes"><MeusDependentes key={'dependentes-'+a.id} a={a} /></div>
+
             <div className="bloco area-associado-avisos">
               <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">
@@ -76,6 +75,8 @@ export function AreaAssociado() {
             </div>
             <div className="linha area-associado-acoes">
               {sessao.tipo === 'equipe' && <a className="btn" href={href('/painel')}><LayoutDashboard size={16} /> Meu painel de gestão</a>}
+              <MeusDados key={'dados-'+a.id} a={a} botao />
+              <MeusDependentes key={'dependentes-'+a.id} a={a} botao />
               <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
               <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> <span className="so-desk">Falar com a secretaria</span><span className="so-mob">Secretaria</span></a>
               <button className="btn" onClick={() => setTrocar(true)}><KeyRound size={16} /> <span className="so-desk">Trocar minha senha</span><span className="so-mob">Trocar senha</span></button>
@@ -87,8 +88,8 @@ export function AreaAssociado() {
               <h2>Seus descontos</h2>
               <a className="btn peq" href={href('/parceiros')} aria-label="Ver todos os parceiros">Ver todos <ArrowRight size={15} aria-hidden="true" /></a>
             </div>
-            <div className="grade area-associado-parceiros parceiros-grade">
-              {parceiros.filter((p) => p.ativo).slice(0, 4).map((p) => <ParceiroCard key={p.id} p={p} />)}
+            <div className="area-associado-parceiros">
+              <CarrosselParceiros parceiros={parceiros.filter((p) => p.ativo)} />
             </div>
           </div>
         </div>

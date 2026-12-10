@@ -1328,3 +1328,14 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .area-associado-acoes .btn svg { flex-shrink: 0; }
 }
 @media (max-width: 640px) { .area-associado-grid .area-associado-acoes { width: 100%; } }
+.btn-contador { background: var(--verde); color: #fff; border-radius: 999px; font-size: 11px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; margin-left: 2px; }
+.area-associado-parceiros { min-width: 0; }
+@media (max-width: 640px) {
+  .area-associado-grid .area-associado-parceiros { margin: 0 -16px; }
+}
+.area-associado-parceiros { width: 100%; max-width: 100%; overflow: hidden; }
+.area-associado-parceiros .carrossel-caixa { width: 100%; max-width: 100%; }
+@media (max-width: 640px) {
+  .area-associado-grid .area-associado-parceiros { margin: 0; width: 100%; }
+}
+@media (max-width: 640px) { .area-associado-grid { min-width: 0; max-width: 100%; } }
