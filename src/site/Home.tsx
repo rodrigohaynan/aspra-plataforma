@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowRight, BadgePercent, CalendarDays, Gavel, IdCard, Landmark, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
@@ -157,23 +157,87 @@ function Servico({ ic, t, d, link }: { ic: React.ReactNode; t: string; d: string
   );
 }
 
-/** Faixa de parceiros que passa sozinha, bem devagar. Para quando o mouse ou o dedo está em cima. */
+/**
+ * Faixa de parceiros que passa sozinha, bem devagar, e também anda com o dedo
+ * (arrastar para o lado) ou pelas setas. Ao tocar, para; volta a andar sozinha logo depois.
+ */
 function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
-  if (!parceiros.length) return null;
+  const faixa = useRef<HTMLDivElement>(null);
+  const pausa = useRef(0); // até quando fica parado (ms)
+  const segurando = useRef(false);
+  const pos = useRef(0);
   // repete a lista até encher a faixa e depois duplica, para o giro não ter emenda
   let base = parceiros;
-  while (base.length < 8) base = [...base, ...parceiros];
+  while (base.length && base.length < 8) base = [...base, ...parceiros];
   const voltas = [...base, ...base];
-  const segundosPorCartao = 14; // quanto maior, mais devagar
+
+  useEffect(() => {
+    const el = faixa.current;
+    if (!el || !parceiros.length) return;
+    const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PX_POR_SEG = 22; // velocidade: quanto menor, mais devagar
+    let ultimo = performance.now();
+    let raf = 0;
+    const metade = () => el.scrollWidth / 2;
+    const passo = (agora: number) => {
+      const dt = Math.min(64, agora - ultimo);
+      ultimo = agora;
+      if (!semMovimento && !segurando.current && agora > pausa.current) {
+        pos.current += (PX_POR_SEG * dt) / 1000;
+        if (pos.current >= metade()) pos.current -= metade();
+        el.scrollLeft = pos.current;
+      } else {
+        pos.current = el.scrollLeft;
+      }
+      raf = requestAnimationFrame(passo);
+    };
+    // quando a pessoa arrasta e passa do fim ou do começo, dá a volta sem emenda
+    const aoRolar = () => {
+      if (el.scrollLeft >= metade()) el.scrollLeft -= metade();
+      else if (el.scrollLeft <= 0 && segurando.current) el.scrollLeft += metade();
+      pos.current = el.scrollLeft;
+    };
+    const parar = () => { segurando.current = true; };
+    const soltar = () => { segurando.current = false; pausa.current = performance.now() + 3500; };
+    el.addEventListener('scroll', aoRolar, { passive: true });
+    el.addEventListener('pointerdown', parar);
+    el.addEventListener('touchstart', parar, { passive: true });
+    el.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && parar());
+    el.addEventListener('pointerleave', soltar);
+    el.addEventListener('touchend', soltar, { passive: true });
+    el.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && soltar());
+    raf = requestAnimationFrame(passo);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('scroll', aoRolar);
+    };
+  }, [parceiros.length]);
+
+  if (!parceiros.length) return null;
+  const andar = (dir: 1 | -1) => {
+    const el = faixa.current;
+    if (!el) return;
+    const item = el.querySelector<HTMLElement>('.carrossel-item');
+    const largura = item ? item.offsetWidth + parseFloat(getComputedStyle(item.parentElement!).columnGap || '0') : 240;
+    pausa.current = performance.now() + 4000;
+    if (dir < 0 && el.scrollLeft < largura) el.scrollLeft += el.scrollWidth / 2;
+    el.scrollBy({ left: dir * largura, behavior: 'smooth' });
+  };
+
   return (
-    <div className="carrossel-parceiros" aria-label="Parceiros da ASPRA-MS">
-      <div className="carrossel-trilho" style={{ animationDuration: `${base.length * segundosPorCartao}s` }}>
-        {voltas.map((p, i) => (
-          <div key={p.id + '-' + i} className="carrossel-item" aria-hidden={i >= parceiros.length || undefined} inert={i >= parceiros.length || undefined}>
-            <ParceiroCard p={p} />
-          </div>
-        ))}
+    <div className="carrossel-caixa">
+      <button type="button" className="carrossel-seta esq" aria-label="Parceiro anterior" onClick={() => andar(-1)}><ChevronLeft size={20} /></button>
+      <div className="carrossel-parceiros" ref={faixa} role="region" aria-label="Parceiros da ASPRA-MS. Arraste para o lado para ver mais.">
+        <div className="carrossel-trilho">
+          {voltas.map((p, i) => (
+            <div key={p.id + '-' + i} className="carrossel-item">
+              <ParceiroCard p={p} />
+            </div>
+          ))}
+        </div>
       </div>
+      <button type="button" className="carrossel-seta dir" aria-label="Próximo parceiro" onClick={() => andar(1)}><ChevronRight size={20} /></button>
+      <p className="carrossel-dica">Arraste para o lado ou use as setas</p>
     </div>
   );
 }

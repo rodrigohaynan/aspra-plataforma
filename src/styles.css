@@ -807,22 +807,24 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .simulacao-banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:relative}.simulacao-banner select{min-width:0;max-width:100%;flex:1}.simulacao-banner a{white-space:normal}.simulacao-banner>div{flex:1 1 180px}
 
 /* ---------- carrossel de parceiros (passa sozinho, devagar) ---------- */
-.carrossel-parceiros { overflow: hidden; padding: 6px 0 14px; margin: 0 -6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.carrossel-trilho { display: flex; gap: 20px; width: max-content; animation: carrossel-passa linear infinite; will-change: transform; }
+.carrossel-caixa { position: relative; }
+.carrossel-parceiros { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; cursor: grab; padding: 6px 6px 14px; margin: 0 -6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.carrossel-parceiros::-webkit-scrollbar { display: none; }
+.carrossel-trilho { display: flex; gap: 20px; width: max-content; }
+.carrossel-seta { position: absolute; top: calc(50% - 26px); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--linha); background: #fff; color: var(--verde-escuro); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(4, 42, 20, 0.18); }
+.carrossel-seta:hover { background: var(--verde-claro); }
+.carrossel-seta.esq { left: -14px; }
+.carrossel-seta.dir { right: -14px; }
+.carrossel-dica { display: none; margin: 2px 0 0; text-align: center; font-size: 11px; color: var(--cinza); }
 .carrossel-item { flex: 0 0 300px; width: 300px; display: flex; }
 .carrossel-item > .parceiro-card { flex: 1; min-width: 0; }
 .carrossel-item .parceiro-card .parceiro-logo { height: 200px; flex-basis: 200px; }
-.carrossel-parceiros:hover .carrossel-trilho,
-.carrossel-parceiros:focus-within .carrossel-trilho,
-.carrossel-parceiros:active .carrossel-trilho { animation-play-state: paused; }
-@keyframes carrossel-passa { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 10px)); } }
 @media (max-width: 640px) {
   .carrossel-item { flex-basis: 250px; width: 250px; }
   .carrossel-item .parceiro-card .parceiro-logo { height: 170px; flex-basis: 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .carrossel-parceiros { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .carrossel-trilho { animation: none; }
+  .carrossel-parceiros { -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ---------- celular e app (PWA): miniatura do layout do computador ----------
@@ -880,7 +882,11 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 
   /* parceiros: carrossel em miniatura */
   .carrossel-trilho { gap: 8px; }
-  @keyframes carrossel-passa { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 4px)); } }
+  .carrossel-seta { width: 34px; height: 34px; top: calc(50% - 24px); }
+  .carrossel-seta svg { width: 17px; height: 17px; }
+  .carrossel-seta.esq { left: -6px; }
+  .carrossel-seta.dir { right: -6px; }
+  .carrossel-dica { display: block; }
   .carrossel-item { flex-basis: 132px; width: 132px; }
   .carrossel-item .parceiro-card { border-radius: 10px; }
   .carrossel-item .parceiro-card .parceiro-logo { height: 92px; flex-basis: 92px; padding: 4px; }
