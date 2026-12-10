@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import { Download, IdCard, MessageCircle, Plus, Search, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, fmtDate, fmtMoney, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
+import { errMsg, fmtDate, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
 import { DEMO, remove, save, supabase, useTable } from '../lib/store';
 import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../lib/types';
 import { CartaoVirtual } from '../components/CartaoSocio';
