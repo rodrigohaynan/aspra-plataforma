@@ -40,10 +40,10 @@ const formatar=(v:Valor|undefined,c?:CampoDef)=>v===undefined||v===''?'—':c?.t
 const cel=(v:unknown)=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 function baixar(nome:string,linhas:unknown[][]){const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=nome+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
- const info=PASTAS[setor];const ids=ferramentas[setor];const [atual,setAtual]=useState(ids[0]||'');
+ const info=PASTAS[setor];const ids=[...new Set(ferramentas[setor])];const [atual,setAtual]=useState(ids[0]||'');
  const financeiro=(u.admin||['financeiro','presidencia','conselho_fiscal'].includes(u.setor))&&info.especial==='financeiro';
  const mulheres=(u.admin||u.setor==='mulheres')&&setor==='mulheres';
- const links=info.modulos.filter(m=>podeVer(u,m));
+ const links=[...new Set(info.modulos)].filter(m=>podeVer(u,m));
  return <div className="crm-ferramentas">
  <h2>Ferramentas de trabalho</h2>
  <div className="crm-ferramentas-grid">
