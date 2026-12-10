@@ -10,6 +10,7 @@ import { saveMany, useTable } from '../lib/store';
 import { cpfFicticio } from '../lib/seed';
 import type { Associado, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
+import { ComplementarQDS } from './ComplementarQDS';
 
 type Tipo = 'socios' | 'folha' | 'pix';
 const TIPOS: Record<Tipo, string> = { socios: 'Sócios', folha: 'Desconto em folha (Econsig)', pix: 'Pix e boleto' };
@@ -327,6 +328,8 @@ export function Importar({ u }: { u: UsuarioEquipe }) {
           </button>
         )}
       </Barra>
+
+      {u.admin && <ComplementarQDS />}
 
       {feito !== null && (
         <div className="bloco" style={{ marginBottom: 18, background: 'var(--verde-claro)' }}>
