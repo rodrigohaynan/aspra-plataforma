@@ -122,7 +122,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
           </div>
         )}
       </div>
-      <p className="muted peq-txt">Controle gerencial de despesas. A aprovação no sistema registra a decisão do Financeiro, mas não substitui as assinaturas e autorizações exigidas pelo Estatuto nem a escrituração contábil.</p>
+      <p className="muted peq-txt">A aprovação no sistema não substitui as assinaturas exigidas pelo Estatuto.</p>
       {edit && <DespesaForm key={edit.id || 'nova'} u={u} inicial={edit} fornecedores={fornecedores} onClose={() => setEdit(null)} />}
       {acao && <AcaoForm u={u} acao={acao} onClose={() => setAcao(null)} />}
     </>

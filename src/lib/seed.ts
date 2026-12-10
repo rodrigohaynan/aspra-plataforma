@@ -308,6 +308,29 @@ function contatos(): ContatoSite[] {
   ];
 }
 
+function operacoes() {
+  const mes = (n: number) => diaMS(-30 * n).slice(0, 7);
+  const o = (id: string, ferramenta: string, dados: Record<string, unknown>, n = 3) => ({ id, ferramenta, dados, criado_em: diasAtras(n) });
+  return [
+    o('op1', 'protocolos', { codigo: '2026/0412', titulo: 'Requerimento de declaração de filiação', origem: '9º BPM', data: dataFrente(-6), destino: 'Secretaria', prazo: dataFrente(4), referencia: 'Ofício 88/2026', status: 'Recebido' }),
+    o('op2', 'protocolos', { codigo: '2026/0409', titulo: 'Convite para audiência pública na ALEMS', origem: 'ALEMS', data: dataFrente(-9), destino: 'Presidência', prazo: dataFrente(-1), status: 'Encaminhado' }),
+    o('op3', 'protocolos', { codigo: '2026/0401', titulo: 'Pedido de apoio para evento esportivo', origem: '2º GBM', data: dataFrente(-15), destino: 'Eventos', prazo: dataFrente(10), status: 'Recebido' }),
+    o('op4', 'relatorio_juridico', { mes: mes(1), servico: 34, familia: 12, administrativo: 21, outros: 6, orientacoes: 3, referencia: 'Relatório mensal enviado à Presidência', status: 'Encaminhado' }),
+    o('op5', 'relatorio_juridico', { mes: mes(0), servico: 18, familia: 7, administrativo: 11, outros: 2, orientacoes: 1, status: 'Em preparação' }),
+    o('op6', 'fiscalizacao', { mes: mes(1), titulo: 'Balancete e extratos de novembro', data: dataFrente(-8), prazo: dataFrente(7), referencia: 'Balancete mensal enviado pelo Financeiro', resultado: 'Em análise', status: 'Em análise' }),
+    o('op7', 'fiscalizacao', { mes: mes(2), titulo: 'Balancete e extratos de outubro', data: dataFrente(-38), referencia: 'Pasta outubro', resultado: 'Regular', parecer: 'Parecer 10/2026', status: 'Parecer emitido' }),
+    o('op8', 'deliberacoes', { titulo: 'Aprovação do calendário de eventos 2027', data: dataFrente(-5), orgao: 'Diretoria Executiva', referencia: 'Ata 23/2026', resultado: 'Aprovado por unanimidade', destino: 'Eventos', prazo: dataFrente(20), status: 'Em execução' }),
+    o('op9', 'deliberacoes', { titulo: 'Reajuste do convênio com a Contábil Pantanal', data: dataFrente(3), orgao: 'Diretoria Executiva', status: 'Em pauta' }),
+    o('op10', 'editorial', { titulo: 'Convite para a confraternização de fim de ano', canal: 'Instagram', data: dataFrente(2), responsavel: 'Comunicação', status: 'Em produção' }),
+    o('op11', 'editorial', { titulo: 'Resultado do recurso do concurso PMMS', canal: 'Site', data: dataFrente(-3), responsavel: 'Jurídico', alcance: 2840, status: 'Publicado' }),
+    o('op12', 'projetos_sociais', { titulo: 'Confraternização de fim de ano', tipo: 'Integração', data: dataFrente(12), local: 'Sede da ASPRA-MS', vagas: 300, inscritos: 186, orcamento: 18000, status: 'Em organização' }),
+    o('op13', 'patrimonio', { codigo: 'PAT-0031', titulo: 'Notebook da secretaria', tipo: 'Equipamento', local: 'Secretaria', responsavel: 'Secretaria', data: '2024-03-10', valor: 4200, conservacao: 'Bom', status: 'Em uso' }),
+    o('op14', 'patrimonio', { codigo: 'PAT-0012', titulo: 'Ar-condicionado do auditório', tipo: 'Equipamento', local: 'Auditório', data: '2021-11-04', valor: 3100, conservacao: 'Necessita manutenção', status: 'Em manutenção' }),
+    o('op15', 'acoes_mulheres', { titulo: 'Roda de conversa: carreira e maternidade', tipo: 'Protagonismo', data: dataFrente(15), local: 'Sede', meta: 60, status: 'Planejada' }),
+    o('op16', 'fass_programas', { titulo: 'Campanha de vacinação na sede', mes: mes(0), tipo: 'Programa de saúde', atendimentos: 74, orcamento: 1500, gasto: 980, status: 'Em execução' }),
+  ];
+}
+
 function folhasEconsig() {
   // resumo da folha Econsig dos últimos 6 meses (valores fictícios)
   return [6, 5, 4, 3, 2, 1, 0].map((n, i) => {
@@ -401,6 +424,7 @@ export function seed(): Record<string, unknown[]> {
     avisos: avisos(),
     contatos_site: contatos(),
     fornecedores: fornecedores(),
+    crm_operacoes: operacoes(),
     financeiro_lancamentos: lancamentosFinanceiros(),
     financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
