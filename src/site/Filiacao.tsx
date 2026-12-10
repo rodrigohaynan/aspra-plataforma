@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Camera, CheckCircle2, FileText, Plus, Trash2 } from 'lucide-react';
 import { Campo } from '../components/ui';
 import { ORG } from '../lib/config';
-import { compressImage, errMsg, maskCpf, maskPhone, onlyDigits, validCpf } from '../lib/format';
+import { compressImage, errMsg, maskCpf, maskPhone, normalizarCelularAssociado, onlyDigits, validCpf } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, uploadImagem, uploadPdfFiliacao } from '../lib/store';
 import type { Dependente, Filiacao } from '../lib/types';
@@ -162,7 +162,7 @@ export function FiliacaoPage() {
       if (!f.unidade?.trim()) return 'Informe a lotação ou unidade.';
     }
     if (etapa === 2) {
-      if (![10,11].includes(onlyDigits(f.telefone).length)) return 'Informe um WhatsApp válido com DDD.';
+      if (!/^[1-9]\d9\d{8}$/.test(normalizarCelularAssociado(f.telefone))) return 'Informe um WhatsApp válido. Confira o DDD e o número.';
       if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return 'Informe um e-mail válido.';
       if (!f.cidade?.trim() || !f.endereco?.trim() || !f.numero_endereco?.trim() || !f.bairro?.trim() || !/^[A-Z]{2}$/.test(f.uf ?? '') || onlyDigits(f.cep ?? '').length !== 8) return 'Preencha o endereço completo e o CEP.';
       if (deps.some(d => !d.nome.trim() || !d.parentesco.trim())) return 'Preencha o nome e parentesco dos dependentes ou remova o campo vazio.';
@@ -182,7 +182,7 @@ export function FiliacaoPage() {
       const verso = !pdf && f.documento_verso ? await uploadImagem(f.documento_verso, 'filiacoes', 'documentos') : undefined;
       const ass = await uploadImagem(assinatura, 'filiacoes', 'documentos');
       const id = await insertPublic('filiacoes', {
-        ...f, nome: f.nome.trim(), cpf: onlyDigits(f.cpf), telefone: onlyDigits(f.telefone), cep: onlyDigits(f.cep ?? ''),
+        ...f, nome: f.nome.trim(), cpf: onlyDigits(f.cpf), telefone: normalizarCelularAssociado(f.telefone), cep: onlyDigits(f.cep ?? ''),
         documento_foto: foto, documento_verso: verso, assinatura_foto: ass, termo_versao: 'aspra-filiacao-v1', termo_texto: TERMO,
         forma_pagamento: 'econsig', status: 'recebida',
       });
@@ -228,7 +228,7 @@ export function FiliacaoPage() {
               </>}
               {passo===2 && <>
                 <div className="grade g2">
-                  <Campo label="Celular / WhatsApp *"><input value={maskPhone(f.telefone)} onChange={e=>up({telefone:e.target.value})} inputMode="tel" autoComplete="tel"/></Campo>
+                  <Campo label="Celular / WhatsApp *" dica="Caso não informe DDD, será usado 67."><input value={maskPhone(f.telefone)} onChange={e=>up({telefone:e.target.value})} onBlur={()=>up({telefone:normalizarCelularAssociado(f.telefone)})} inputMode="tel" autoComplete="tel"/></Campo>
                   <Campo label="Telefone alternativo"><input value={maskPhone(f.telefone_alternativo ?? '')} onChange={e=>up({telefone_alternativo:e.target.value})} inputMode="tel"/></Campo>
                   <Campo label="E-mail"><input type="email" value={f.email} onChange={e=>up({email:e.target.value})} autoComplete="email"/></Campo>
                   <Campo label="CEP *" className="col2">

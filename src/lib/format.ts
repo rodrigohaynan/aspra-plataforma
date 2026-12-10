@@ -20,6 +20,17 @@ export function validCpf(v: string) {
   return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
 }
 
+/** Celulares de associados: DDD 67 quando ausente e nono dígito quando necessário. */
+export function normalizarCelularAssociado(v: string | null | undefined): string {
+  const original = v ?? '';
+  let d = onlyDigits(original);
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+  if (d.length === 8) return '679' + d;
+  if (d.length === 9 && d.startsWith('9')) return '67' + d;
+  if (d.length === 10 && !d.startsWith('0')) return d.slice(0,2) + '9' + d.slice(2);
+  if (d.length === 11) return d;
+  return original;
+}
 export function maskPhone(v: string) {
   const d = onlyDigits(v).slice(0, 11);
   if (d.length <= 10) return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2');

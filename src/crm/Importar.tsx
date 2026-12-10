@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx';
 import { CheckCircle2, Download, FileSpreadsheet, Trash2, Upload, Wand2 } from 'lucide-react';
 import { flash, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, uid } from '../lib/format';
+import { errMsg, maskCpf, maskPhone, normalizarCelularAssociado, normName, nowIso, onlyDigits, validCpf, uid } from '../lib/format';
 import { saveMany, useTable } from '../lib/store';
 import { cpfFicticio } from '../lib/seed';
 import type { Associado, UsuarioEquipe } from '../lib/types';
@@ -156,8 +156,8 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
       porNome.set(nn, p);
       p.fontes.add(arq.tipo);
       p.nomes.add(nn);
-      const tel = onlyDigits(String(get('telefone') ?? ''));
-      if (tel.length >= 10) p.telefones.add(tel.slice(-11));
+      const tel = normalizarCelularAssociado(String(get('telefone') ?? ''));
+      if (/^\d{11}$/.test(tel)) p.telefones.add(tel);
       const d = p.dados;
       const set = <K extends keyof Associado>(k: K, v: Associado[K] | undefined) => {
         if (v !== undefined && v !== '' && (d[k] === undefined || d[k] === '')) d[k] = v;
@@ -168,7 +168,7 @@ function analisar(arqs: Arquivo[], existentes: Associado[]) {
       const corp = normName(String(get('corporacao') ?? ''));
       set('corporacao', corp ? (/BOMB|CBM|BM/.test(corp) ? 'CBMMS' : 'PMMS') : undefined);
       set('unidade', get('unidade') as string);
-      set('telefone', tel.length >= 10 ? tel.slice(-11) : undefined);
+      set('telefone', /^\d{11}$/.test(tel) ? tel : undefined);
       set('email', get('email') as string);
       set('cidade', get('cidade') as string);
       set('nascimento', dataIso(get('nascimento')));

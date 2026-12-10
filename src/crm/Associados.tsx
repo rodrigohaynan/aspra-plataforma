@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import { Download, IdCard, MessageCircle, Plus, Search, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { errMsg, fmtDate, maskCpf, maskPhone, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
+import { errMsg, fmtDate, maskCpf, maskPhone, normalizarCelularAssociado, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
 import { DEMO, remove, save, supabase, useTable } from '../lib/store';
 import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../lib/types';
 import { CartaoVirtual } from '../components/CartaoSocio';
@@ -192,7 +192,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
     setSalvando(true); setErro('');
     try {
       const prox = String(Math.max(2026000, ...todos.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
-      const dados = { ...f, ...regraMensalidade(f), cpf, telefone: onlyDigits(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() };
+      const dados = { ...f, ...regraMensalidade(f), cpf, telefone: normalizarCelularAssociado(f.telefone), numero_carteirinha: f.numero_carteirinha || prox, token_carteirinha: f.token_carteirinha || uid(), atualizado_em: nowIso() };
       if (conferencia && a.id && !DEMO) {
         // Envia apenas os campos alterados, sem recriar o registro nem regravar dados de acesso.
         const alteracoes = Object.fromEntries(Object.entries(dados).filter(([k,v]) => k !== 'id' && k !== 'auth_user_id' && k !== 'criado_em' && k !== 'token_carteirinha' && k !== 'numero_carteirinha' && JSON.stringify(v) !== JSON.stringify((a as Record<string, unknown>)[k])));
@@ -258,7 +258,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
                 <option value="ativa">Ativa</option><option value="reserva">Reserva</option><option value="reformado">Reformado</option><option value="pensionista">Pensionista</option>
               </select>
             </Campo>
-            <Campo label="WhatsApp"><input value={maskPhone(f.telefone ?? '')} onChange={(e) => up({ telefone: e.target.value })} /></Campo>
+            <Campo label="WhatsApp" dica="DDD 67 e nono dígito serão acrescentados quando faltarem."><input inputMode="tel" value={maskPhone(f.telefone ?? '')} onChange={(e) => up({ telefone: e.target.value })} onBlur={() => up({telefone: normalizarCelularAssociado(f.telefone)})} /></Campo>
             <Campo label="E-mail"><input type="email" value={f.email ?? ''} onChange={(e) => up({ email: e.target.value })} /></Campo>
             <Campo label="Cidade"><input value={f.cidade ?? ''} onChange={(e) => up({ cidade: e.target.value })} /></Campo>
             <Campo label="Endereço" className="col2"><input value={f.endereco ?? ''} onChange={(e) => up({ endereco: e.target.value })} /></Campo>

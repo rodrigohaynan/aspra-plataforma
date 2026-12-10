@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import { Upload, CheckCircle2 } from 'lucide-react';
 import { Campo,flash } from '../components/ui';
 import { DEMO,supabase } from '../lib/store';
-import { errMsg,validCpf,onlyDigits,todayIso,normName } from '../lib/format';
+import { errMsg,validCpf,onlyDigits,todayIso,normName,normalizarCelularAssociado } from '../lib/format';
 import type { Associado, UsuarioEquipe } from '../lib/types';
 import { AssociadoForm } from './Associados';
 import { NomeConferencia } from './NomeConferencia';
@@ -21,7 +21,7 @@ const data=(v:unknown)=>{
  const t=new Date(iso+'T12:00:00Z');return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===iso?iso:null;
 };
 const cpfDe=(v:unknown)=>{let d=onlyDigits(str(v));if((typeof v==='number'||/^\d+$/.test(str(v)))&&d.length<11)d=d.padStart(11,'0');return validCpf(d)?d:null;};
-const telefoneDe=(v:unknown)=>{const d=onlyDigits(str(v));return d.length>=8&&d.length<=11?d:d.startsWith('55')&&(d.length===12||d.length===13)?d.slice(2):null;};
+const telefoneDe=(v:unknown)=>{const d=normalizarCelularAssociado(str(v));return /^\d{11}$/.test(d)?d:null;};
 export function ComplementarQDS({u,existentes,onUpdated}:{u:UsuarioEquipe;existentes:Associado[];onUpdated:()=>void}){
  const [edit,setEdit]=useState<Associado|null>(null);
  const [dados,setDados]=useState<Linha[]>([]);const [arquivo,setArquivo]=useState('');const [aba,setAba]=useState('');const [res,setRes]=useState<Resumo|null>(null);const [erro,setErro]=useState('');const [busy,setBusy]=useState(false);const [aceite,setAceite]=useState(false);const [feito,setFeito]=useState(false);
