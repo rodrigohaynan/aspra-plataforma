@@ -109,7 +109,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           </button>
           <b>ASPRA-MS · Painel</b>
         </div>
-        {SIMULACAO&&<div className="aviso-demo simulacao-banner"><div><b>SIMULAÇÃO · {PERFIL_TESTE?.cargo}</b><br/><small>Dados fictícios; alterações não chegam ao sistema real.</small></div><select aria-label="Trocar perfil de teste" value={PERFIL_TESTE?.id} onChange={e=>window.location.assign(urlTeste(e.target.value))}>{PERFIS_TESTE.map(p=><option key={p.id} value={p.id}>{p.cargo}{p.setores_adicionais?.includes('fass')?' + FASS':''}</option>)}</select><a className="btn peq" href="/#/painel/usuarios">Voltar à administração</a></div>}
+        {SIMULACAO&&<div className="aviso-demo simulacao-banner"><div><b>SIMULAÇÃO · {PERFIL_TESTE?.cargo}</b><br/><small>Dados fictícios; alterações não chegam ao sistema real.</small></div><select aria-label="Trocar perfil de teste" value={PERFIL_TESTE?.id} onChange={e=>window.location.assign(urlTeste(e.target.value))}>{PERFIS_TESTE.map(p=><option key={p.id} value={p.id}>{p.cargo}{p.setores_adicionais?.includes('fass')?' + FASS':''}</option>)}</select><a className="btn peq" href="/#/painel/usuarios"><span className="so-desk">Voltar à administração</span><span className="so-mob">Sair</span></a></div>}
         {DEMO && !SIMULACAO && (
           <div className="aviso-demo">
             <b>Modo demonstração.</b> Dados fictícios guardados só neste navegador. Ligue o Supabase para usar com dados reais.
@@ -120,6 +120,33 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
         )}
         {children}
       </div>
+      <nav className="crm-tabbar" aria-label="Atalhos do painel">
+        <a href={href('/painel/pastas')} className={path === '/painel/pastas' || path === '/painel' ? 'ativo' : ''}>
+          <LayoutDashboard size={20} /><span>Início</span>
+        </a>
+        <a href={href('/painel/minha-agenda')} className={path === '/painel/minha-agenda' ? 'ativo' : ''}>
+          <CalendarDays size={20} /><span>Agenda</span>
+        </a>
+        {podeVer(u, 'associados') ? (
+          <a href={href('/painel/associados')} className={path.startsWith('/painel/associados') ? 'ativo' : ''}>
+            <Users size={20} /><span>Associados</span>
+          </a>
+        ) : (
+          <a href={href('/associado')}><IdCard size={20} /><span>Meu cartão</span></a>
+        )}
+        {podeVer(u, 'contatos') ? (
+          <a href={href('/painel/contatos')} className={path.startsWith('/painel/contatos') ? 'ativo' : ''}>
+            <Inbox size={20} /><span>Mensagens</span>{!!badges.contatos && <b className="tab-badge">{badges.contatos}</b>}
+          </a>
+        ) : podeVer(u, 'noticias') ? (
+          <a href={href('/painel/noticias')} className={path.startsWith('/painel/noticias') ? 'ativo' : ''}>
+            <Megaphone size={20} /><span>Notícias</span>
+          </a>
+        ) : null}
+        <button type="button" onClick={() => setAberta(true)}>
+          <Menu size={20} /><span>Menu</span>
+        </button>
+      </nav>
     </div>
   );
 }

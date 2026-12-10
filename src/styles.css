@@ -1115,3 +1115,138 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .login-form .campo input { font-size: 16px; padding: 11px 12px; }
 }
 .esqueci-link { justify-self: start; padding: 2px 0; font-size: 14px; }
+
+/* ======================= PAINEL E ÁREA DO ASSOCIADO: uso diário no celular/app ======================= */
+/* campos soltos sem estilo (busca, filtros) passam a ter o mesmo visual dos formulários */
+.principal select:not(.input), .principal input[type="text"]:not(.input), .principal input[type="search"],
+.principal input:not([type]):not(.input), .principal input[type="month"]:not(.input) {
+  border: 1px solid #cfd9d3; border-radius: 10px; padding: 9px 11px; background: #fff; font: inherit; font-size: 14px; min-height: 40px; max-width: 100%;
+}
+.principal select:focus, .principal input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(13, 122, 60, 0.14); }
+.crm-busca { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 180px; }
+.crm-busca input { flex: 1; min-width: 0; }
+
+/* agenda: bolinha no dia que tem compromisso */
+.especial-dia .dia-qtd { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--verde); }
+.especial-dia .dia-qtd i { width: 7px; height: 7px; border-radius: 50%; background: var(--verde); flex-shrink: 0; }
+
+/* blocos recolhíveis: seta, título e contador na mesma linha */
+.pasta-recolhivel > summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; list-style-position: inside; }
+.pasta-recolhivel > summary small { margin-left: auto; color: var(--cinza); }
+
+/* barra de atalhos do painel no rodapé (só celular/tablet) */
+.crm-tabbar { display: none; }
+@media (max-width: 1000px) {
+  .crm-tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid var(--linha); box-shadow: 0 -6px 20px rgba(4, 42, 20, 0.08); padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .crm-tabbar a, .crm-tabbar button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 0; background: none; color: var(--cinza); text-decoration: none; font-size: 10.5px; font-weight: 700; border-radius: 10px; }
+  .crm-tabbar .ativo { color: var(--verde); background: var(--verde-claro); }
+  .crm-tabbar .tab-badge { position: absolute; top: 2px; right: calc(50% - 20px); background: var(--ouro); color: var(--verde-900); border-radius: 999px; font-size: 9.5px; padding: 0 5px; }
+  .crm .principal { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .crm-topo-mob { position: sticky; top: 0; z-index: 30; background: var(--fundo); margin: -18px -16px 12px; padding: 10px 16px; border-bottom: 1px solid var(--linha); }
+}
+
+@media (max-width: 640px) {
+  /* topo das páginas do painel */
+  .principal .barra { margin-bottom: 12px; }
+  .principal .barra h1 { font-size: 21px; }
+  .principal .barra p { font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .simulacao-banner { padding: 8px 10px; gap: 6px; font-size: 11.5px; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .simulacao-banner small { display: none; }
+  .simulacao-banner select { max-width: 140px; font-size: 12px; padding: 4px 6px; min-height: 32px; }
+  .simulacao-banner .btn { grid-column: 1 / -1; justify-self: start; padding: 4px 9px; font-size: 11px; }
+
+  /* ferramentas: grade de atalhos 3 por linha */
+  .crm-ferramentas h2 { font-size: 15px; margin: 4px 0 8px; }
+  .crm-ferramentas-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .crm-ferramenta { flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; gap: 6px; padding: 10px 6px !important; border-radius: 12px; min-height: 86px; }
+  .crm-ferramenta > svg:first-child { width: 22px; height: 22px; color: var(--verde); }
+  .crm-ferramenta > svg:last-child { display: none; }
+  .crm-ferramenta b { font-size: 11px; line-height: 1.2; }
+  .crm-ferramenta small { display: none; }
+  .crm-ferramenta.selecionada { box-shadow: inset 0 0 0 2px var(--verde); }
+
+  /* ferramenta aberta: números lado a lado e filtros numa linha */
+  .crm-operacoes { padding: 12px; }
+  .crm-operacoes .pasta-titulo { flex-wrap: wrap; gap: 8px; }
+  .crm-operacoes h2 { font-size: 16px; }
+  .crm-operacoes .btn.primario { padding: 8px 12px; font-size: 13px; }
+  .especial-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .especial-kpis .kpi { padding: 10px; }
+  .especial-kpis .kpi b { font-size: 20px; margin: 2px 0 0; }
+  .especial-kpis .kpi small { font-size: 11px; }
+  .especial-filtros { gap: 8px; }
+  .especial-filtros .crm-busca { flex: 1 1 100%; }
+  .especial-filtros select { flex: 1; }
+
+  /* agenda compacta */
+  .pasta-agenda-card { padding: 12px; }
+  .agenda-calendario { padding: 8px; }
+  .especial-calendario { gap: 3px; }
+  .especial-dia { min-height: 38px !important; padding: 3px !important; border-radius: 8px; }
+  .especial-dia b { font-size: 12px; }
+  .especial-dia .dia-qtd span { display: none; }
+  .especial-dia .dia-qtd { justify-content: center; margin-top: 2px; }
+  .pasta-agenda-card .btn { padding: 8px 10px; font-size: 13px; }
+
+  /* recolhíveis */
+  .pasta-recolhivel { padding: 12px 14px; }
+  .pasta-recolhivel > summary b { font-size: 14px; }
+  .pasta-recolhivel > summary small { font-size: 11px; }
+
+  /* ===== Área do Associado: o que se usa todo dia primeiro ===== */
+  .area-associado-grid { display: flex !important; flex-direction: column; gap: 12px !important; }
+  .area-associado-coluna { display: contents !important; }
+  .area-associado-grid .cartao-socio { order: 1; margin: 0 auto; }
+  .area-associado-grid .aa-dica { order: 2; font-size: 11px; text-align: center; }
+  .area-associado-grid .area-associado-acoes { order: 3; }
+  .area-associado-grid .aa-situacao { order: 4; }
+  .area-associado-grid .area-associado-avisos { order: 5; }
+  .area-associado-grid .area-associado-beneficios-topo { order: 6; }
+  .area-associado-grid .area-associado-parceiros { order: 7; }
+  .area-associado-grid .aa-dados { order: 8; }
+  .area-associado-grid .aa-dependentes { order: 9; }
+
+  /* botões do cartão: uma linha de ícones */
+  .cartao-socio > .linha { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .cartao-socio > .linha .btn { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 10px; white-space: normal; text-align: center; line-height: 1.15; border-radius: 10px; }
+  .cartao-socio > .linha .btn svg { width: 17px; height: 17px; }
+
+  /* ações em grade 2 x N */
+  .area-associado-acoes { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .area-associado-acoes .btn { padding: 9px 8px; font-size: 12.5px; white-space: normal; text-align: center; }
+
+  .aa-situacao { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .aa-situacao h2 { margin: 0; font-size: 14px; }
+  .aa-situacao .lista-simples > div { padding: 0; border: 0; }
+  .aa-situacao .lista-simples .muted { display: none; }
+  .area-associado-avisos { padding: 12px 14px; }
+  .area-associado-avisos h2 { font-size: 15px; margin-bottom: 6px; }
+  .area-associado-beneficios-topo h2 { font-size: 17px; margin: 0; }
+}
+@media (max-width: 640px) {
+  .simulacao-banner select { width: auto !important; justify-self: end; }
+  .simulacao-banner b { font-size: 11.5px; line-height: 1.25; }
+  .cartao-socio > .linha .btn { min-height: 54px; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .principal .simulacao-banner { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; }
+  .principal .simulacao-banner > div { flex: 1 1 auto; min-width: 0; }
+  .principal .simulacao-banner br { display: none; }
+  .principal .simulacao-banner select { flex: 0 1 118px; width: 118px !important; min-height: 30px; padding: 3px 6px; font-size: 12px; }
+  .principal .simulacao-banner .btn { flex: 0 0 auto; padding: 4px 8px; }
+  /* Área do Associado: aviso e topo enxutos */
+  .aviso-demo { padding: 6px 10px !important; font-size: 11.5px; gap: 6px !important; flex-wrap: wrap; }
+  .aviso-demo .btn.peq { padding: 3px 8px; font-size: 11px; }
+  .area-associado-acoes { align-items: stretch; }
+  .area-associado-acoes .btn { justify-content: center; }
+  .aa-situacao { width: 100%; }
+}
+@media (max-width: 640px) {
+  .aa-topo .pagina-topo { padding-block: 14px 16px; }
+  .aa-topo .pagina-topo h1 { font-size: 22px; margin-top: 2px; }
+  .aa-topo .pagina-topo p { display: none; }
+  .aa-topo .pagina-topo .kicker { font-size: 10.5px; }
+}
+
+.so-mob { display: none; }
+@media (max-width: 640px) { .so-mob { display: inline; } .so-desk { display: none; } }

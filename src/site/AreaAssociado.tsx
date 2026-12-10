@@ -43,21 +43,21 @@ export function AreaAssociado() {
         </div>
       )}
       {trocar && <TrocarSenha onClose={() => setTrocar(false)} />}
-      <PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." />
+      <div className="aa-topo"><PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." /></div>
       <section className="secao area-associado-secao">
         <div className="cont area-associado-grid">
           <div className="grade area-associado-coluna">
             <CartaoVirtual a={a} />
-            <p className="muted peq-txt" style={{ margin: 0 }}>Apresente o verso do cartão nos parceiros. O cartão vale enquanto o QR Code indicar <b>sócio ativo</b>.</p>
-            <div className="bloco">
+            <p className="muted peq-txt aa-dica" style={{ margin: 0 }}>Apresente o verso do cartão nos parceiros. O cartão vale enquanto o QR Code indicar <b>sócio ativo</b>.</p>
+            <div className="bloco aa-situacao">
               <h2>Minha situação</h2>
               <div className="lista-simples">
                 <div><span className="muted" style={{ width: 118, flexShrink: 0 }}>Situação</span> <Situacao s={a.situacao} /></div>
 
               </div>
             </div>
-            <MeusDados key={'dados-'+a.id} a={a} />
-            <MeusDependentes key={'dependentes-'+a.id} a={a} />
+            <div className="aa-dados"><MeusDados key={'dados-'+a.id} a={a} /></div>
+            <div className="aa-dependentes"><MeusDependentes key={'dependentes-'+a.id} a={a} /></div>
             <div className="bloco area-associado-avisos">
               <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">
@@ -83,7 +83,7 @@ export function AreaAssociado() {
               <h2>Seus descontos</h2>
               <a className="btn peq" href={href('/parceiros')} aria-label="Ver todos os parceiros">Ver todos <ArrowRight size={15} aria-hidden="true" /></a>
             </div>
-            <div className="grade area-associado-parceiros">
+            <div className="grade area-associado-parceiros parceiros-grade">
               {parceiros.filter((p) => p.ativo).slice(0, 4).map((p) => <ParceiroCard key={p.id} p={p} />)}
             </div>
           </div>
