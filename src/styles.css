@@ -142,7 +142,9 @@ p { line-height: 1.6; }
 .kicker { color: var(--verde); font-weight: 800; font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
 .secao-titulo h2, .pagina-topo h1 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 900; letter-spacing: -0.8px; margin: 6px 0 0; }
 .pagina-topo { background: linear-gradient(120deg, var(--verde-900), var(--verde-escuro) 60%, #0d6a35); color: #fff; padding: 52px 0 46px; position: relative; overflow: hidden; }
-.pagina-topo::after { content: ''; position: absolute; right: -120px; bottom: -150px; width: 460px; height: 220px; border-radius: 50%; border-top: 8px solid var(--ouro); transform: rotate(-12deg); }
+.pagina-topo::after { content: ''; position: absolute; right: -76px; bottom: -126px; width: 350px; height: 150px; border-radius: 50%; border-top: 5px solid var(--ouro); pointer-events: none; z-index: 0; }
+.pagina-topo .cont { position: relative; z-index: 1; min-width: 0; }
+.pagina-topo { isolation: isolate; }
 .pagina-topo .kicker { color: var(--ouro); }
 .pagina-topo p { color: #cfe3d6; max-width: 700px; margin: 12px 0 0; }
 
@@ -524,3 +526,30 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .filiacao-termo h3 { margin: 0 0 10px; }
 .filiacao-dependentes { border-top: 1px solid var(--linha); padding-top: 14px; }
 @media(max-width:640px) { .filiacao-secao { padding-block: 20px; } .filiacao-campos .linha.entre { gap: 8px; flex-wrap: wrap; } .passo { font-size: 11px; overflow-wrap: anywhere; } }
+
+/* Páginas internas: ritmo vertical igual ao da home; arco restrito à faixa inferior. */
+.secao { padding-block: 38px; }
+.secao-titulo { margin-bottom: 20px; }
+.cartoes { gap: 16px; }
+.pagina-topo { padding-block: 36px 38px; }
+.pagina-topo h1, .pagina-topo p { overflow-wrap: anywhere; }
+.pagina-topo p { margin-top: 10px; }
+.filtros { margin-bottom: 18px; }
+@media (max-width: 1000px) {
+  .secao { padding-block: 28px; }
+  .pagina-topo { padding-block: 28px 34px; }
+}
+@media (max-width: 640px) {
+  .secao { padding-block: 20px; }
+  .pagina-topo { padding-block: 24px 30px; }
+  .pagina-topo::after { width: 230px; height: 104px; right: -48px; bottom: -88px; border-top-width: 4px; }
+  .secao-titulo { gap: 12px; margin-bottom: 16px; }
+  .cartoes { gap: 12px; }
+  .filtros { margin-bottom: 14px; }
+  .destaque { margin-bottom: 16px; }
+  .destaque .corpo { padding: 20px; }
+  .servico { padding: 20px; }
+  .secao .faixa-cta { padding: 24px; gap: 16px; }
+  .secao .artigo .capa { margin-block: 16px; }
+  .secao .artigo .compartilhar { margin-block: 16px; }
+}
