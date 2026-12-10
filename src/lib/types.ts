@@ -11,7 +11,9 @@ export interface Dependente {
   cpf?: string;
 }
 
+export type Genero = 'mulher' | 'homem' | 'outro' | 'nao_informado';
 export interface Associado {
+  genero?: Genero | null;
   id: string;
   nome: string;
   nome_guerra?: string;
@@ -41,6 +43,7 @@ export interface Associado {
 }
 
 export interface Filiacao {
+  genero?: Genero | null;
   id: string;
   nome: string;
   cpf: string;

@@ -62,6 +62,9 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <a href={href('/painel/pastas')} className={(path === '/painel/pastas' || (!u.admin && path === '/painel')) ? 'ativo' : ''}>
             <LayoutDashboard size={18} /> {u.admin ? 'Todas as pastas' : 'Minha diretoria'}
           </a>
+          <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
+          {(u.admin||['financeiro','presidencia','conselho_fiscal'].includes(u.setor))&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
+          {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres')} className={path==='/painel/mulheres'?'ativo':''}><Users size={18}/> Rol de mulheres</a>}
           {NAV.filter((n) => podeVer(u, n.id) && (n.id !== 'painel' || u.admin)).map((n) => (
             <div key={n.id} style={{ display: 'contents' }}>
               {n.grupo && <div className="grupo">{n.grupo}</div>}

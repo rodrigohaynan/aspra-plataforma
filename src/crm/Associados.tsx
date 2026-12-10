@@ -202,6 +202,7 @@ function AssociadoForm({ a, pode, u, todos, onClose }: { a: Partial<Associado>; 
         {aba === 'dados' ? (
           <div className="grade g3">
             <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
+            <Campo label="Gênero (opcional)" dica="Informação declarada pela pessoa."><select value={f.genero??''} onChange={e=>up({genero:(e.target.value||null) as Associado['genero']})}><option value="">Não cadastrado</option><option value="mulher">Mulher</option><option value="homem">Homem</option><option value="outro">Outro</option><option value="nao_informado">Prefiro não informar</option></select></Campo>
             <Campo label="Nome de guerra"><input value={f.nome_guerra ?? ''} onChange={(e) => up({ nome_guerra: e.target.value })} /></Campo>
             <Campo label="CPF"><input value={maskCpf(f.cpf ?? '')} onChange={(e) => up({ cpf: e.target.value })} /></Campo>
             <Campo label="Matrícula"><input value={f.matricula ?? ''} onChange={(e) => up({ matricula: e.target.value })} /></Campo>

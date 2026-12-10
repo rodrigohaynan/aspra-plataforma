@@ -10,6 +10,7 @@ import { CrmLayout, SemAcesso } from './crm/Layout';
 import { NoticiasAdmin } from './crm/Noticias';
 import { Painel } from './crm/Painel';
 import { Pastas } from './crm/Pastas';
+import { AgendaSetorial, Financeiro, RolMulheres } from './crm/Especializados';
 import { Usuarios } from './crm/Usuarios';
 import { podeVer, useSessao } from './lib/auth';
 import { useRoute } from './lib/router';
@@ -76,7 +77,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
   return (
     <CrmLayout u={u} path={path}>
-      {rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
+      {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (u.admin || ['financeiro','presidencia','conselho_fiscal'].includes(u.setor) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
     </CrmLayout>
   );
 }

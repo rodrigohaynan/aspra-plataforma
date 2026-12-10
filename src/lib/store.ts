@@ -25,7 +25,10 @@ export type Tabela =
   | 'modelos'
   | 'usuarios_equipe'
   | 'auditoria'
-  | 'demandas_setoriais';
+  | 'demandas_setoriais'
+  | 'agenda_setorial'
+  | 'financeiro_lancamentos'
+  | 'financeiro_econsig';
 
 type Row = { id: string } & Record<string, unknown>;
 

@@ -32,6 +32,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
         {
           nome: f.nome,
           nome_guerra: f.nome_guerra,
+          genero: f.genero ?? null,
           cpf,
           matricula: f.matricula,
           graduacao: f.graduacao,
