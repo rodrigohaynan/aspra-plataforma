@@ -42,7 +42,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
           telefone: f.telefone,
           email: f.email,
           cidade: f.cidade,
-          endereco: [f.endereco, f.numero_endereco, f.bairro, f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', '),
+          endereco: [f.endereco, f.numero_endereco, f.complemento, f.bairro, f.uf, f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', '),
           forma_pagamento: 'econsig',
           mensalidade: 40,
           situacao: 'ativo',
@@ -129,12 +129,12 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               <div><span className="muted" style={{ width: 120 }}>Unidade</span>{sel.unidade || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>WhatsApp</span>{maskPhone(sel.telefone)}</div>
               <div><span className="muted" style={{ width: 120 }}>E-mail</span>{sel.email || '—'}</div>
-              <div><span className="muted" style={{ width: 120 }}>Endereço</span>{[sel.endereco, sel.cidade].filter(Boolean).join(' · ')}</div>
+              <div><span className="muted" style={{ width: 120 }}>Endereço</span>{[sel.endereco, [sel.cidade,sel.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')}</div>
               <div><span className="muted" style={{ width: 120 }}>RG</span>{sel.rg || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Nome de guerra</span>{sel.nome_guerra || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Estado civil</span>{sel.estado_civil || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Escolaridade</span>{[sel.escolaridade,sel.area_formacao].filter(Boolean).join(' · ') || '—'}</div>
-              <div><span className="muted" style={{ width: 120 }}>Endereço complementar</span>{[sel.numero_endereco,sel.bairro,sel.cep].filter(Boolean).join(' · ') || '—'}</div>
+              <div><span className="muted" style={{ width: 120 }}>Endereço complementar</span>{[sel.numero_endereco,sel.complemento,sel.bairro,sel.cep].filter(Boolean).join(' · ') || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Telefone alternativo</span>{sel.telefone_alternativo || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Mensalidade</span>Econsig (exceções: Diretoria Financeira)</div>
               {sel.motivo && <div><span className="muted" style={{ width: 120 }}>Motivo</span>{sel.motivo}</div>}

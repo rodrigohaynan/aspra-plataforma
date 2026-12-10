@@ -15,7 +15,7 @@ type F = Omit<Filiacao, 'id' | 'criado_em' | 'status'>;
 const VAZIO: F = {
   nome: '', cpf: '', rg: '', nascimento: '', estado_civil: '', escolaridade: '', area_formacao: '',
   corporacao: 'PMMS', graduacao: 'Sd', matricula: '', nome_guerra: '', unidade: '', situacao_funcional: 'ativa',
-  telefone: '', email: '', cidade: '', endereco: '', numero_endereco: '', bairro: '', cep: '',
+  telefone: '', email: '', cidade: '', endereco: '', numero_endereco: '', bairro: '', cep: '', uf: '', complemento: '',
   telefone_alternativo: '', dependentes: [], forma_pagamento: 'econsig', aceite_estatuto: false,
 };
 
@@ -78,6 +78,46 @@ export function FiliacaoPage() {
   const [lendo, setLendo] = useState(false);
   const [protocolo, setProtocolo] = useState('');
   const [assinatura, setAssinatura] = useState('');
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const [avisoCep, setAvisoCep] = useState('');
+  const [retryCep, setRetryCep] = useState(0);
+  const cep = onlyDigits(f.cep ?? '');
+  useEffect(() => {
+    if (cep.length !== 8) { setBuscandoCep(false); setAvisoCep(''); return; }
+    const controller = new AbortController();
+    let ativo = true;
+    setBuscandoCep(true);
+    setAvisoCep('');
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: controller.signal, referrerPolicy: 'no-referrer' })
+      .then(async resposta => {
+        if (!resposta.ok) throw new Error('Consulta indisponível');
+        return resposta.json();
+      })
+      .then(d => {
+        if (!ativo) return;
+        if (d.erro || onlyDigits(String(d.cep ?? '')) !== cep) {
+          setAvisoCep('CEP não encontrado. Confira o número ou preencha o endereço manualmente.');
+          return;
+        }
+        const rua = String(d.logradouro ?? '');
+        const bairro = String(d.bairro ?? '');
+        const cidade = String(d.localidade ?? '');
+        const uf = String(d.uf ?? '');
+        setF(x => onlyDigits(x.cep ?? '') === cep ? { ...x, endereco: rua, bairro, cidade, uf } : x);
+        setAvisoCep(rua && bairro && cidade && uf ? 'Endereço localizado! Confira os dados e informe o número e complemento.' : 'CEP localizado. Complete os campos que não vieram na consulta.');
+      })
+      .catch(() => { if (ativo) setAvisoCep('Não foi possível consultar o CEP. Tente novamente ou preencha manualmente.'); })
+      .finally(() => { window.clearTimeout(timeout); if (ativo) setBuscandoCep(false); });
+    return () => { ativo = false; window.clearTimeout(timeout); controller.abort(); };
+  }, [cep, retryCep]);
+  const alterarCep = (valor: string) => {
+    const novo = onlyDigits(valor).slice(0,8);
+    if (novo === cep) return;
+    setBuscandoCep(novo.length === 8);
+    setAvisoCep('');
+    setF(x => ({ ...x, cep: novo, endereco: '', bairro: '', cidade: '', uf: '', numero_endereco: '', complemento: '' }));
+  };
   const up = (p: Partial<F>) => setF((x) => ({ ...x, ...p }));
   const deps = f.dependentes ?? [];
   const depUp = (i: number, p: Partial<Dependente>) => up({dependentes: deps.map((d,j) => i===j ? {...d,...p} : d)});
@@ -97,7 +137,7 @@ export function FiliacaoPage() {
     if (etapa === 2) {
       if (![10,11].includes(onlyDigits(f.telefone).length)) return 'Informe um WhatsApp válido com DDD.';
       if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return 'Informe um e-mail válido.';
-      if (!f.cidade?.trim() || !f.endereco?.trim() || !f.numero_endereco?.trim() || !f.bairro?.trim() || onlyDigits(f.cep ?? '').length !== 8) return 'Preencha o endereço completo e o CEP.';
+      if (!f.cidade?.trim() || !f.endereco?.trim() || !f.numero_endereco?.trim() || !f.bairro?.trim() || !/^[A-Z]{2}$/.test(f.uf ?? '') || onlyDigits(f.cep ?? '').length !== 8) return 'Preencha o endereço completo e o CEP.';
       if (deps.some(d => !d.nome.trim() || !d.parentesco.trim())) return 'Preencha o nome e parentesco dos dependentes ou remova o campo vazio.';
       if (!f.documento_foto) return 'Envie uma foto legível da identidade funcional.';
     }
@@ -105,7 +145,7 @@ export function FiliacaoPage() {
     return '';
   };
   const avancar = async () => {
-    if (busy || lendo) return;
+    if (busy || lendo || buscandoCep) return;
     const e = passo < 3 ? validar(passo) : [0,1,2,3].map(validar).find(Boolean) || '';
     setErro(e);
     if (e) return;
@@ -163,11 +203,17 @@ export function FiliacaoPage() {
                   <Campo label="Celular / WhatsApp *"><input value={maskPhone(f.telefone)} onChange={e=>up({telefone:e.target.value})} inputMode="tel" autoComplete="tel"/></Campo>
                   <Campo label="Telefone alternativo"><input value={maskPhone(f.telefone_alternativo ?? '')} onChange={e=>up({telefone_alternativo:e.target.value})} inputMode="tel"/></Campo>
                   <Campo label="E-mail"><input type="email" value={f.email} onChange={e=>up({email:e.target.value})} autoComplete="email"/></Campo>
-                  <Campo label="CEP *"><input value={f.cep} maxLength={9} inputMode="numeric" onChange={e=>up({cep:onlyDigits(e.target.value).slice(0,8)})}/></Campo>
-                  <Campo label="Endereço *"><input value={f.endereco} onChange={e=>up({endereco:e.target.value})}/></Campo>
+                  <Campo label="CEP *" className="col2">
+                    <input value={cep.length>5 ? cep.slice(0,5)+'-'+cep.slice(5) : cep} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" onChange={e=>alterarCep(e.target.value)}/>
+                    <small role="status" aria-live="polite">{buscandoCep?'Buscando endereço…':avisoCep || 'Digite os 8 números para localizar seu endereço automaticamente.'}</small>
+                  </Campo>
+                  {cep.length===8 && !buscandoCep && /Não foi possível|CEP não encontrado/.test(avisoCep) && <button type="button" className="btn col2" onClick={()=>{setBuscandoCep(true);setRetryCep(x=>x+1);}}>Consultar CEP novamente</button>}
+                  <Campo label="Logradouro *" className="col2"><input value={f.endereco} disabled={buscandoCep} autoComplete="address-line1" onChange={e=>up({endereco:e.target.value})}/></Campo>
                   <Campo label="Número *"><input value={f.numero_endereco} onChange={e=>up({numero_endereco:e.target.value})} placeholder="Ex.: 100 ou s/n"/></Campo>
-                  <Campo label="Bairro *"><input value={f.bairro} onChange={e=>up({bairro:e.target.value})}/></Campo>
-                  <Campo label="Cidade *"><input value={f.cidade} onChange={e=>up({cidade:e.target.value})}/></Campo>
+                  <Campo label="Complemento (opcional)"><input value={f.complemento} autoComplete="address-line2" onChange={e=>up({complemento:e.target.value})} placeholder="Ex.: apartamento, bloco, casa"/></Campo>
+                  <Campo label="Bairro *"><input value={f.bairro} disabled={buscandoCep} onChange={e=>up({bairro:e.target.value})}/></Campo>
+                  <Campo label="Cidade *"><input value={f.cidade} disabled={buscandoCep} autoComplete="address-level2" onChange={e=>up({cidade:e.target.value})}/></Campo>
+                  <Campo label="UF *"><select value={f.uf} disabled={buscandoCep} autoComplete="address-level1" onChange={e=>up({uf:e.target.value})}><option value="">Selecione</option>{['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].map(uf=><option key={uf}>{uf}</option>)}</select></Campo>
                 </div>
                 <div className="grade filiacao-dependentes"><b>Dependentes (opcional)</b><small className="muted">Informe os dependentes que deseja incluir, sujeitos às regras da associação.</small>
                   {deps.map((d,i)=><div key={i} className="bloco grade">
@@ -189,7 +235,7 @@ export function FiliacaoPage() {
                 </label>
               </>}
               {passo===3 && <>
-                <div className="bloco filiacao-revisao"><b>Confira seus dados</b><p>{f.nome} · {maskCpf(f.cpf)}<br/>{f.corporacao} · {f.graduacao} · Matrícula {f.matricula}<br/>{maskPhone(f.telefone)} · {f.cidade}<br/>{deps.length} dependente(s)</p></div>
+                <div className="bloco filiacao-revisao"><b>Confira seus dados</b><p>{f.nome} · {maskCpf(f.cpf)}<br/>{f.corporacao} · {f.graduacao} · Matrícula {f.matricula}<br/>{maskPhone(f.telefone)}<br/>{[f.endereco,f.numero_endereco,f.complemento,f.bairro,[f.cidade,f.uf].filter(Boolean).join('/'),f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', ')}<br/>{deps.length} dependente(s)</p></div>
                 <div className="bloco filiacao-termo"><h3>Requerimento de inclusão</h3><p>{TERMO}</p><p><b>Mensalidade:</b> desconto em folha via Econsig. Situações excepcionais serão analisadas pela Diretoria Financeira, mediante solicitação.</p></div>
                 <label className="check"><input type="checkbox" checked={f.aceite_estatuto} onChange={e=>up({aceite_estatuto:e.target.checked})}/><span>Li o requerimento, confirmo que sou o próprio requerente e concordo com as declarações e autorizações acima.</span></label>
                 <b>Assinatura do requerente *</b><Assinatura onChange={setAssinatura}/>
@@ -198,7 +244,7 @@ export function FiliacaoPage() {
               {erro&&<div className="erro" role="alert">{erro}</div>}
               <div className="linha entre" style={{marginTop:6}}>
                 <button className="btn" type="button" disabled={passo===0||busy} onClick={()=>{setErro('');setAssinatura('');up({aceite_estatuto:false});setPasso(Math.max(0,passo-1));}}>Voltar</button>
-                <button className="btn primario grande" type="button" onClick={avancar} disabled={busy||lendo}>{passo<3?'Continuar':busy?'Enviando…':'Assinar e enviar pedido'}</button>
+                <button className="btn primario grande" type="button" onClick={avancar} disabled={busy||lendo||buscandoCep}>{passo<3?'Continuar':busy?'Enviando…':'Assinar e enviar pedido'}</button>
               </div>
             </fieldset>
           </>}

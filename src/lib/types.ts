@@ -62,6 +62,8 @@ export interface Filiacao {
   nome_guerra?: string;
   bairro?: string;
   numero_endereco?: string;
+  complemento?: string;
+  uf?: string;
   cep?: string;
   telefone_alternativo?: string;
   dependentes?: Dependente[];
