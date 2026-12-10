@@ -110,7 +110,7 @@ export function Painel({ u }: { u: UsuarioEquipe }) {
           <div className="bloco">
             <div className="bloco-titulo">
               <h2>Notícias recentes</h2>
-              <a className="btn link" href={href('/painel/noticias')}><Megaphone size={14} /> Gerar posts</a>
+              <a className="btn link" href={href('/painel/noticias')}><Megaphone size={14} /> Ver notícias</a>
             </div>
             <div className="lista-simples">
               {not.slice(0, 4).map((n) => (

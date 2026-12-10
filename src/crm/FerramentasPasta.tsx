@@ -43,7 +43,7 @@ function baixar(nome:string,linhas:unknown[][]){const url=URL.createObjectURL(ne
 export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
  const info=PASTAS[setor];const ids=[...new Set(ferramentas[setor])];const [atual,setAtual]=useState(ids[0]||'');
  const financeiro=veFinancas(u)&&info.especial==='financeiro';
- const despesas=veFinancas(u)&&['financeiro','secretaria','presidencia','vice'].includes(setor);
+ const despesas=veFinancas(u)&&['financeiro','secretaria','presidencia','vice','conselho_fiscal'].includes(setor);
  const mulheres=(u.admin||u.setor==='mulheres')&&setor==='mulheres';
  const links=[...new Set(info.modulos)].filter(m=>podeVer(u,m));
  return <div className="crm-ferramentas">

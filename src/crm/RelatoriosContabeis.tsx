@@ -138,7 +138,7 @@ function EnviarRelatorio({ u, onClose }: { u: UsuarioEquipe; onClose: () => void
         </Campo>
         <Campo label="Observação"><textarea rows={2} maxLength={500} value={obs} placeholder="Ex.: enviado pela Contábil Pantanal em 08/01" onChange={(e) => setObs(e.target.value)} /></Campo>
       </fieldset>
-      <small className="muted">O arquivo fica guardado em área privada: só Financeiro, Secretaria e Diretoria abrem, sempre por link temporário.</small>
+      <small className="muted">O arquivo fica guardado em área privada: só a área financeira, a Diretoria e o Conselho Fiscal abrem, sempre por link temporário.</small>
       {erro && <p className="erro" role="alert">{erro}</p>}
     </Modal>
   );

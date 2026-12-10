@@ -39,7 +39,7 @@ const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: st
   { id: 'mensagens', nome: 'Mensagens prontas', ic: <MessageSquareText size={18} />, path: '/painel/mensagens' },
   { id: 'contatos', nome: 'Fale conosco', ic: <Inbox size={18} />, path: '/painel/contatos' },
   { grupo: 'Diretoria', id: 'agenda', nome: 'Agendas', ic: <CalendarDays size={18} />, path: '/painel/agenda' },
-  { id: 'noticias', nome: 'Notícias e redes', ic: <Megaphone size={18} />, path: '/painel/noticias' },
+  { id: 'noticias', nome: 'Notícias', ic: <Megaphone size={18} />, path: '/painel/noticias' },
   { id: 'parceiros', nome: 'Parceiros', ic: <Handshake size={18} />, path: '/painel/parceiros' },
   { grupo: 'Administração', id: 'usuarios', nome: 'Usuários e acessos', ic: <ShieldCheck size={18} />, path: '/painel/usuarios' },
 ];

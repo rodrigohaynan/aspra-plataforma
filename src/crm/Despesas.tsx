@@ -26,7 +26,7 @@ export function Despesas({ u }: { u: UsuarioEquipe }) {
   const pendentes = despesas.filter((d) => d.status === 'aguardando');
   return (
     <>
-      <Barra titulo="Despesas e compras" sub="A Secretaria lança, o Financeiro aprova e registra o pagamento. Visível só para Financeiro, Secretaria e Diretoria." />
+      <Barra titulo="Despesas e compras" sub="A Secretaria lança e o Financeiro aprova e paga. A Diretoria e o Conselho Fiscal acompanham." />
       <div className="seg desp-abas">
         <button className={aba === 'despesas' ? 'ativo' : ''} onClick={() => setAba('despesas')}><Receipt size={15} /> Despesas{pendentes.length > 0 && <b className="btn-contador">{pendentes.length}</b>}</button>
         <button className={aba === 'fornecedores' ? 'ativo' : ''} onClick={() => setAba('fornecedores')}><Store size={15} /> Fornecedores</button>

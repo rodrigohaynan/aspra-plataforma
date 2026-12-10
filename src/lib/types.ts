@@ -211,7 +211,7 @@ export const MODULOS = [
   { id: 'associados', nome: 'Associados' },
   { id: 'importar', nome: 'Importar planilhas' },
   { id: 'filiacoes', nome: 'Filiações do site' },
-  { id: 'noticias', nome: 'Notícias e redes' },
+  { id: 'noticias', nome: 'Notícias' },
   { id: 'agenda', nome: 'Agendas' },
   { id: 'oficios', nome: 'Ofícios' },
   { id: 'parceiros', nome: 'Parceiros' },

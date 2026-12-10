@@ -4,7 +4,7 @@ import { Plus,ChevronLeft,ChevronRight,Receipt,ArrowRight } from 'lucide-react';
 import type { Despesa } from '../lib/financas';
 import { RelatoriosContabeis } from './RelatoriosContabeis';
 import { Campo,Modal,flash } from '../components/ui';
-import { errMsg,fmtDate,fmtTime,fmtMoney,todayIso,diaLocal } from '../lib/format';
+import { errMsg,fmtDate,fmtTime,fmtMoney,todayIso,diaLocal,isoParaCampo,campoParaIso,isoMS } from '../lib/format';
 import { DEMO,save,supabase,useTable } from '../lib/store';
 import { SETORES,type UsuarioEquipe,type Evento } from '../lib/types';
 import { Barra } from './Layout';
@@ -12,8 +12,8 @@ import { href } from '../lib/router';
 type Pessoa={id:string;nome:string;setor:string};
 type Comp={id:string;autor_id:string;setor:string;titulo:string;inicio:string;fim?:string|null;local:string;descricao:string;visibilidade:'privado'|'diretoria'|'selecionados';destinatarios:string[];cancelado:boolean;criado_em:string};
 const VIS={privado:'Somente eu',diretoria:'Toda a Diretoria Executiva',selecionados:'Pessoas selecionadas'};
-const localInput=(s?:string|null)=>s?new Date(new Date(s).getTime()-new Date(s).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
-const dataLocal=(s:string)=>s?new Date(s).toISOString():null;
+const localInput=(s?:string|null)=>isoParaCampo(s);
+const dataLocal=(s:string)=>campoParaIso(s);
 const setorNome=(s:string)=>SETORES.find(x=>x.id===s)?.nome||s;
 export function AgendaSetorial({u,compacto=false}:{u:UsuarioEquipe;compacto?:boolean}){
  const {rows,loading,error}=useTable<Comp>('agenda_setorial');const {rows:eventos,loading:carregandoEventos,error:erroEventos}=useTable<Evento>('eventos');
@@ -25,7 +25,7 @@ export function AgendaSetorial({u,compacto=false}:{u:UsuarioEquipe;compacto?:boo
  const lista=items.filter(x=>dia?diaLocal(x.inicio)===dia:diaLocal(x.inicio)>=todayIso()).slice(0,100);
  const [ano,m]=mes.split('-').map(Number);const first=new Date(ano,m-1,1);const inicio=new Date(ano,m-1,1-first.getDay());const dias=Array.from({length:42},(_,i)=>new Date(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()+i));
  const mudar=(n:number)=>{const d=new Date(ano,m-1+n,1);setMes(d.toLocaleDateString('sv-SE').slice(0,7));setDia('');};
- const novo=()=>setEdit({autor_id:u.id,setor:u.setor,titulo:'',inicio:new Date((dia||todayIso())+'T09:00:00').toISOString(),local:'',descricao:'',visibilidade:'privado',destinatarios:[],cancelado:false});
+ const novo=()=>setEdit({autor_id:u.id,setor:u.setor,titulo:'',inicio:isoMS(dia||todayIso(),9),local:'',descricao:'',visibilidade:'privado',destinatarios:[],cancelado:false});
  return <>{compacto?<div className="pasta-agenda-topo"><div><h2>Minha agenda</h2><p className="muted peq-txt">Compromissos pessoais e compartilhados</p></div><div className="linha"><button className="btn primario peq" onClick={novo}><Plus size={16}/> Novo compromisso</button><a className="btn peq" href={href('/painel/minha-agenda')}>Agenda completa <ChevronRight size={14}/></a></div></div>:<Barra titulo="Minha agenda" sub={setorNome(u.setor)+' · compromissos pessoais e institucionais'}><button className="btn primario" onClick={novo}><Plus size={16}/> Novo compromisso</button></Barra>}
  <div className="linha especial-filtros"><select value={filtro} onChange={e=>setFiltro(e.target.value)} aria-label="Exibir compromissos"><option value="todos">Todos disponíveis</option><option value="meus">Somente meus</option><option value="compartilhados">Compartilhados e institucionais</option></select>{dia&&<button className="btn peq" onClick={()=>setDia('')}>Mostrar próximos</button>}</div>
  {(error||erroEventos)&&<p className="erro">{error||erroEventos}</p>}{erroDiretorio&&<p className="erro">Diretório: {erroDiretorio}</p>}

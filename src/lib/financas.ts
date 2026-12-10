@@ -1,7 +1,7 @@
 import type { UsuarioEquipe } from './types';
 
-/** Área financeira: Financeiro, Secretaria, Presidência, Vice-presidência e administradores. */
-export const veFinancas = (u: UsuarioEquipe) => u.admin || ['financeiro', 'secretaria', 'presidencia', 'vice'].includes(u.setor);
+/** Área financeira: Financeiro, Secretaria, Presidência, Vice, Conselho Fiscal (leitura) e administradores. */
+export const veFinancas = (u: UsuarioEquipe) => u.admin || ['financeiro', 'secretaria', 'presidencia', 'vice', 'conselho_fiscal'].includes(u.setor);
 /** Quem lança despesas e cadastra fornecedores. */
 export const lancaDespesa = (u: UsuarioEquipe) => u.admin || ['financeiro', 'secretaria'].includes(u.setor);
 /** Quem aprova, recusa e registra pagamento. */

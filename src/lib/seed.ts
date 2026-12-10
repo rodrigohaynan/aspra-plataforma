@@ -11,7 +11,7 @@ import type {
   Aviso,
   ContatoSite,
 } from './types';
-import { slugify } from './format';
+import { isoMS, slugify, todayIso } from './format';
 
 /** Gera um CPF válido e fictício a partir de um número-base. */
 export function cpfFicticio(n: number) {
@@ -27,20 +27,11 @@ export function cpfFicticio(n: number) {
 }
 
 const hoje = new Date();
-const iso = (d: Date) => d.toISOString();
-const diasAtras = (n: number, h = 10) => {
-  const d = new Date(hoje);
-  d.setDate(d.getDate() - n);
-  d.setHours(h, 0, 0, 0);
-  return iso(d);
-};
-const diasFrente = (n: number, h = 9, m = 0) => {
-  const d = new Date(hoje);
-  d.setDate(d.getDate() + n);
-  d.setHours(h, m, 0, 0);
-  return iso(d);
-};
-const dataFrente = (n: number) => diasFrente(n).slice(0, 10);
+// datas de exemplo sempre no horário de Campo Grande (UTC-4), qualquer que seja o fuso do aparelho
+const diaMS = (n: number) => { const [a, b, c] = todayIso().split('-').map(Number); return new Date(Date.UTC(a, b - 1, c + n, 12)).toISOString().slice(0, 10); };
+const diasAtras = (n: number, h = 10) => isoMS(diaMS(-n), h);
+const diasFrente = (n: number, h = 9, m = 0) => isoMS(diaMS(n), h, m);
+const dataFrente = (n: number) => diaMS(n);
 const nascHoje = (anos: number) => {
   const d = new Date(hoje);
   d.setFullYear(d.getFullYear() - anos);
@@ -317,6 +308,31 @@ function contatos(): ContatoSite[] {
   ];
 }
 
+function folhasEconsig() {
+  // resumo da folha Econsig dos últimos 6 meses (valores fictícios)
+  return [6, 5, 4, 3, 2, 1, 0].map((n, i) => {
+    const d = new Date(new Date().getFullYear(), new Date().getMonth() - n, 1);
+    const qtd = 318 + i * 3;
+    return { id: 'ec' + n, competencia: d.toLocaleDateString('sv-SE').slice(0, 8) + '01', arquivo: `econsig-${d.toLocaleDateString('sv-SE').slice(0, 7)}.xlsx`, quantidade: qtd, valor: Math.round(qtd * 82.5 * 100) / 100, criado_em: diasAtras(n * 30) };
+  });
+}
+function lancamentosFinanceiros() {
+  const lista: Record<string, unknown>[] = [];
+  for (const n of [2, 1, 0]) {
+    const d = new Date(new Date().getFullYear(), new Date().getMonth() - n, 1);
+    const ym = d.toLocaleDateString('sv-SE').slice(0, 7);
+    const mes = d.toLocaleDateString('pt-BR', { month: 'long' });
+    const qtd = 318 + (6 - n) * 3;
+    const atual = n === 0;
+    lista.push(
+      { id: 'rl' + n + 'a', tipo: 'receita', titulo: `Repasse Econsig · ${mes}`, categoria: 'Mensalidades (Econsig)', valor: Math.round(qtd * 82.5 * 100) / 100, vencimento: ym + '-10', realizado_em: atual && Number(todayIso().slice(8, 10)) < 10 ? null : ym + '-10', status: atual && Number(todayIso().slice(8, 10)) < 10 ? 'previsto' : 'realizado', observacao: 'Conciliado com o resumo da folha.', criado_em: diasAtras(n * 30) },
+      { id: 'rl' + n + 'b', tipo: 'receita', titulo: `Mensalidades via Pix · ${mes}`, categoria: 'Mensalidades (Pix)', valor: 1980 + n * 165, vencimento: ym + '-05', realizado_em: ym + '-05', status: 'realizado', observacao: 'Associados mantenedores e fora da folha.', criado_em: diasAtras(n * 30) },
+      { id: 'rl' + n + 'c', tipo: 'receita', titulo: `Repasse de convênios parceiros · ${mes}`, categoria: 'Convênios', valor: 650, vencimento: ym + '-15', realizado_em: atual ? null : ym + '-15', status: atual ? 'previsto' : 'realizado', observacao: '', criado_em: diasAtras(n * 30) },
+    );
+  }
+  return lista;
+}
+
 function relatoriosContabeis() {
   const hoje = new Date();
   const comp = (n: number) => new Date(hoje.getFullYear(), hoje.getMonth() - n, 1).toLocaleDateString('sv-SE').slice(0, 8) + '01';
@@ -359,10 +375,10 @@ function despesas() {
   let k = 0;
   for (const n of [2, 1, 0]) {
     for (const [descricao, categoria, forn, valor, d] of fixas) {
-      const pago = n > 0;
+      const pago = n > 0 || d <= Number(todayIso().slice(8, 10));
       lista.push({ id: 'dp' + ++k, tipo: 'despesa', descricao, categoria, grupo: grupo(categoria), fornecedor_id: forn || null, valor: Math.round(valor * (1 + n * 0.01) * 100) / 100, competencia: comp(n), vencimento: dia(n, d), forma_pagamento: 'Pix', setor_solicitante: 'secretaria', status: pago ? 'paga' : 'aprovada', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(n, 1), aprovado_por: 'Diretor Financeiro (exemplo)', aprovado_em: dia(n, 2), pago_em: pago ? dia(n, d) : null, criado_em: dia(n, 1) });
     }
-    lista.push({ id: 'dp' + ++k, tipo: 'despesa', descricao: 'Tarifa de manutenção de conta', categoria: 'Tarifas bancárias', grupo: grupo('Tarifas bancárias'), valor: 64.5, competencia: comp(n), vencimento: dia(n, 2), status: n > 0 ? 'paga' : 'aprovada', solicitado_por: 'Financeiro (exemplo)', pago_em: n > 0 ? dia(n, 2) : null, criado_em: dia(n, 1) });
+    lista.push({ id: 'dp' + ++k, tipo: 'despesa', descricao: 'Tarifa de manutenção de conta', categoria: 'Tarifas bancárias', grupo: grupo('Tarifas bancárias'), valor: 64.5, competencia: comp(n), vencimento: dia(n, 2), status: 'paga', solicitado_por: 'Financeiro (exemplo)', pago_em: dia(n, 2), criado_em: dia(n, 1) });
   }
   lista.push(
     { id: 'dp' + ++k, tipo: 'compra', descricao: '10 resmas de papel A4 e toners', categoria: 'Material de escritório', grupo: 'Administrativas', fornecedor_id: 'f3', valor: 486.4, competencia: comp(0), vencimento: dia(0, 18), forma_pagamento: 'Boleto', documento_ref: 'Orçamento 2291', setor_solicitante: 'secretaria', justificativa: 'Estoque para emissão de ofícios e fichas de filiação.', status: 'aguardando', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(0, 3), criado_em: dia(0, 3) },
@@ -385,6 +401,8 @@ export function seed(): Record<string, unknown[]> {
     avisos: avisos(),
     contatos_site: contatos(),
     fornecedores: fornecedores(),
+    financeiro_lancamentos: lancamentosFinanceiros(),
+    financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
     despesas: despesas(),
     auditoria: [],

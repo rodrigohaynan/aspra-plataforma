@@ -146,3 +146,21 @@ export function enquadramentoParceiro(p: { logo_zoom?: number; logo_x?: number; 
   const y = limitar(p.logo_y, 0, -50, 50);
   return { transform: `translate(${x}%, ${y}%) scale(${zoom})`, transformOrigin: 'center' };
 }
+
+/* ---------- horário de Mato Grosso do Sul (UTC-4, sem horário de verão) ----------
+   Todas as telas mostram e gravam horários no fuso de Campo Grande, não no fuso do aparelho. */
+const OFFSET_MS = '-04:00';
+/** ISO salvo -> valor do campo datetime-local ("AAAA-MM-DDTHH:MM") no horário de MS. */
+export function isoParaCampo(iso?: string | null): string {
+  if (!iso) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+/** Valor do campo datetime-local (horário de MS) -> ISO para salvar. */
+export function campoParaIso(v?: string | null): string | null {
+  if (!v) return null;
+  const d = new Date(v.slice(0, 16) + ':00' + OFFSET_MS);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+/** Dia (AAAA-MM-DD) e hora no horário de MS -> ISO. */
+export const isoMS = (dia: string, h = 9, m = 0) => new Date(`${dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00${OFFSET_MS}`).toISOString();

@@ -1494,3 +1494,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rel-contabil-acoes { width: 100%; padding-left: 54px; }
   .rel-contabil-acoes .btn { flex: 1; justify-content: center; }
 }
+.noticia-capa-previa { margin-top: 8px; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #eef2ef; display: grid; place-items: center; color: var(--cinza); font-size: 13px; text-align: center; padding: 0; }
+.noticia-capa-previa img { width: 100%; height: 100%; object-fit: cover; }

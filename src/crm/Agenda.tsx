@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { diaLocal, errMsg, fmtDate, fmtTime, todayIso } from '../lib/format';
+import { diaLocal, errMsg, fmtDate, fmtTime, todayIso, isoParaCampo, campoParaIso, isoMS } from '../lib/format';
 import { remove, save, useTable } from '../lib/store';
 import type { Evento, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
@@ -15,11 +15,7 @@ export const AGENDAS: Record<Evento['agenda'], { nome: string; cor: string }> = 
 };
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const toLocalInput = (iso?: string) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
+const toLocalInput = (iso?: string) => isoParaCampo(iso);
 
 export function Agenda({ u }: { u: UsuarioEquipe }) {
   const { rows } = useTable<Evento>('eventos');
@@ -51,9 +47,7 @@ export function Agenda({ u }: { u: UsuarioEquipe }) {
   }, [rows, vis]);
   const proximos = rows.filter((e) => vis[e.agenda] && diaLocal(e.inicio) >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio)).slice(0, 8);
   const novo = (d?: Date) => {
-    const x = d ? new Date(d) : new Date();
-    x.setHours(9, 0, 0, 0);
-    setEdit({ agenda: 'diretoria', publico: false, inicio: x.toISOString() });
+    setEdit({ agenda: 'diretoria', publico: false, inicio: isoMS(d ? d.toLocaleDateString('sv-SE') : todayIso(), 9) });
   };
 
   return (
@@ -151,8 +145,8 @@ function EventoForm({ e, pode, u, onClose }: { e: Partial<Evento>; pode: boolean
       <fieldset disabled={!pode} style={{ border: 0, padding: 0, margin: 0 }} className="grade">
         <Campo label="Título"><input value={f.titulo ?? ''} onChange={(ev) => up({ titulo: ev.target.value })} /></Campo>
         <div className="grade g2">
-          <Campo label="Início"><input type="datetime-local" value={toLocalInput(f.inicio)} onChange={(ev) => up({ inicio: new Date(ev.target.value).toISOString() })} /></Campo>
-          <Campo label="Fim (opcional)"><input type="datetime-local" value={toLocalInput(f.fim)} onChange={(ev) => up({ fim: ev.target.value ? new Date(ev.target.value).toISOString() : undefined })} /></Campo>
+          <Campo label="Início"><input type="datetime-local" value={toLocalInput(f.inicio)} onChange={(ev) => { const v = campoParaIso(ev.target.value); if (v) up({ inicio: v }); }} /></Campo>
+          <Campo label="Fim (opcional)"><input type="datetime-local" value={toLocalInput(f.fim)} onChange={(ev) => up({ fim: ev.target.value ? campoParaIso(ev.target.value) ?? undefined : undefined })} /></Campo>
           <Campo label="Agenda">
             <select value={f.agenda} onChange={(ev) => up({ agenda: ev.target.value as Evento['agenda'] })}>
               {Object.entries(AGENDAS).map(([k, a]) => <option key={k} value={k}>{a.nome}</option>)}
