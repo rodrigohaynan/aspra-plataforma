@@ -34,7 +34,8 @@ export type Tabela =
   | 'colaboradoras'
   | 'crm_operacoes'
   | 'despesas'
-  | 'fornecedores';
+  | 'fornecedores'
+  | 'financeiro_relatorios';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -264,6 +265,28 @@ export async function uploadPdfFiliacao(file: File): Promise<string> {
   const { error } = await supabase!.storage.from('documentos').upload(path, file, { contentType: 'application/pdf' });
   if (error) throw error;
   return path;
+}
+
+/** Relatório contábil (PDF, planilha ou imagem) no bucket privado "contabil". */
+export async function uploadContabil(file: File): Promise<string> {
+  if (file.size > 10 * 1024 * 1024) throw new Error('O arquivo deve ter até 10 MB.');
+  const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!['pdf', 'xlsx', 'xls', 'csv', 'jpg', 'jpeg', 'png'].includes(ext)) throw new Error('Envie PDF, Excel, CSV ou imagem.');
+  if (DEMO) {
+    if (file.size > 2 * 1024 * 1024) throw new Error('Na demonstração, use arquivos de até 2 MB.');
+    return new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(file); });
+  }
+  const path = `${new Date().getFullYear()}/${uid()}.${ext}`;
+  const { error } = await supabase!.storage.from('contabil').upload(path, file, { contentType: file.type || undefined });
+  if (error) throw error;
+  return path;
+}
+/** Link temporário para abrir ou enviar um relatório contábil. */
+export async function linkContabil(ref: string, segundos = 600): Promise<string> {
+  if (DEMO || ref.startsWith('data:') || ref.startsWith('http')) return ref;
+  const { data, error } = await supabase!.storage.from('contabil').createSignedUrl(ref, segundos);
+  if (error) throw error;
+  return data.signedUrl;
 }
 
 /** Abre um arquivo do bucket privado por link temporário (10 min). */

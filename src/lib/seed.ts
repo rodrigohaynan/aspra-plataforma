@@ -317,6 +317,17 @@ function contatos(): ContatoSite[] {
   ];
 }
 
+function relatoriosContabeis() {
+  const hoje = new Date();
+  const comp = (n: number) => new Date(hoje.getFullYear(), hoje.getMonth() - n, 1).toLocaleDateString('sv-SE').slice(0, 8) + '01';
+  const csv = (m: string) => 'data:text/csv;charset=utf-8,' + encodeURIComponent(`Balancete de exemplo (fictício);${m}\nConta;Débito;Crédito\nReceita de mensalidades;;48.750,00\nDespesas com pessoal;5.490,00;\nOcupação da sede;1.179,90;\nServiços de terceiros;1.500,00;\nTarifas bancárias;64,50;\n`);
+  return [1, 2].map((n) => {
+    const c = comp(n);
+    const m = new Date(c + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return { id: 'rc' + n, competencia: c, tipo: 'Balancete mensal', titulo: 'Balancete mensal · ' + m, arquivo: csv(m), nome_arquivo: `balancete-${c.slice(0, 7)}.csv`, tamanho: 2300, observacao: 'Enviado pela Contábil Pantanal (exemplo)', ativo: true, enviado_por: 'Diretor Financeiro (exemplo)', criado_em: diasAtras(n * 30 - 8) };
+  });
+}
+
 function fornecedores() {
   const f = (id: string, tipo: string, nome: string, categoria: string, extra: Record<string, unknown> = {}) => ({ id, tipo, nome, categoria, ativo: true, criado_em: diasAtras(200), ...extra });
   return [
@@ -374,6 +385,7 @@ export function seed(): Record<string, unknown[]> {
     avisos: avisos(),
     contatos_site: contatos(),
     fornecedores: fornecedores(),
+    financeiro_relatorios: relatoriosContabeis(),
     despesas: despesas(),
     auditoria: [],
   };
