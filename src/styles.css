@@ -936,3 +936,85 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 }
 
 .meus-dados-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0}.meus-dados-lista>div{min-width:0}.meus-dados-lista dt{font-size:12px;color:#66736b;margin-bottom:4px}.meus-dados-lista dd{margin:0;font-weight:600;overflow-wrap:anywhere;font-size:14px}.meus-dados-lista>div:last-child{grid-column:1/-1}.meus-dados input[readonly]{opacity:.8}@media(max-width:380px){.meus-dados-lista{grid-template-columns:1fr}}
+
+/* ---------- A ASPRA no celular e no app: miniatura do desktop ----------
+   Textos longos aparecem resumidos; um toque no bloco abre o texto inteiro. */
+@media (max-width: 640px) {
+  .toque-abre { cursor: pointer; }
+  .toque-abre:not(.aberto)::after { content: 'Ler mais ▾'; display: block; margin-top: 4px; font-size: 10px; font-weight: 800; color: var(--verde); }
+  p.toque-abre:not(.aberto) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  p.toque-abre:not(.aberto)::after { display: none; }
+
+  .pagina-topo h1 { font-size: 18px; line-height: 1.2; }
+  .pagina-topo p { font-size: 12px; }
+  .aspra-identidade, .aspra-proposito, .aspra-atuacao { padding-block: 16px; }
+  .aspra-identidade-grade { gap: 12px; }
+  .aspra-intro h2 { font-size: 20px; margin: 2px 0 6px; }
+  .aspra-intro p { font-size: 12.5px; line-height: 1.5; margin-bottom: 8px; }
+  .aspra-lead { font-size: 13.5px; }
+  .aspra-registro { padding: 8px 10px; gap: 8px; }
+  .aspra-registro svg { width: 16px; height: 16px; }
+  .aspra-registro strong { font-size: 11.5px; }
+  .aspra-registro span { font-size: 10px; }
+  .aspra-intro .linha { margin-top: 10px !important; flex-wrap: nowrap; }
+  .aspra-intro .linha .btn { padding: 7px 12px; font-size: 12px; }
+
+  /* trajetória: 3 marcos lado a lado; o texto abre com um toque */
+  .aspra-historia { padding: 12px; }
+  .aspra-historia h3 { font-size: 15px; margin: 2px 0 8px; }
+  .aspra-historia .kicker, .aspra-proposito .kicker, .aspra-atuacao .kicker, .composicao-institucional .kicker { font-size: 9.5px; }
+  .aspra-historia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
+  .aspra-historia > .kicker, .aspra-historia > h3, .aspra-historia > .aspra-fundadora, .aspra-historia::after { grid-column: 1 / -1; }
+  .aspra-marco { grid-template-columns: 1fr; gap: 2px; padding: 8px 0 0; align-content: start; }
+  .aspra-marco > strong { font-size: 16px; }
+  .aspra-marco b { font-size: 10.5px; line-height: 1.25; display: block; }
+  .aspra-marco p { font-size: 10.5px; line-height: 1.4; }
+  .aspra-historia:not(.aberto) .aspra-marco p { display: none; }
+  .aspra-fundadora { font-size: 10.5px; padding-top: 8px; margin-top: 8px; }
+
+  /* títulos de seção */
+  .aspra-proposito .secao-titulo, .aspra-atuacao .secao-titulo, .composicao-institucional .secao-titulo { margin-bottom: 10px; }
+  .aspra-proposito h2, .aspra-atuacao h2, .composicao-institucional h2 { font-size: 17px !important; }
+
+  /* missão, visão e valores: 3 colunas */
+  .aspra-pilares { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .aspra-pilar { padding: 9px 8px; text-align: center; border-radius: 10px; }
+  .aspra-pilar .aspra-icone { width: 28px; height: 28px; border-radius: 8px; }
+  .aspra-pilar .aspra-icone svg { width: 15px; height: 15px; }
+  .aspra-pilar h3 { font-size: 12px; margin: 5px 0 3px; }
+  .aspra-pilar p { font-size: 10px; line-height: 1.4; }
+  .aspra-pilar:not(.aberto) p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .aspra-compromisso { margin-top: 8px; padding: 8px 10px; gap: 8px; display: block; }
+  .aspra-compromisso svg { display: none; }
+  .aspra-compromisso p { font-size: 10.5px; line-height: 1.45; }
+  .aspra-compromisso:not(.aberto) p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* como atuamos: 3 colunas x 2 linhas */
+  .aspra-atuacao-grade { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .aspra-eixo { flex-direction: column; align-items: center; text-align: center; gap: 5px; padding: 9px 7px; border-radius: 10px; }
+  .aspra-eixo .aspra-icone { width: 28px; height: 28px; border-radius: 8px; }
+  .aspra-eixo .aspra-icone svg { width: 15px; height: 15px; }
+  .aspra-eixo h3 { font-size: 10.5px; line-height: 1.25; margin: 0 0 3px; }
+  .aspra-eixo p { font-size: 9.5px; line-height: 1.4; }
+  .aspra-eixo:not(.aberto) p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .aspra-eixo::after { font-size: 9px !important; }
+  .aspra-governanca { margin-top: 8px; padding: 10px; gap: 8px; display: block; }
+  .aspra-governanca > svg { display: none; }
+  .aspra-governanca h3 { font-size: 12.5px; }
+  .aspra-governanca p { font-size: 10.5px; line-height: 1.45; }
+  .aspra-governanca:not(.aberto) p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .aspra-governanca:not(.aberto) small { display: none; }
+
+  /* diretoria e órgãos: listas compactas em 2 colunas */
+  .composicao-institucional { padding-block: 16px 22px; }
+  .composicao-grade { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .composicao-diretoria { grid-column: 1 / -1; }
+  .composicao-diretoria .composicao-pessoas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  .composicao-grupo { padding: 10px; border-radius: 10px; }
+  .composicao-grupo h3 { font-size: 12.5px; margin-bottom: 4px; gap: 6px; }
+  .composicao-grupo h3 svg { width: 14px; height: 14px; }
+  .composicao-pessoas li { padding: 5px 0; gap: 1px; }
+  .composicao-diretoria .composicao-pessoas li:nth-last-child(2) { border-bottom: 0; }
+  .composicao-cargo { font-size: 9px; }
+  .composicao-pessoas strong { font-size: 11px; line-height: 1.25; }
+}

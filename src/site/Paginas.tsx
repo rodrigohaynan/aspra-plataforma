@@ -134,15 +134,15 @@ export function SobrePage() {
             <div className="kicker">Quem somos</div>
             <h2 id="quem-somos-titulo">União e Justiça</h2>
             <p className="aspra-lead">Representar, defender e valorizar os praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul.</p>
-            <p>A ASPRA-MS é uma associação civil de direito privado, sem fins lucrativos e de duração indeterminada. Nascida do sentimento de solidariedade entre militares estaduais, pensionistas e seus familiares, tem como finalidade a defesa dos direitos, a valorização humana e profissional e o amparo social, cooperativo e representativo de seus associados, individual e coletivamente.</p>
-            <p>Com sede em Campo Grande e atuação estatutária em todo o Mato Grosso do Sul, busca fortalecer a união da categoria, promover a cidadania e melhorar a qualidade de vida dos associados e de suas famílias. Atua na representação judicial e extrajudicial nos termos do Estatuto e da legislação vigente.</p>
+            <p className="toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}>A ASPRA-MS é uma associação civil de direito privado, sem fins lucrativos e de duração indeterminada. Nascida do sentimento de solidariedade entre militares estaduais, pensionistas e seus familiares, tem como finalidade a defesa dos direitos, a valorização humana e profissional e o amparo social, cooperativo e representativo de seus associados, individual e coletivamente.</p>
+            <p className="toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}>Com sede em Campo Grande e atuação estatutária em todo o Mato Grosso do Sul, busca fortalecer a união da categoria, promover a cidadania e melhorar a qualidade de vida dos associados e de suas famílias. Atua na representação judicial e extrajudicial nos termos do Estatuto e da legislação vigente.</p>
             <div className="aspra-registro"><ShieldCheck size={20} aria-hidden="true"/><div><strong>Entidade de utilidade pública estadual</strong><span>{ORG.utilidadePublica} · CNPJ {ORG.cnpj}</span></div></div>
             <div className="linha" style={{ marginTop: 18 }}>
               <a className="btn primario" href={href('/filiacao')}>Associe-se</a>
               <a className="btn" href={href('/contato')}>Fale conosco</a>
             </div>
           </div>
-          <aside className="bloco aspra-historia" aria-labelledby="historia-titulo">
+          <aside className="bloco aspra-historia toque-abre" aria-labelledby="historia-titulo" onClick={(e) => e.currentTarget.classList.toggle('aberto')}>
             <div className="kicker">Nossa trajetória</div>
             <h3 id="historia-titulo">Uma história de união</h3>
             <div className="aspra-marco"><strong>1996</strong><div><b>8 de maio · Fundação da entidade</b><p>As origens da associação remontam à entidade das esposas e dependentes dos cabos e soldados da PM e BM, que posteriormente adotou a denominação ASPROSUL.</p></div></div>
@@ -156,11 +156,11 @@ export function SobrePage() {
         <div className="cont">
           <div className="secao-titulo"><div><div className="kicker">Identidade institucional</div><h2>O que nos orienta</h2></div></div>
           <div className="aspra-pilares">
-            <article className="bloco aspra-pilar"><span className="aspra-icone"><ShieldCheck aria-hidden="true"/></span><h3>Missão</h3><p>Defender direitos, garantir a valorização e promover o amparo social, cooperativo e representativo dos associados, fortalecendo a união dos militares estaduais.</p></article>
-            <article className="bloco aspra-pilar"><span className="aspra-icone"><Target aria-hidden="true"/></span><h3>Visão</h3><p>Ser referência na representatividade dos policiais e bombeiros militares de Mato Grosso do Sul, com atuação eficiente, inovadora, sustentável e integrada à sociedade.</p></article>
-            <article className="bloco aspra-pilar"><span className="aspra-icone"><HeartHandshake aria-hidden="true"/></span><h3>Valores</h3><p>Dignidade humana, solidariedade, sustentabilidade, transparência, ética, isonomia, legalidade, moralidade, impessoalidade, publicidade, economicidade e eficiência.</p></article>
+            <article className="bloco aspra-pilar toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}><span className="aspra-icone"><ShieldCheck aria-hidden="true"/></span><h3>Missão</h3><p>Defender direitos, garantir a valorização e promover o amparo social, cooperativo e representativo dos associados, fortalecendo a união dos militares estaduais.</p></article>
+            <article className="bloco aspra-pilar toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}><span className="aspra-icone"><Target aria-hidden="true"/></span><h3>Visão</h3><p>Ser referência na representatividade dos policiais e bombeiros militares de Mato Grosso do Sul, com atuação eficiente, inovadora, sustentável e integrada à sociedade.</p></article>
+            <article className="bloco aspra-pilar toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}><span className="aspra-icone"><HeartHandshake aria-hidden="true"/></span><h3>Valores</h3><p>Dignidade humana, solidariedade, sustentabilidade, transparência, ética, isonomia, legalidade, moralidade, impessoalidade, publicidade, economicidade e eficiência.</p></article>
           </div>
-          <div className="aspra-compromisso"><ShieldCheck size={22} aria-hidden="true"/><p><b>Respeito e igualdade.</b> A ASPRA-MS não possui caráter institucional religioso ou político e atua sem distinção de etnia, sexo, cor, gênero, credo ou qualquer outra forma de discriminação social.</p></div>
+          <div className="aspra-compromisso toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}><ShieldCheck size={22} aria-hidden="true"/><p><b>Respeito e igualdade.</b> A ASPRA-MS não possui caráter institucional religioso ou político e atua sem distinção de etnia, sexo, cor, gênero, credo ou qualquer outra forma de discriminação social.</p></div>
         </div>
       </section>
       <section className="secao clara aspra-atuacao" aria-labelledby="atuacao-titulo">
@@ -174,9 +174,9 @@ export function SobrePage() {
               {Icon:Users,titulo:'Proteção e inclusão',texto:'Ações de proteção e assistência às mulheres, crianças, adolescentes, idosos e dependentes que necessitem de atenção especial.'},
               {Icon:BadgePercent,titulo:'Convênios e qualidade de vida',texto:'Intercâmbio com entidades e parcerias com o poder público e a iniciativa privada, além de esporte, cultura, lazer e voluntariado.'},
               {Icon:Target,titulo:'Educação, cidadania e inovação',texto:'Educação em direitos humanos, pesquisa, tecnologia, projetos sociais, preservação ambiental e valorização do patrimônio histórico-cultural militar.'},
-            ].map(({Icon,titulo,texto})=><article className="bloco aspra-eixo" key={titulo}><span className="aspra-icone"><Icon size={23} aria-hidden="true"/></span><div><h3>{titulo}</h3><p>{texto}</p></div></article>)}
+            ].map(({Icon,titulo,texto})=><article className="bloco aspra-eixo toque-abre" key={titulo} onClick={(e) => e.currentTarget.classList.toggle('aberto')}><span className="aspra-icone"><Icon size={23} aria-hidden="true"/></span><div><h3>{titulo}</h3><p>{texto}</p></div></article>)}
           </div>
-          <div className="bloco aspra-governanca"><Landmark size={25} aria-hidden="true"/><div><h3>Gestão e responsabilidade</h3><p>A associação é administrada pela Diretoria Executiva e fiscalizada pelo Conselho Fiscal, sob orientação do Conselho Consultivo, na forma do Estatuto. As atividades são desenvolvidas considerando as prioridades e a capacidade financeira e logística da entidade.</p><small className="muted">Base institucional: Estatuto Social, preâmbulo e arts. 1º a 4º e 59.</small></div></div>
+          <div className="bloco aspra-governanca toque-abre" onClick={(e) => e.currentTarget.classList.toggle('aberto')}><Landmark size={25} aria-hidden="true"/><div><h3>Gestão e responsabilidade</h3><p>A associação é administrada pela Diretoria Executiva e fiscalizada pelo Conselho Fiscal, sob orientação do Conselho Consultivo, na forma do Estatuto. As atividades são desenvolvidas considerando as prioridades e a capacidade financeira e logística da entidade.</p><small className="muted">Base institucional: Estatuto Social, preâmbulo e arts. 1º a 4º e 59.</small></div></div>
         </div>
       </section>
       <section className="secao composicao-institucional" aria-labelledby="composicao-titulo">
