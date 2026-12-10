@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, IdCard, Instagram, Facebook, Lock, Menu, MessageCircle, Scale, Users } from 'lucide-react';
+import { ChevronDown, IdCard, Instagram, Facebook, Lock, Mail, MapPin, Menu, MessageCircle, Clock, Scale, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
 
@@ -101,52 +101,42 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
       <main>{children}</main>
       <footer className="rodape">
         <div className="cont">
-          <div className="grade">
-            <div>
+          <div className="rodape-grid">
+            <div className="rodape-identidade">
               <Marca escura />
-              <p style={{ fontSize: 13, marginTop: 14 }}>{ORG.lema}.</p>
+              <p className="rodape-lema">{ORG.lema}.</p>
               <p className="slogan">{ORG.slogan.toUpperCase()}.</p>
             </div>
-            <div>
+            <nav className="rodape-links" aria-label="Navegação do rodapé">
               <h4>Navegação</h4>
-              {ITENS.map(([p, n]) => (
-                <a key={p} href={href(p)}>
-                  {n}
-                </a>
-              ))}
-            </div>
-            <div>
+              {ITENS.map(([p, n]) => <a key={p} href={href(p)}>{n}</a>)}
+            </nav>
+            <nav className="rodape-links" aria-label="Serviços da ASPRA">
               <h4>Serviços</h4>
               <a href={href('/filiacao')}>Associe-se</a>
               <a href={href('/associado')}>Área do Associado</a>
-              <a href={JURIDICO_URL} target="_blank" rel="noreferrer">
-                Jurídico
-              </a>
+              <a href={JURIDICO_URL} target="_blank" rel="noreferrer">Jurídico</a>
               <a href={href('/painel')}>Acesso da equipe</a>
-            </div>
-            <div>
+            </nav>
+            <div className="rodape-atendimento">
               <h4>Atendimento</h4>
-              <p style={{ fontSize: 13, margin: 0 }}>
-                {ORG.endereco}
-                <br />
-                {ORG.horario}
-                <br />
-                {ORG.telefone} · {ORG.email}
-              </p>
-              <div className="linha" style={{ marginTop: 12 }}>
-                <a href={`https://instagram.com/${ORG.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram">
-                  <Instagram />
-                </a>
-                <a href={`https://facebook.com/${ORG.facebook}`} target="_blank" rel="noreferrer" aria-label="Facebook">
-                  <Facebook />
-                </a>
+              <div className="rodape-contatos">
+                <a href={href('/contato')}><MapPin size={17} aria-hidden="true" /><span>{ORG.endereco}</span></a>
+                <div><Clock size={17} aria-hidden="true" /><span>{ORG.horario}</span></div>
+                <a href={`https://wa.me/${ORG.whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /><span>{ORG.telefone}</span></a>
+                <a href={`mailto:${ORG.email}`}><Mail size={17} aria-hidden="true" /><span>{ORG.email}</span></a>
+              </div>
+              <div className="rodape-redes">
+                <a href={`https://instagram.com/${ORG.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={20} /></a>
+                <a href={`https://facebook.com/${ORG.facebook}`} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook size={20} /></a>
               </div>
             </div>
           </div>
           <div className="base">
-            <span>
-              CNPJ {ORG.cnpj} · Utilidade pública: {ORG.utilidadePublica}
-            </span>
+            <div className="rodape-legal">
+              <span>CNPJ {ORG.cnpj}</span>
+              <span>Utilidade pública: {ORG.utilidadePublica}</span>
+            </div>
             <span>© {new Date().getFullYear()} ASPRA-MS</span>
           </div>
         </div>
