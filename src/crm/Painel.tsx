@@ -42,7 +42,7 @@ export function Painel({ u }: { u: UsuarioEquipe }) {
           </a>
         )}
       </Barra>
-      <div className="grade g4" style={{ marginBottom: 18 }}>
+      <div className="grade g4 painel-kpis" style={{ marginBottom: 18 }}>
         <a className="kpi" href={href('/painel/associados')} style={{ textDecoration: 'none' }}>
           <small>Associados ativos</small>
           <b>{ativos}</b>
@@ -64,7 +64,7 @@ export function Painel({ u }: { u: UsuarioEquipe }) {
           <span style={{ color: 'var(--verde)' }}>mensagem pronta no WhatsApp</span>
         </a>
       </div>
-      <div className="grade" style={{ gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)', gap: 18 }}>
+      <div className="grade painel-colunas">
         <div className="grade" style={{ gap: 18 }}>
           <div className="bloco">
             <div className="bloco-titulo">
