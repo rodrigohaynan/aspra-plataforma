@@ -19,7 +19,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
       <Barra titulo="Usuários e acessos" sub="Pastas e órgãos da ASPRA. Permissões dos módulos existentes e acesso à pasta de trabalho. Até 12 usuários da equipe no plano.">
         {pode && <button className="btn primario" onClick={() => setEdit({ setor: 'secretaria', ativo: true, admin: false, permissoes: {} })}><Plus size={16} /> Novo usuário</button>}
       </Barra>
-      {u.admin&&!SIMULACAO&&<div className="bloco" style={{marginBottom:16}}><h2>Testar visão de uma diretoria</h2><p className="muted peq-txt">Abre uma sessão de demonstração em outra aba, sem acessar os dados reais nem alterar a sua conta. As alterações de teste desaparecem ao recarregar.</p><div className="grade g3">{PERFIS_TESTE.map(p=><a className="btn" key={p.id} href={urlTeste(p.id)} target="_blank" rel="noopener noreferrer">{p.cargo}{p.setores_adicionais?.includes('fass')?' + FASS':''}</a>)}</div></div>}
+      {u.admin&&!SIMULACAO&&<div className="bloco" style={{marginBottom:16}}><h2>Testar visão de uma diretoria</h2><p className="muted peq-txt">Abre uma sessão de demonstração em outra aba, sem acessar os dados reais nem alterar a sua conta. As alterações de teste desaparecem ao recarregar.</p><div className="grade perfis-teste-grade">{PERFIS_TESTE.map(p=><a className="btn perfil-teste-btn" key={p.id} href={urlTeste(p.id)} target="_blank" rel="noopener noreferrer"><span>{p.cargo}</span></a>)}</div></div>}
       <div className="seg" style={{ marginBottom: 16 }}>
         <button className={aba === 'equipe' ? 'ativo' : ''} onClick={() => setAba('equipe')}>Equipe ({rows.length}/12)</button>
         <button className={aba === 'log' ? 'ativo' : ''} onClick={() => setAba('log')}>Quem fez o quê</button>

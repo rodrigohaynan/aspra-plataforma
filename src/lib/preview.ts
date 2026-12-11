@@ -3,7 +3,7 @@ import type { UsuarioEquipe,SetorId } from './types';
 const PERFIS: {id:string;nome:string;cargo:string;setor:SetorId;setores_adicionais?:SetorId[]}[]=[
  {id:'presidente',nome:'Eduardo Ferreira dos Santos',cargo:'Presidente',setor:'presidencia'},
  {id:'vice',nome:'Albertino Antonio Neves Junior',cargo:'Vice-presidente',setor:'vice'},
- {id:'administrativo',nome:'Zenilza Sampaio de Oliveira',cargo:'Diretora Administrativa',setor:'administrativo',setores_adicionais:['fass']},
+ {id:'administrativo',nome:'Zenilza Sampaio de Oliveira',cargo:'Diretora Administrativa',setor:'administrativo'},
  {id:'financeiro',nome:'Claudionor Narciso Roa',cargo:'Diretor Financeiro',setor:'financeiro'},
  {id:'juridico',nome:'Rodrigo Haynan Passos Amaral',cargo:'Diretor Jurídico',setor:'juridico'},
  {id:'eventos',nome:'Cláudio Benites da Silva',cargo:'Diretor de Eventos',setor:'eventos'},

@@ -1,0 +1,1 @@
+update public.usuarios_equipe set setores_adicionais=array_remove(setores_adicionais,'fass') where setor='administrativo' and public.qds_normalizar_nome(nome)=public.qds_normalizar_nome('Zenilza Sampaio de Oliveira') and 'fass'=any(setores_adicionais);
