@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Dices, Film, Images, ImagePlus, Mail, MessageCircle, Plus, Search, ShieldCheck, Ticket, UserPlus, X } from 'lucide-react';
+import { Sparkles, Check, Copy, Dices, Film, Images, ImagePlus, Mail, MessageCircle, Plus, Search, ShieldCheck, Ticket, UserPlus, X } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { compressImage, errMsg, fmtDate, fmtMoney, maskPhone, todayIso, waLink } from '../lib/format';
 import { save, uploadImagem, useTable } from '../lib/store';
@@ -33,7 +33,8 @@ export function Implantacao({ u }: { u: UsuarioEquipe }) {
   const pend = rows.filter((r) => r.modulo === 'aprovacoes' && r.status === 'aguardando').length;
   return (
     <>
-      <Barra titulo="Em implantação" sub="Ferramentas de exemplo para validar com a Diretoria antes de entrar em uso." />
+      <Barra titulo="Futuras implantações" sub="Prévia de módulos adicionais para uma próxima etapa da plataforma." />
+      <div className="impl-aviso"><Sparkles size={16} /> <span><b>Prévia, ainda não contratado.</b> Os dados são de exemplo. Estes módulos podem ser incluídos em uma próxima fase do projeto.</span></div>
       <div className="seg impl-abas">
         {abas.map((a) => (
           <button key={a.id} className={aba === a.id ? 'ativo' : ''} onClick={() => setAba(a.id)}>
