@@ -16,6 +16,10 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
 - Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
 
+## Imagens dos parceiros
+- `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
+- Prioridade: imagem enviada pelo painel (Storage do Supabase) > arte definida aqui > logo antiga do cadastro.
+
 ## Regras gerais
 - Não contratar nem instalar nada pago sem autorização do Rodrigo.
 - Usar o mínimo do Supabase (cache de leitura em `store.ts`, imagens reduzidas, nada de consultas desnecessárias).

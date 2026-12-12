@@ -26,8 +26,10 @@ export function ParceiroCard({ p, abrirInicial = false }: { p: Parceiro; abrirIn
   const [aberto, setAberto] = useState(false);
   const [logoFalhou, setLogoFalhou] = useState(false);
   useEffect(() => { setLogoFalhou(false); }, [p.logo]);
-  const arte = p.logo ? undefined : artePadraoParceiro(p.nome);
-  const logo = !logoFalhou ? p.logo || arte : undefined;
+  // imagem enviada pelo painel (Storage do Supabase) tem prioridade; logos antigas (site anterior) dão lugar às artes novas
+  const logoDoPainel = !!p.logo && /\.supabase\.co\/storage\//.test(p.logo);
+  const arte = logoDoPainel ? undefined : artePadraoParceiro(p.nome);
+  const logo = !logoFalhou ? arte || p.logo : undefined;
   const site = linkParceiro(p.site) || (p.site && /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(p.site.trim()) ? linkParceiro('https://' + p.site.trim()) : undefined);
   const telefone = p.telefone?.replace(/\D/g, '');
   const fechar = () => dialog.current?.close();
