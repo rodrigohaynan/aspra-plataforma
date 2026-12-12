@@ -186,6 +186,16 @@ export interface Modelo {
   tipo: 'aniversario' | 'cobranca' | 'boas_vindas' | 'evento' | 'livre';
   nome: string;
   texto: string;
+  imagem?: string | null;
+}
+export interface EnvioMensagem {
+  id: string;
+  associado_id: string;
+  tipo: string;
+  referencia: string;
+  com_imagem?: boolean;
+  enviado_por?: string | null;
+  enviado_em: string;
 }
 
 export const SETORES = [

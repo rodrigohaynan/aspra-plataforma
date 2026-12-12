@@ -1569,3 +1569,24 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .noticia-capa-previa img { object-fit: contain; }
 .artigo .capa:has(.capa-padrao) { aspect-ratio: 16 / 9 !important; display: block; }
 .artigo .capa .capa-padrao img { width: auto; height: auto; max-height: none; }
+
+/* mensagens prontas: status de envio */
+.msg-status { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; margin: 2px 0; }
+.msg-status.ok { color: #0a6a33; }
+.msg-status.pendente { color: #9a6b00; }
+.msg-linha.enviada { opacity: .85; }
+.msg-acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.msg-resumo { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 8px; }
+.modelo-mini { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.modelo-img { display: flex; align-items: center; gap: 10px; }
+.modelo-img img { width: 120px; max-height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--linha); }
+.cobranca-marca { display: block; font-size: 11px; font-weight: 700; margin-top: 3px; }
+.cobranca-marca.ok { color: #0a6a33; }
+.cobranca-marca.pendente { color: #9a6b00; }
+@media (max-width: 640px) {
+  .msg-linha { flex-wrap: wrap; }
+  .msg-acoes { width: 100%; justify-content: stretch; }
+  .msg-acoes .btn { flex: 1; justify-content: center; }
+  .tabela-assoc td:nth-child(6) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cobranca-marca { margin-top: 0; }
+}

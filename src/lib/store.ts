@@ -35,7 +35,8 @@ export type Tabela =
   | 'crm_operacoes'
   | 'despesas'
   | 'fornecedores'
-  | 'financeiro_relatorios';
+  | 'financeiro_relatorios'
+  | 'mensagens_envios';
 
 type Row = { id: string } & Record<string, unknown>;
 

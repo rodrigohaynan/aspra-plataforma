@@ -5,7 +5,8 @@ import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { errMsg, fmtDate, maskCpf, maskPhone, normalizarCelularAssociado, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
 import { DEMO, remove, save, supabase, useTable } from '../lib/store';
-import type { Associado, Dependente, Situacao as Sit, UsuarioEquipe } from '../lib/types';
+import type { Associado, Dependente, EnvioMensagem, Situacao as Sit, UsuarioEquipe } from '../lib/types';
+import { ultimoEnvio } from './Comunicacao';
 import { CartaoVirtual } from '../components/CartaoSocio';
 import { GRADUACOES } from '../site/Filiacao';
 import { Barra } from './Layout';
@@ -17,6 +18,7 @@ const SITUACOES: Sit[] = ['ativo', 'pendente', 'inadimplente', 'licenciado', 'de
 
 export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInicial?: string }) {
   const { rows, loading, error } = useTable<Associado>('associados');
+  const { rows: envios } = useTable<EnvioMensagem>('mensagens_envios', rows.some((a) => a.situacao === 'inadimplente'));
   const [q, setQ] = useState('');
   const [sit, setSit] = useState(filtroInicial ?? '');
   const [corp, setCorp] = useState('');
@@ -126,7 +128,7 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
                     <td>{mantenedor(a)&&['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(a.matricula??''))?'—':a.matricula||'—'}</td>
                     <td>{a.unidade}</td>
                     <td>{a.forma_pagamento === 'econsig' ? 'Econsig' : a.forma_pagamento?.toUpperCase()}</td>
-                    <td><Situacao s={a.situacao} /></td>
+                    <td><Situacao s={a.situacao} />{a.situacao === 'inadimplente' && (() => { const e = ultimoEnvio(envios, a.id, 'cobranca'); return <small className={'cobranca-marca ' + (e ? 'ok' : 'pendente')}>{e ? 'Cobrado ' + fmtDate(e.enviado_em) : 'Não cobrado'}</small>; })()}</td>
                     <td onClick={(e) => e.stopPropagation()} style={{ whiteSpace: 'nowrap' }}>
                       <button className="icone-btn" title="Carteirinha" onClick={() => setCart(a)}><IdCard size={17} /></button>
                       {a.telefone && <a className="icone-btn" style={{ display: 'inline-grid' }} title="WhatsApp" target="_blank" rel="noreferrer" href={waLink(a.telefone, `Olá, ${a.nome_guerra || a.nome.split(' ')[0]}! Aqui é a ASPRA-MS.`)}><MessageCircle size={17} /></a>}

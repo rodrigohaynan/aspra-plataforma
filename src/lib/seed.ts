@@ -420,6 +420,7 @@ export function seed(): Record<string, unknown[]> {
     parceiros: parceiros(),
     oficios: oficios(),
     modelos: modelos(),
+    mensagens_envios: [{ id: 'me1', associado_id: 'a14', tipo: 'cobranca', referencia: todayIso().slice(0, 7), com_imagem: false, enviado_por: 'Secretaria (exemplo)', enviado_em: diasAtras(2) }],
     usuarios_equipe: usuarios(),
     avisos: avisos(),
     contatos_site: contatos(),

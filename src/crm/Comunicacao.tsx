@@ -1,44 +1,95 @@
 import { useState } from 'react';
-import { Bell, Cake, Check, MessageCircle, Plus, Trash2, Wallet } from 'lucide-react';
+import { Bell, Cake, Check, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash2, Wallet, X } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { fmtDate, fmtTime, isBirthdayToday, maskPhone, waLink } from '../lib/format';
-import { remove, save, useTable } from '../lib/store';
-import type { Associado, Aviso, ContatoSite, Modelo, UsuarioEquipe } from '../lib/types';
+import { compressImage, errMsg, fmtDate, fmtTime, isBirthdayToday, maskPhone, todayIso, waLink } from '../lib/format';
+import { remove, save, uploadImagem, useTable } from '../lib/store';
+import type { Associado, Aviso, ContatoSite, EnvioMensagem, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
 const mesAtual = () => new Date().toLocaleDateString('pt-BR', { month: 'long' });
 const aplicar = (t: string, a: Associado, extra: Record<string, string> = {}) =>
   Object.entries({ nome: a.nome_guerra || a.nome.split(' ')[0], mes: mesAtual(), ...extra }).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), t);
 
+/** Referência do envio: cobrança vale para o mês, aniversário para o dia. */
+export const refEnvio = (tipo: string) => (tipo === 'cobranca' ? todayIso().slice(0, 7) : todayIso());
+/** Último envio de um tipo para o associado na referência atual (mês da cobrança ou dia do aniversário). */
+export const ultimoEnvio = (envios: EnvioMensagem[], associadoId: string, tipo: string) =>
+  envios.filter((e) => e.associado_id === associadoId && e.tipo === tipo && e.referencia === refEnvio(tipo)).sort((x, y) => y.enviado_em.localeCompare(x.enviado_em))[0];
+const quando = (e: EnvioMensagem) => `${fmtDate(e.enviado_em)} às ${fmtTime(e.enviado_em)}${e.enviado_por ? ' · ' + e.enviado_por : ''}`;
+
+/** Compartilha imagem + texto pelo menu do celular (WhatsApp, etc.). Retorna false se o aparelho não permitir. */
+async function compartilharImagem(url: string, texto: string): Promise<boolean> {
+  try {
+    const blob = await (await fetch(url)).blob();
+    const file = new File([blob], 'aspra-ms.' + (blob.type.includes('png') ? 'png' : 'jpg'), { type: blob.type || 'image/jpeg' });
+    if (!navigator.canShare?.({ files: [file] })) return false;
+    await navigator.share({ files: [file], text: texto });
+    return true;
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') return true;
+    return false;
+  }
+}
+
 export function Mensagens({ u }: { u: UsuarioEquipe }) {
   const { rows: assoc } = useTable<Associado>('associados');
   const { rows: modelos } = useTable<Modelo>('modelos');
   const { rows: avisos } = useTable<Aviso>('avisos');
+  const { rows: envios } = useTable<EnvioMensagem>('mensagens_envios');
   const [aba, setAba] = useState<'dia' | 'modelos' | 'avisos'>('dia');
-  const [enviados, setEnviados] = useState<Set<string>>(new Set());
   const [modelo, setModelo] = useState<Partial<Modelo> | null>(null);
   const [aviso, setAviso] = useState<Partial<Aviso> | null>(null);
+  const [verCobrados, setVerCobrados] = useState(false);
   const pode = podeEditar(u, 'mensagens');
-  const m = (t: Modelo['tipo']) => modelos.find((x) => x.tipo === t)?.texto ?? '';
+  const podePago = podeEditar(u, 'associados');
+  const mod = (t: Modelo['tipo']) => modelos.find((x) => x.tipo === t);
   const niver = assoc.filter((a) => isBirthdayToday(a.nascimento) && a.situacao !== 'falecido');
   const atrasados = assoc.filter((a) => a.situacao === 'inadimplente');
-  const marcar = (id: string) => setEnviados((s) => new Set(s).add(id));
+  const aCobrar = atrasados.filter((a) => !ultimoEnvio(envios, a.id, 'cobranca'));
+  const cobrados = atrasados.filter((a) => ultimoEnvio(envios, a.id, 'cobranca'));
 
-  const Linha = ({ a, texto, k }: { a: Associado; texto: string; k: string }) => (
-    <div className="msg-linha">
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <b>{a.graduacao} {a.nome_guerra || a.nome}</b> {a.telefone && <small className="muted">· {maskPhone(a.telefone)}</small>}
-        <br />
-        <small className="muted msg-previa">{texto}</small>
-      </span>
-      {enviados.has(k) ? <span className="tag verde"><Check size={12} /> aberto</span> : (
-        <a className="btn peq primario" href={waLink(a.telefone, texto)} target="_blank" rel="noreferrer" onClick={() => marcar(k)}>
-          <MessageCircle size={14} /> Enviar
-        </a>
-      )}
-    </div>
-  );
+  const registrar = (a: Associado, tipo: string, comImagem: boolean) =>
+    save('mensagens_envios', { associado_id: a.id, tipo, referencia: refEnvio(tipo), com_imagem: comImagem, enviado_por: u.nome, enviado_em: new Date().toISOString() }, u.nome).catch((e) => flash(errMsg(e), true));
+
+  const marcarPago = async (a: Associado) => {
+    if (!confirm(`Confirmar que ${a.nome_guerra || a.nome} pagou? A situação volta para Ativo e ele sai da lista de cobrança.`)) return;
+    try { await save('associados', { id: a.id, situacao: 'ativo' }, u.nome); flash('Pagamento registrado: associado ativo.'); } catch (e) { flash(errMsg(e), true); }
+  };
+
+  const Linha = ({ a, tipo }: { a: Associado; tipo: Modelo['tipo'] }) => {
+    const m = mod(tipo);
+    const texto = aplicar(m?.texto ?? '', a);
+    const ultimo = ultimoEnvio(envios, a.id, tipo);
+    const textoComLink = m?.imagem && !m.imagem.startsWith('data:') ? texto + '\n\n' + m.imagem : texto;
+    const enviar = (ev: React.MouseEvent) => {
+      if (ultimo && !confirm(`${tipo === 'cobranca' ? 'Cobrança' : 'Mensagem'} já enviada em ${quando(ultimo)}. Enviar de novo?`)) { ev.preventDefault(); return; }
+      registrar(a, tipo, false);
+    };
+    const enviarImagem = async () => {
+      if (!m?.imagem) return;
+      if (ultimo && !confirm(`Já enviada em ${quando(ultimo)}. Enviar de novo?`)) return;
+      const ok = await compartilharImagem(m.imagem, texto);
+      if (!ok) { window.open(waLink(a.telefone, textoComLink), '_blank', 'noopener'); flash('Este aparelho não anexa imagem: foi enviado o link da imagem junto com o texto.'); }
+      registrar(a, tipo, true);
+    };
+    return (
+      <div className={'msg-linha' + (ultimo ? ' enviada' : '')}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b>{a.graduacao} {a.nome_guerra || a.nome}</b> {a.telefone && <small className="muted">· {maskPhone(a.telefone)}</small>}
+          {ultimo ? <small className="msg-status ok"><CheckCircle2 size={13} /> Enviada {quando(ultimo)}</small> : <small className="msg-status pendente">Não enviada{tipo === 'cobranca' ? ' neste mês' : ' hoje'}</small>}
+          <small className="muted msg-previa">{texto}</small>
+        </span>
+        <span className="msg-acoes">
+          {m?.imagem && <button className="btn peq" onClick={enviarImagem} title="Enviar com a imagem do modelo"><Share2 size={14} /> Com imagem</button>}
+          <a className={'btn peq ' + (ultimo ? '' : 'primario')} href={waLink(a.telefone, textoComLink)} target="_blank" rel="noreferrer" onClick={enviar}>
+            <MessageCircle size={14} /> {ultimo ? 'Reenviar' : 'Enviar'}
+          </a>
+          {tipo === 'cobranca' && podePago && <button className="btn peq" onClick={() => marcarPago(a)} title="Pagou: volta para Ativo"><CheckCircle2 size={14} /> Pagou</button>}
+        </span>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -53,17 +104,28 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
           <div className="bloco">
             <h2><Cake size={16} style={{ verticalAlign: -2 }} /> Aniversariantes de hoje ({niver.length})</h2>
             <div className="lista-simples">
-              {niver.map((a) => <Linha key={a.id} a={a} k={'n' + a.id} texto={aplicar(m('aniversario'), a)} />)}
+              {niver.map((a) => <Linha key={a.id} a={a} tipo="aniversario" />)}
               {!niver.length && <div className="muted">Nenhum aniversariante hoje.</div>}
             </div>
           </div>
           <div className="bloco">
             <h2><Wallet size={16} style={{ verticalAlign: -2 }} /> Mensalidade em aberto ({atrasados.length})</h2>
-            <div className="lista-simples">
-              {atrasados.map((a) => <Linha key={a.id} a={a} k={'c' + a.id} texto={aplicar(m('cobranca'), a)} />)}
-              {!atrasados.length && <div className="muted">Ninguém em atraso.</div>}
+            <div className="msg-resumo">
+              <span className="tag ouro">{aCobrar.length} a cobrar neste mês</span>
+              <span className="tag verde">{cobrados.length} já cobrado(s)</span>
             </div>
-            <p className="muted peq-txt" style={{ marginBottom: 0 }}>A lista de atrasados vem da situação no cadastro. Na etapa do Financeiro ela passa a sair da conciliação do Econsig e do Pix.</p>
+            <div className="lista-simples">
+              {aCobrar.map((a) => <Linha key={a.id} a={a} tipo="cobranca" />)}
+              {!atrasados.length && <div className="muted">Ninguém em atraso.</div>}
+              {atrasados.length > 0 && !aCobrar.length && <div className="muted">Todos os atrasados já foram cobrados neste mês.</div>}
+            </div>
+            {cobrados.length > 0 && (
+              <>
+                <button className="btn link peq" onClick={() => setVerCobrados(!verCobrados)}>{verCobrados ? 'Ocultar' : 'Ver'} os {cobrados.length} já cobrados neste mês</button>
+                {verCobrados && <div className="lista-simples">{cobrados.map((a) => <Linha key={a.id} a={a} tipo="cobranca" />)}</div>}
+              </>
+            )}
+            <p className="muted peq-txt" style={{ marginBottom: 0 }}>Cada envio fica registrado com data e responsável. Quem pagou: toque em <b>Pagou</b> e ele sai da cobrança.</p>
           </div>
         </div>
       )}
@@ -79,6 +141,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
               <div key={x.id} style={{ cursor: pode ? 'pointer' : 'default' }} onClick={() => pode && setModelo(x)}>
                 <span className="tag">{x.nome}</span>
                 <span className="peq-txt" style={{ flex: 1 }}>{x.texto}</span>
+                {x.imagem && <img className="modelo-mini" src={x.imagem} alt="Imagem do modelo" />}
               </div>
             ))}
           </div>
@@ -114,6 +177,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
               </select>
             </Campo>
             <Campo label="Texto"><textarea value={modelo.texto ?? ''} onChange={(e) => setModelo({ ...modelo, texto: e.target.value })} /></Campo>
+            <ImagemModelo valor={modelo.imagem} onChange={(imagem) => setModelo({ ...modelo, imagem })} />
           </div>
         </Modal>
       )}
@@ -126,6 +190,27 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
         </Modal>
       )}
     </>
+  );
+}
+
+function ImagemModelo({ valor, onChange }: { valor?: string | null; onChange: (v: string | null) => void }) {
+  const [busy, setBusy] = useState(false);
+  const escolher = async (f?: File) => {
+    if (!f) return;
+    setBusy(true);
+    try { onChange(await uploadImagem(await compressImage(f, 1280, 0.82), 'mensagens')); } catch (e) { flash(errMsg(e), true); } finally { setBusy(false); }
+  };
+  return (
+    <Campo label="Imagem (opcional)" dica="Vai junto com o texto: no celular, pelo botão Com imagem; no computador, como link.">
+      {valor ? (
+        <div className="modelo-img">
+          <img src={valor} alt="" />
+          <button type="button" className="btn peq" onClick={() => onChange(null)}><X size={14} /> Remover</button>
+        </div>
+      ) : (
+        <label className="btn peq" style={{ justifySelf: 'start' }}><ImagePlus size={14} /> {busy ? 'Enviando…' : 'Escolher imagem'}<input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => escolher(e.target.files?.[0])} /></label>
+      )}
+    </Campo>
   );
 }
 

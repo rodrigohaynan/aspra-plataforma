@@ -5,7 +5,8 @@ import { podeVer } from '../lib/auth';
 import { aprovaDespesa, lancaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
-import type { Associado, ContatoSite, Evento, Filiacao, UsuarioEquipe } from '../lib/types';
+import type { Associado, ContatoSite, EnvioMensagem, Evento, Filiacao, UsuarioEquipe } from '../lib/types';
+import { ultimoEnvio } from './Comunicacao';
 
 type Comp = { id: string; autor_id: string; titulo: string; inicio: string; local?: string; visibilidade: string; destinatarios: string[]; cancelado: boolean };
 
@@ -20,7 +21,8 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   const { rows: minhas } = useTable<Comp>('agenda_setorial');
   const hoje = todayIso();
   const niver = assoc.filter((a) => isBirthdayToday(a.nascimento) && a.situacao !== 'falecido');
-  const atrasados = assoc.filter((a) => a.situacao === 'inadimplente');
+  const { rows: envios } = useTable<EnvioMensagem>('mensagens_envios', podeVer(u, 'mensagens'));
+  const atrasados = assoc.filter((a) => a.situacao === 'inadimplente' && !ultimoEnvio(envios, a.id, 'cobranca'));
   const filPend = filiacoes.filter((f) => f.status === 'recebida');
   const naoLidas = contatos.filter((c) => !c.lida);
   const despAprovar = aprovaDespesa(u) ? despesas.filter((d) => d.status === 'aguardando') : [];
