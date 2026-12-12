@@ -331,6 +331,24 @@ function operacoes() {
   ];
 }
 
+function implantacao() {
+  // fotos de exemplo desenhadas (não são fotos reais)
+  const foto = (txt: string, c1: string, c2: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="310" font-family="Arial" font-size="40" fill="#fff" text-anchor="middle">${txt}</text></svg>`);
+  const it = (id: string, modulo: string, status: string, dados: Record<string, unknown>, n = 2) => ({ id, modulo, status, dados, criado_por: 'Exemplo', criado_em: diasAtras(n) });
+  return [
+    it('im1', 'aprovacoes', 'aguardando', { tipo: 'Post', canal: 'Instagram', titulo: 'Convite: confraternização de fim de ano', texto: 'Dia 20/12, a partir das 19h, na sede da ASPRA-MS. Traga sua família! #ASPRAsomostodosnós', data: dataFrente(2), imagem: foto('Arte do convite (exemplo)', '#0b5d2e', '#c9a227'), historico: [] }, 1),
+    it('im2', 'aprovacoes', 'aguardando', { tipo: 'Vídeo', canal: 'Instagram', titulo: 'Reels: resultado do recurso no concurso PMMS', texto: 'Vídeo de 40s com o Diretor Jurídico explicando a decisão.', data: dataFrente(1), link: 'https://drive.google.com/', historico: [] }, 1),
+    it('im3', 'aprovacoes', 'aprovado', { tipo: 'Mensagem / comunicado', canal: 'WhatsApp', titulo: 'Comunicado: horário especial da sede', texto: 'Nos dias 24 e 31/12 a sede atende das 8h às 12h.', data: dataFrente(-1), historico: [{ status: 'aprovado', por: 'Presidência (exemplo)', em: diasAtras(1), obs: '' }] }, 3),
+    it('im4', 'convites', 'ativo', { titulo: 'Festa de fim de ano da ASPRA-MS', data: dataFrente(8), hora: '19:00', local: 'Sede da ASPRA-MS', texto: 'Olá, {nome}! A ASPRA-MS convida você e sua família para a {evento}, dia {data} às {hora}, em {local}. Confirme sua presença respondendo esta mensagem.', imagem: foto('Festa de fim de ano', '#0b5d2e', '#1f8a4c'), enviados: { a1: diasAtras(1), a2: diasAtras(1), a3: diasAtras(1), a4: diasAtras(0) }, respostas: { a1: 'sim', a2: 'sim', a3: 'nao' } }, 2),
+    it('im5', 'captacao', 'novo', { nome: 'Rafael Gomes Nunes', graduacao: 'Sd', corporacao: 'PMMS', unidade: '1º BPM', origem: 'Indicação de associado', indicado_por: 'Cb Lima', consentimento: true }, 1),
+    it('im6', 'captacao', 'contato', { nome: 'Priscila Antunes', graduacao: 'Cb', corporacao: 'CBMMS', unidade: '1º GBM', origem: 'Formulário do site', consentimento: true }, 3),
+    it('im7', 'captacao', 'interessado', { nome: 'Diego Ramos Vieira', graduacao: '3º Sgt', corporacao: 'PMMS', unidade: '9º BPM', origem: 'Evento / QR Code', consentimento: true }, 6),
+    it('im8', 'captacao', 'filiado', { nome: 'Fernanda Lopes', graduacao: 'Sd', corporacao: 'PMMS', unidade: 'BPChoque', origem: 'Ex-associado (reativação)', consentimento: true }, 12),
+    it('im9', 'sorteios', 'ativo', { titulo: 'Sorteio da festa de fim de ano', premio: 'Smart TV 50"', valor: 10, quantidade: 100, data: dataFrente(8), chave: 'financeiro@asprams.com.br', cidade: 'Campo Grande', autorizacao: 'Exemplo: SPA/MF nº 0000/2026', numeros: { 7: { nome: 'Sd Cardoso', pago: true, conferido_por: 'Financeiro (exemplo)' }, 13: { nome: 'Cb Lima', pago: true, conferido_por: 'Financeiro (exemplo)' }, 21: { nome: 'ST Barbosa', pago: false }, 42: { nome: 'Sd Vanessa', pago: true, conferido_por: 'Financeiro (exemplo)' } } }, 4),
+    it('im10', 'albuns', 'ativo', { titulo: 'Festa da Garrucha 2026', data: dataFrente(-40), link: 'https://drive.google.com/', fotos: [foto('Foto 1 (exemplo)', '#7a4b1c', '#c9a227'), foto('Foto 2 (exemplo)', '#0b5d2e', '#7a4b1c'), foto('Foto 3 (exemplo)', '#1c4f7a', '#0b5d2e'), foto('Foto 4 (exemplo)', '#c9a227', '#7a1c1c')] }, 40),
+  ];
+}
+
 function folhasEconsig() {
   // resumo da folha Econsig dos últimos 6 meses (valores fictícios)
   return [6, 5, 4, 3, 2, 1, 0].map((n, i) => {
@@ -420,6 +438,7 @@ export function seed(): Record<string, unknown[]> {
     parceiros: parceiros(),
     oficios: oficios(),
     modelos: modelos(),
+    implantacao_itens: implantacao(),
     mensagens_envios: [{ id: 'me1', associado_id: 'a14', tipo: 'cobranca', referencia: todayIso().slice(0, 7), com_imagem: false, enviado_por: 'Secretaria (exemplo)', enviado_em: diasAtras(2) }],
     usuarios_equipe: usuarios(),
     avisos: avisos(),
