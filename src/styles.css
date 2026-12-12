@@ -1632,3 +1632,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 /* logotipos de parceiros: inteiros, sem recorte, sobre fundo branco */
 .parceiro-logo img.arte-logo { object-fit: contain; padding: 10%; background: #fff; }
 .parceiro-logo:has(img.arte-logo) { background: #fff; }
+/* logos ocupam a área toda: altura cheia, laterais na cor da própria logo */
+.parceiro-logo img.arte-logo { padding: 0; object-fit: contain; }
+.parceiro-logo img.arte-logo[style*="255, 255, 255"], .parceiro-logo img.arte-logo[style*="#ffffff"] { object-fit: cover; }
