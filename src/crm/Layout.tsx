@@ -97,7 +97,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <a href={href('/associado')}>
             <IdCard size={18} /> Meu cartão de sócio
           </a>
-          <a href={href('/')} target="_blank" rel="noreferrer">
+          <a href="/#/" target="_blank" rel="noreferrer">
             <Globe size={18} /> Ver o site <ExternalLink size={13} style={{ marginLeft: 'auto' }} />
           </a>
         </nav>

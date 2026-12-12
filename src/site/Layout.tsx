@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, IdCard, Instagram, Facebook, Lock, Mail, MapPin, Menu, MessageCircle, Clock, Scale, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
+import { SIMULACAO } from '../lib/preview';
 
 const ITENS = [
   ['/', 'Início'],
@@ -41,6 +42,11 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
           </span>
         </div>
       </div>
+      {SIMULACAO && (
+        <div className="aviso-simulacao-site">
+          Você está vendo o site com <b>dados de exemplo</b> (modo demonstração). <a href="/#/">Ver o site real</a>
+        </div>
+      )}
       <header className="cabecalho">
         <div className="cont">
           <Marca />

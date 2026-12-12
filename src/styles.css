@@ -1635,3 +1635,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 /* logos ocupam a área toda: altura cheia, laterais na cor da própria logo */
 .parceiro-logo img.arte-logo { padding: 0; object-fit: contain; }
 .parceiro-logo img.arte-logo[style*="255, 255, 255"], .parceiro-logo img.arte-logo[style*="#ffffff"] { object-fit: cover; }
+.aviso-simulacao-site { background: #fff4c7; color: #6d5200; text-align: center; font-size: 13px; padding: 8px 12px; border-bottom: 1px solid #ecd98a; }
+.aviso-simulacao-site a { color: #0a5a2b; font-weight: 800; margin-left: 6px; }
