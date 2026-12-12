@@ -13,7 +13,7 @@ const ARTES = {
   'eco-park': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyZ8ueMHUCWLESMT0V9GenP8raVjogXxGj3Fjm8Ne6-8tKmgL-knDZltnl&s=10',
   'clinica-odontologica-nacional': '2026/01/598794070_18379798639152848_7351107245927363396_n.jpg',
   'martinica': '2025/11/ASPRA-PARCEIRA-MARTINICA-site-scaled.png',
-  'minha-lavanderia': '2025/11/PARCEIRO-MINHA-LAVANDERIA-scaled.png',
+  'minha-lavanderia': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROliHCT0ehnlx_gS8BtBkhPXq_epN1gsnudBh8mUNNIrKiSFZnb1ubR6Kw&s=10',
   'maranatha-pet-shop': '2025/11/maranatha.jpeg',
   'escola-amarelinha': '2025/11/yellow.jpeg',
   'a-banca': '2025/11/abanca.jpeg',
