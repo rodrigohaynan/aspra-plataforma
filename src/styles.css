@@ -1560,3 +1560,12 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .perfil-teste-btn>span{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 @media(max-width:640px){.perfis-teste-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.perfis-teste-grade .perfil-teste-btn{font-size:12px;padding:10px 7px;min-height:60px}}
 @media(max-width:340px){.perfis-teste-grade{grid-template-columns:minmax(0,1fr)}}
+
+/* enquadramento das fotos de notícias */
+.capa img { object-position: center 30%; }
+/* na página da notícia a foto aparece inteira, sem cortes */
+.artigo .capa { aspect-ratio: auto !important; background: #0b2a17; display: flex; justify-content: center; }
+.artigo .capa img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.noticia-capa-previa img { object-fit: contain; }
+.artigo .capa:has(.capa-padrao) { aspect-ratio: 16 / 9 !important; display: block; }
+.artigo .capa .capa-padrao img { width: auto; height: auto; max-height: none; }
