@@ -359,3 +359,31 @@ export async function atualizarMeusDados(id:string,dados:Partial<MeusDadosPessoa
  emit('associados');
  return data as MeusDadosPessoais;
 }
+
+/* ---------- conteúdo público real também no modo demonstração ----------
+   Na simulação (?simular=...) o painel usa dados fictícios, mas o site público
+   (notícias, parceiros, agenda) continua mostrando o conteúdo real, só leitura. */
+const publicoReal = SIMULACAO && Boolean(url && key && !url.includes('SEU-PROJETO'));
+const supabasePublico: SupabaseClient | null = publicoReal
+  ? createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'sb-aspra-publico' } })
+  : null;
+const cachePublico = new Map<string, Promise<unknown[]>>();
+export function usePublico<T>(t: 'noticias' | 'parceiros' | 'eventos') {
+  if (!publicoReal) return useTable<T>(t); // eslint-disable-line react-hooks/rules-of-hooks
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const [estado, setEstado] = useState<{ rows: T[]; loading: boolean; error?: string }>({ rows: [], loading: true });
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useEffect(() => {
+    let vivo = true;
+    let p = cachePublico.get(t);
+    if (!p) {
+      p = Promise.resolve(supabasePublico!.from(t).select('*')).then(({ data, error }) => { if (error) throw error; return data ?? []; });
+      cachePublico.set(t, p);
+      p.catch(() => cachePublico.delete(t));
+    }
+    p.then((rows) => vivo && setEstado({ rows: rows as T[], loading: false }))
+      .catch((e) => vivo && setEstado({ rows: [], loading: false, error: String(e?.message ?? e) }));
+    return () => { vivo = false; };
+  }, [t]);
+  return { ...estado, reload: () => undefined };
+}

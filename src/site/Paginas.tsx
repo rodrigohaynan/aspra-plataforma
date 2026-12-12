@@ -5,7 +5,7 @@ import { JURIDICO_URL, ORG, SITE_URL } from '../lib/config';
 import { arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
-import { insertPublic, useTable } from '../lib/store';
+import { insertPublic, usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
 import { PaginaTopo } from './Layout';
 import { COMPOSICAO_INSTITUCIONAL } from '../lib/diretoria';
@@ -231,14 +231,14 @@ export function BeneficiosPage() {
 }
 
 export function ParceiroPage({id}: {id: string}) {
-  const {rows,loading}=useTable<Parceiro>('parceiros');
+  const {rows,loading}=usePublico<Parceiro>('parceiros');
   const p=rows.find(x=>x.id===id&&x.ativo);
   return <><PaginaTopo kicker="Parceiros" titulo={p?.nome||'Clube de vantagens ASPRA-MS'} texto={p?.desconto||'Benefícios para associados'}/>
     <section className="secao"><div className="cont"><a className="btn" href={href('/parceiros')}>Todos os parceiros</a>
     {loading?<Vazio>Carregando…</Vazio>:p?<div style={{maxWidth:480,margin:'18px auto'}}><ParceiroCard key={p.id} p={p} abrirInicial/></div>:<Vazio>Parceiro não encontrado ou indisponível.</Vazio>}</div></section></>;
 }
 export function ParceirosPage() {
-  const { rows, loading } = useTable<Parceiro>('parceiros');
+  const { rows, loading } = usePublico<Parceiro>('parceiros');
   const ativos = rows.filter((p) => p.ativo);
   const cats = [...new Set(ativos.map((p) => p.categoria))];
   const [cat, setCat] = useState('');
@@ -272,7 +272,7 @@ export function ParceirosPage() {
 }
 
 export function AgendaPage() {
-  const { rows, loading } = useTable<Evento>('eventos');
+  const { rows, loading } = usePublico<Evento>('eventos');
   const lista = rows
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio));

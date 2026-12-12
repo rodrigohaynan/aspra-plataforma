@@ -4,14 +4,14 @@ import { Capa, flash, Vazio } from '../components/ui';
 import { SITE_URL } from '../lib/config';
 import { fmtDate, fmtDateLong } from '../lib/format';
 import { href } from '../lib/router';
-import { useTable } from '../lib/store';
+import { usePublico } from '../lib/store';
 import { CATEGORIAS_NOTICIA, type Noticia } from '../lib/types';
 import { PaginaTopo } from './Layout';
 
 export const linkNoticia = (n: Pick<Noticia, 'slug'>) => new URL('/noticias/' + encodeURIComponent(n.slug), SITE_URL).href;
 
 export function usePublicadas() {
-  const { rows, loading } = useTable<Noticia>('noticias');
+  const { rows, loading } = usePublico<Noticia>('noticias');
   const pub = useMemo(
     () =>
       rows

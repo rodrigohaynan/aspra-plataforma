@@ -13,7 +13,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Estado inicial das animações é aplicado pelo GSAP (nunca esconder conteúdo só com CSS): se o JS falhar, tudo continua visível.
 - Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
-- Números da faixa animada: `NUMEROS_SITE` em `src/lib/config.ts` (associados, ano de fundação; convênios = 0 conta os parceiros ativos).
+- A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
 - Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
 
 ## Regras gerais

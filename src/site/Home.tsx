@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, Users } from 'lucide-react';
-import { BRASAO_GRANDE, JURIDICO_URL, NUMEROS_SITE, ORG } from '../lib/config';
+import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { CarteiraGirando } from './CarteiraGirando';
 import { href } from '../lib/router';
-import { useTable } from '../lib/store';
+import { usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
 import { NoticiaCard, usePublicadas } from './Noticias';
 import { EventoItem, ParceiroCard } from './Paginas';
@@ -11,9 +11,8 @@ import { EventoItem, ParceiroCard } from './Paginas';
 export function Home() {
   const [fotoPronta, setFotoPronta] = useState(false);
   const { noticias } = usePublicadas();
-  const { rows: parceiros } = useTable<Parceiro>('parceiros');
-  const { rows: eventos } = useTable<Evento>('eventos');
-  const convenios = NUMEROS_SITE.convenios || parceiros.filter((p) => p.ativo).length;
+  const { rows: parceiros } = usePublico<Parceiro>('parceiros');
+  const { rows: eventos } = usePublico<Evento>('eventos');
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -52,18 +51,6 @@ export function Home() {
           </div>
         </div>
         {fotoPronta && <small className="hero-foto-legenda">Imagem ilustrativa</small>}
-      </section>
-
-      <section className="numeros" aria-label="ASPRA-MS em números">
-        <div className="cont numeros-grade">
-          <div className="numeros-selo">
-            <span className="selo-img"><span className="selo-brilho" aria-hidden="true" /><img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS" width={92} height={92} /></span>
-            <p className="hero-lema" aria-label="União e Justiça">{['UNIÃO E', 'JUSTIÇA'].map((linha) => <span key={linha} className="lema-linha" aria-hidden="true">{linha.split('').map((c, i) => <span key={i}>{c === ' ' ? '\u00a0' : c}</span>)}</span>)}</p>
-          </div>
-          <div className="numeros-item"><b className="numeros-valor" data-alvo={NUMEROS_SITE.associados} data-prefixo="+">+{NUMEROS_SITE.associados}</b><span>associados</span></div>
-          <div className="numeros-item"><b className="numeros-valor" data-alvo={new Date().getFullYear() - NUMEROS_SITE.fundacao}>{new Date().getFullYear() - NUMEROS_SITE.fundacao}</b><span>anos de história</span></div>
-          <div className="numeros-item"><b className="numeros-valor" data-alvo={convenios}>{convenios}</b><span>convênios com descontos</span></div>
-        </div>
       </section>
 
       <section className="secao">
