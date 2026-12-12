@@ -18,10 +18,10 @@ const ARTES: [string, string][] = [
 ];
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /** Imagens que são logotipo: aparecem inteiras, sobre fundo branco (sem recorte). */
-const LOGOS = new Set(['tenis-clube', 'wellhub', 'eco-park']);
+const LOGOS = new Set(['tenis-clube', 'wellhub', 'eco-park', 'escola-amarelinha']);
 export const arteEhLogo = (src?: string) => !!src && [...LOGOS].some((l) => src.endsWith(`/${l}.webp`));
 /** Cor de fundo igual à da própria logo, para a imagem ocupar o card inteiro sem cortar nada. */
-const FUNDO: Record<string, string> = { wellhub: '#e3355c', 'eco-park': '#fdec8c', 'tenis-clube': '#ffffff' };
+const FUNDO: Record<string, string> = { wellhub: '#e3355c', 'eco-park': '#fdec8c', 'tenis-clube': '#ffffff', 'escola-amarelinha': '#ffffff' };
 export const fundoLogo = (src?: string) => (src ? FUNDO[src.split('/').pop()!.replace('.webp', '')] : undefined);
 export function artePadraoParceiro(nome: string): string | undefined {
   const n = ' ' + norm(nome) + ' ';

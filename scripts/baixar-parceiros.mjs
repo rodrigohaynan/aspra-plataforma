@@ -15,7 +15,7 @@ const ARTES = {
   'martinica': '2025/11/ASPRA-PARCEIRA-MARTINICA-site-scaled.png',
   'minha-lavanderia': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROliHCT0ehnlx_gS8BtBkhPXq_epN1gsnudBh8mUNNIrKiSFZnb1ubR6Kw&s=10',
   'maranatha-pet-shop': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFLA1Oy7cBQMiMD5KCLCrAnUUm_UMzRX0JQHjd4rh0tQ&s',
-  'escola-amarelinha': '2025/11/yellow.jpeg',
+  // escola-amarelinha: imagem fixa no repositório (public/artes-parceiros)
   'a-banca': '2025/11/abanca.jpeg',
   'oticas-mais-visao': '2025/11/otica.jpeg',
 };
