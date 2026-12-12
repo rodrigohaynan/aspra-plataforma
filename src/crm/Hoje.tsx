@@ -1,4 +1,4 @@
-import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, UserPlus, Wallet } from 'lucide-react';
+import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
 import { podeVer } from '../lib/auth';
@@ -17,6 +17,8 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes', podeVer(u, 'filiacoes'));
   const { rows: contatos } = useTable<ContatoSite>('contatos_site', podeVer(u, 'contatos'));
   const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
+  const aprovaMidia = u.admin || ['presidencia', 'secretaria'].includes(u.setor);
+  const { rows: midias } = useTable<{ status: string }>('aprovacoes_midia', aprovaMidia);
   const { rows: eventos } = useTable<Evento>('eventos', podeVer(u, 'agenda'));
   const { rows: minhas } = useTable<Comp>('agenda_setorial');
   const hoje = todayIso();
@@ -37,6 +39,7 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   if (podeVer(u, 'filiacoes')) cards.push({ ic: <UserPlus size={20} />, n: filPend.length, titulo: 'Filiações para aprovar', link: '/painel/filiacoes', alerta: filPend.length > 0 });
   if (podeVer(u, 'mensagens')) cards.push({ ic: <Wallet size={20} />, n: atrasados.length, titulo: 'Mensalidades para cobrar', link: '/painel/mensagens', alerta: atrasados.length > 0 });
   if (podeVer(u, 'contatos')) cards.push({ ic: <Inbox size={20} />, n: naoLidas.length, titulo: 'Fale conosco sem resposta', link: '/painel/contatos', alerta: naoLidas.length > 0 });
+  if (aprovaMidia) { const n = midias.filter((m) => m.status === 'aguardando').length; cards.push({ ic: <ShieldCheck size={20} />, n, titulo: 'Mídias para aprovar', link: '/painel/aprovacoes', alerta: n > 0 }); }
   if (aprovaDespesa(u)) cards.push({ ic: <Receipt size={20} />, n: despAprovar.length, titulo: 'Despesas para aprovar', link: '/painel/despesas', alerta: despAprovar.length > 0 });
   if (aprovaDespesa(u)) cards.push({ ic: <AlertCircle size={20} />, n: despVencidas.length, titulo: 'Contas vencendo ou vencidas', link: '/painel/despesas', alerta: despVencidas.length > 0 });
   if (despCorrigir.length) cards.push({ ic: <Receipt size={20} />, n: despCorrigir.length, titulo: 'Despesas recusadas para corrigir', link: '/painel/despesas', alerta: true });

@@ -9,16 +9,17 @@ import { Barra } from './Layout';
 
 /* ---------------- acesso ---------------- */
 export type ModImpl = 'captacao' | 'convites' | 'sorteios' | 'aprovacoes' | 'albuns';
-export const veImplantacao = (u: UsuarioEquipe) => u.admin || ['presidencia', 'vice', 'secretaria', 'comunicacao'].includes(u.setor);
-const veModulo = (u: UsuarioEquipe, m: ModImpl) => u.admin || ['presidencia', 'vice', 'secretaria'].includes(u.setor) || (m === 'aprovacoes' && u.setor === 'comunicacao');
+export const veImplantacao = (u: UsuarioEquipe) => u.admin || ['presidencia', 'vice', 'secretaria'].includes(u.setor);
+/** Aprovação de mídia: Comunicação e demais enviam; Presidência e Secretaria aprovam. */
+export const veAprovacoes = (u: UsuarioEquipe) => u.admin || ['presidencia', 'vice', 'secretaria', 'comunicacao'].includes(u.setor);
+const veModulo = (u: UsuarioEquipe, _m: ModImpl) => veImplantacao(u);
 const aprova = (u: UsuarioEquipe) => u.admin || ['presidencia', 'secretaria'].includes(u.setor);
 
 export interface ItemImpl { id: string; modulo: ModImpl; dados: Record<string, any>; status: string; criado_por?: string | null; criado_em: string }
-const salvar = (u: UsuarioEquipe, it: Partial<ItemImpl>) => save('implantacao_itens', { ...it, criado_por: it.criado_por ?? u.nome, criado_em: it.criado_em ?? new Date().toISOString() }, u.nome);
+const salvar = (u: UsuarioEquipe, it: Partial<ItemImpl>) => save(it.modulo === 'aprovacoes' ? 'aprovacoes_midia' : 'implantacao_itens', { ...it, criado_por: it.criado_por ?? u.nome, criado_em: it.criado_em ?? new Date().toISOString() }, u.nome);
 const nomeCurto = (a: Associado) => a.nome_guerra || a.nome.split(' ')[0];
 
 const ABAS: { id: ModImpl; nome: string; ic: ReactNode }[] = [
-  { id: 'aprovacoes', nome: 'Aprovação de mídia', ic: <ShieldCheck size={15} /> },
   { id: 'convites', nome: 'Convites', ic: <Mail size={15} /> },
   { id: 'captacao', nome: 'Captação', ic: <UserPlus size={15} /> },
   { id: 'sorteios', nome: 'Sorteios', ic: <Ticket size={15} /> },
@@ -27,10 +28,9 @@ const ABAS: { id: ModImpl; nome: string; ic: ReactNode }[] = [
 
 export function Implantacao({ u }: { u: UsuarioEquipe }) {
   const abas = ABAS.filter((a) => veModulo(u, a.id));
-  const [aba, setAba] = useState<ModImpl>(abas[0]?.id ?? 'aprovacoes');
+  const [aba, setAba] = useState<ModImpl>(abas[0]?.id ?? 'convites');
   const { rows, loading } = useTable<ItemImpl>('implantacao_itens');
   const doModulo = (m: ModImpl) => rows.filter((r) => r.modulo === m).sort((a, b) => b.criado_em.localeCompare(a.criado_em));
-  const pend = rows.filter((r) => r.modulo === 'aprovacoes' && r.status === 'aguardando').length;
   return (
     <>
       <Barra titulo="Futuras implantações" sub="Prévia de módulos adicionais para uma próxima etapa da plataforma." />
@@ -38,13 +38,12 @@ export function Implantacao({ u }: { u: UsuarioEquipe }) {
       <div className="seg impl-abas">
         {abas.map((a) => (
           <button key={a.id} className={aba === a.id ? 'ativo' : ''} onClick={() => setAba(a.id)}>
-            {a.ic} {a.nome}{a.id === 'aprovacoes' && pend > 0 && <b className="btn-contador">{pend}</b>}
+            {a.ic} {a.nome}
           </button>
         ))}
       </div>
       {loading ? <p className="muted">Carregando…</p> : (
         <>
-          {aba === 'aprovacoes' && <Aprovacoes u={u} itens={doModulo('aprovacoes')} />}
           {aba === 'convites' && <Convites u={u} itens={doModulo('convites')} />}
           {aba === 'captacao' && <Captacao u={u} itens={doModulo('captacao')} />}
           {aba === 'sorteios' && <Sorteios u={u} itens={doModulo('sorteios')} />}
@@ -55,7 +54,18 @@ export function Implantacao({ u }: { u: UsuarioEquipe }) {
   );
 }
 
-/* =================== 1. APROVAÇÃO DE MÍDIA =================== */
+/* =================== APROVAÇÃO DE MÍDIA (módulo em uso) =================== */
+export function AprovacoesMidia({ u }: { u: UsuarioEquipe }) {
+  const { rows, loading } = useTable<ItemImpl>('aprovacoes_midia');
+  const itens = rows.map((r) => ({ ...r, modulo: 'aprovacoes' as ModImpl })).sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  return (
+    <>
+      <Barra titulo="Aprovação de mídia" sub="Posts, stories, vídeos, mensagens e anúncios passam pela Presidência ou pela Secretaria antes de publicar." />
+      {loading ? <p className="muted">Carregando…</p> : <Aprovacoes u={u} itens={itens} />}
+    </>
+  );
+}
+
 const TIPOS_MIDIA = ['Post', 'Story', 'Vídeo', 'Reels', 'Mensagem / comunicado', 'Anúncio / lead'];
 const ST_APROV: Record<string, [string, string]> = { aguardando: ['Aguardando', 'ouro'], aprovado: ['Aprovado', 'verde'], ajustes: ['Pedir ajustes', 'laranja'], recusado: ['Recusado', 'vermelho'] };
 

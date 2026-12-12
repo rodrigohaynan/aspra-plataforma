@@ -37,7 +37,8 @@ export type Tabela =
   | 'fornecedores'
   | 'financeiro_relatorios'
   | 'mensagens_envios'
-  | 'implantacao_itens';
+  | 'implantacao_itens'
+  | 'aprovacoes_midia';
 
 type Row = { id: string } & Record<string, unknown>;
 
