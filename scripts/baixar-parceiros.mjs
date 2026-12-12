@@ -5,9 +5,12 @@ import { mkdir, access, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const BASE = 'https://asprams.com.br/wp-content/uploads/';
+// endereço completo (https://...) ou caminho dentro de wp-content/uploads do site antigo
 const ARTES = {
-  'colegio-resultados': '2025/11/PARCEIRO-COLEGIO-RESULTADOS-2-1-scaled.png',
-  'tenis-clube': '2026/04/PROMOCAO-PRACAS-PMMS-FEED.png',
+  'colegio-resultados': 'https://s2-g1.glbimg.com/RVIWHPH5M1a87MlrIHbCdmLWQUQ=/0x0:3992x2992/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2021/1/y/GzVxdHTuCbFykmIBfirA/5.jpg',
+  'tenis-clube': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeFXNNS2vn0jH2MVRr5LHCN9PncGba3tYDqu4Fs1_9Kg&s=10',
+  'wellhub': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5SEY330uyDvk0KVAxC6MIauThJjOTvfJLx-2OPrm6nQ&s=10',
+  'eco-park': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyZ8ueMHUCWLESMT0V9GenP8raVjogXxGj3Fjm8Ne6-8tKmgL-knDZltnl&s=10',
   'clinica-odontologica-nacional': '2026/01/598794070_18379798639152848_7351107245927363396_n.jpg',
   'martinica': '2025/11/ASPRA-PARCEIRA-MARTINICA-site-scaled.png',
   'minha-lavanderia': '2025/11/PARCEIRO-MINHA-LAVANDERIA-scaled.png',
@@ -24,7 +27,7 @@ for (const [nome, caminho] of Object.entries(ARTES)) {
   const arquivo = new URL(nome + '.webp', DEST);
   try { await access(arquivo); ok++; continue; } catch { /* ainda não existe */ }
   try {
-    const r = await fetch(BASE + caminho, { signal: AbortSignal.timeout(20000) });
+    const r = await fetch(caminho.startsWith('http') ? caminho : BASE + caminho, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Mozilla/5.0 (build ASPRA-MS)' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const buf = Buffer.from(await r.arrayBuffer());
     const webp = await sharp(buf).resize({ width: 720, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();

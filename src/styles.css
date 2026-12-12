@@ -1629,3 +1629,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rifa-num { font-size: 11px; border-radius: 6px; }
   .rifa-pix img { width: 140px; height: 140px; }
 }
+/* logotipos de parceiros: inteiros, sem recorte, sobre fundo branco */
+.parceiro-logo img.arte-logo { object-fit: contain; padding: 10%; background: #fff; }
+.parceiro-logo:has(img.arte-logo) { background: #fff; }
