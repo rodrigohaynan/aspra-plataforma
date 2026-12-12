@@ -17,7 +17,7 @@ const ARTES = {
   'maranatha-pet-shop': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFLA1Oy7cBQMiMD5KCLCrAnUUm_UMzRX0JQHjd4rh0tQ&s',
   // escola-amarelinha: imagem fixa no repositório (public/artes-parceiros)
   'a-banca': '2025/11/abanca.jpeg',
-  'oticas-mais-visao': '2025/11/otica.jpeg',
+  'oticas-mais-visao': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfLSNii8Z1G0aSSQgvFXnHuZQaaM3fP9WKliszQfF2gQ&s=10',
 };
 const DEST = new URL('../public/artes-parceiros/', import.meta.url);
 await mkdir(DEST, { recursive: true });
