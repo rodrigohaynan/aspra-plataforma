@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, Users } from 'lucide-react';
-import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
+import { BRASAO_GRANDE, JURIDICO_URL, NUMEROS_SITE, ORG } from '../lib/config';
+import { CarteiraGirando } from './CarteiraGirando';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
@@ -12,6 +13,7 @@ export function Home() {
   const { noticias } = usePublicadas();
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
   const { rows: eventos } = useTable<Evento>('eventos');
+  const convenios = NUMEROS_SITE.convenios || parceiros.filter((p) => p.ativo).length;
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -32,7 +34,7 @@ export function Home() {
               benefícios e presença onde as decisões são tomadas.
             </p>
             <div className="linha">
-              <a className="btn ouro grande" href={href('/filiacao')}>
+              <a className="btn ouro grande btn-destaque" href={href('/filiacao')}>
                 Quero me associar <ArrowRight size={18} />
               </a>
               <a className="btn contorno-claro grande" href={href('/associado')}>
@@ -50,6 +52,18 @@ export function Home() {
           </div>
         </div>
         {fotoPronta && <small className="hero-foto-legenda">Imagem ilustrativa</small>}
+      </section>
+
+      <section className="numeros" aria-label="ASPRA-MS em números">
+        <div className="cont numeros-grade">
+          <div className="numeros-selo">
+            <span className="selo-img"><span className="selo-brilho" aria-hidden="true" /><img src={BRASAO_GRANDE} alt="Brasão ASPRA-MS" width={92} height={92} /></span>
+            <p className="hero-lema" aria-label="União e Justiça">{['UNIÃO E', 'JUSTIÇA'].map((linha) => <span key={linha} className="lema-linha" aria-hidden="true">{linha.split('').map((c, i) => <span key={i}>{c === ' ' ? '\u00a0' : c}</span>)}</span>)}</p>
+          </div>
+          <div className="numeros-item"><b className="numeros-valor" data-alvo={NUMEROS_SITE.associados} data-prefixo="+">+{NUMEROS_SITE.associados}</b><span>associados</span></div>
+          <div className="numeros-item"><b className="numeros-valor" data-alvo={new Date().getFullYear() - NUMEROS_SITE.fundacao}>{new Date().getFullYear() - NUMEROS_SITE.fundacao}</b><span>anos de história</span></div>
+          <div className="numeros-item"><b className="numeros-valor" data-alvo={convenios}>{convenios}</b><span>convênios com descontos</span></div>
+        </div>
       </section>
 
       <section className="secao">
@@ -88,6 +102,19 @@ export function Home() {
             <Servico ic={<IdCard />} t="Carteirinha digital" d="No celular, com QR Code para validar a situação em parceiros e eventos." link={href('/associado')} />
             <Servico ic={<Users />} t="Dependentes inclusos" d="Cônjuge e filhos aproveitam os benefícios dos parceiros conveniados." link={href('/beneficios')} />
           </div>
+        </div>
+      </section>
+
+      <section className="secao carteira-secao">
+        <div className="cont carteira-layout">
+          <div className="carteira-texto">
+            <div className="kicker">Carteirinha digital</div>
+            <h2>Sua carteirinha no celular</h2>
+            <p>Na frente, sua foto e seus dados. No QR Code, a confirmação de sócio ativo que o parceiro lê na hora para liberar o desconto.</p>
+            <ul className="hero-checks escuro"><li>✔ Sem plástico e sem fila</li><li>✔ Validação em tempo real</li><li>✔ Vale para você e seus dependentes nos parceiros</li></ul>
+            <a className="btn ouro grande btn-destaque" href={href('/filiacao')}>Quero a minha <ArrowRight size={18} /></a>
+          </div>
+          <CarteiraGirando />
         </div>
       </section>
 
@@ -134,7 +161,7 @@ export function Home() {
               <h2>Ainda não é associado?</h2>
               <p>Filie-se em 4 passos, pelo celular. Mensalidade por desconto em folha (Econsig).</p>
             </div>
-            <a className="btn ouro grande" href={href('/filiacao')}>
+            <a className="btn ouro grande btn-destaque" href={href('/filiacao')}>
               Associe-se agora <ArrowRight size={18} />
             </a>
           </div>

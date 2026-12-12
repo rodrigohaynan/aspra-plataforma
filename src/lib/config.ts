@@ -31,3 +31,11 @@ export const SITE_URL: string =
 export const BRASAO = '/brand/brasao-contorno-256.png';
 export const BRASAO_GRANDE = '/brand/brasao-contorno-512.png';
 export const BRASAO_ARTE = '/brand/brasao-contorno-1024.png';
+
+/** Números da faixa animada do site. Atualize aqui (ou peça para atualizar) quando mudarem.
+ *  convenios = 0 conta automaticamente os parceiros ativos cadastrados. */
+export const NUMEROS_SITE = {
+  associados: 330, // associados ativos (aproximado: confirmar com a Secretaria)
+  fundacao: 1996, // 8 de maio de 1996
+  convenios: 0,
+};

@@ -71,6 +71,11 @@ function Assinatura({ onChange }: { onChange: (valor: string) => void }) {
 }
 
 export function FiliacaoPage() {
+  // rolagem suave até o formulário (respeita quem prefere menos movimento)
+  useEffect(() => {
+    const t = window.setTimeout(() => document.querySelector('.filiacao-secao')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 80);
+    return () => window.clearTimeout(t);
+  }, []);
   const [passo, setPasso] = useState(0);
   const [f, setF] = useState<F>(VAZIO);
   const [erro, setErro] = useState('');

@@ -1,0 +1,26 @@
+# Plataforma ASPRA-MS: orientações para quem altera o código
+
+Site público + painel de gestão (CRM) + Área do Associado da Associação de Praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul.
+React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos) e Netlify (publicação automática a cada push na `main`).
+
+## Identidade visual (não mudar)
+- Verde institucional `#06401f` (e tons próximos), dourado/ouro e o **brasão oficial** (`public/brand/brasao-contorno-*.png`, com contorno branco fino).
+- Nome por extenso: "Associação de Praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul". Lema: **União e Justiça**.
+
+## Movimento no site público (GSAP + ScrollTrigger, gratuito)
+- Código em `src/site/animacoes.ts`, ligado só no `SiteLayout` (páginas públicas).
+- **Não** animar o painel (`src/crm`), a Área do Associado, o login nem mexer em dados.
+- Estado inicial das animações é aplicado pelo GSAP (nunca esconder conteúdo só com CSS): se o JS falhar, tudo continua visível.
+- Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
+- Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
+- Números da faixa animada: `NUMEROS_SITE` em `src/lib/config.ts` (associados, ano de fundação; convênios = 0 conta os parceiros ativos).
+- Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
+
+## Regras gerais
+- Não contratar nem instalar nada pago sem autorização do Rodrigo.
+- Usar o mínimo do Supabase (cache de leitura em `store.ts`, imagens reduzidas, nada de consultas desnecessárias).
+- Imagens: WebP/JPEG reduzidos e `loading="lazy"` fora do topo.
+- Testar no desktop (1440px) e no celular (390px), sem erros no console, antes de publicar.
+- Antes de mudanças grandes, criar branch de backup (ex.: `backup-antes-animacoes`).
+- Migrações novas ficam em `supabase/migrations/` e precisam ser aplicadas no Supabase; `20261212170000_implantacao_diretoria.sql` é de **futuras implantações** (não aplicar até a contratação).
+- Commits com autor `rodrigohaynan <rodrigo_haynan@hotmail.com>`.

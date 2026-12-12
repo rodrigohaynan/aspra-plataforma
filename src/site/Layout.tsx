@@ -3,6 +3,7 @@ import { ChevronDown, IdCard, Instagram, Facebook, Lock, Mail, MapPin, Menu, Mes
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { href } from '../lib/router';
 import { SIMULACAO } from '../lib/preview';
+import { useAnimacoesSite } from './animacoes';
 
 const ITENS = [
   ['/', 'Início'],
@@ -15,6 +16,7 @@ const ITENS = [
 ] as const;
 
 export function SiteLayout({ path, children }: { path: string; children: ReactNode }) {
+  useAnimacoesSite(path);
   const [menu, setMenu] = useState(false);
   const [entrar, setEntrar] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -92,7 +94,7 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
                 </div>
               )}
             </div>
-            <a className="btn primario" href={href('/filiacao')} style={{ color: '#fff', boxShadow: 'none', borderRadius: 10 }}>
+            <a className="btn primario btn-destaque" href={href('/filiacao')} style={{ color: '#fff', borderRadius: 10 }}>
               Associe-se
             </a>
           </nav>

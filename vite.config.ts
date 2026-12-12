@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: { xlsx: ['xlsx'], supabase: ['@supabase/supabase-js'], react: ['react', 'react-dom'] },
+        manualChunks: { gsap: ['gsap', 'gsap/ScrollTrigger'], xlsx: ['xlsx'], supabase: ['@supabase/supabase-js'], react: ['react', 'react-dom'] },
       },
     },
   },

@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/montserrat": "^5.3.1",
     "@supabase/supabase-js": "^2.57.0",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
