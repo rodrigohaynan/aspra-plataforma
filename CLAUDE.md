@@ -18,7 +18,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
-- Prioridade: imagem enviada pelo painel (Storage do Supabase) > arte definida aqui > logo antiga do cadastro.
+- Prioridade: arte definida em `parceirosArtes.ts` > imagem do cadastro (painel ou antiga). Se a arte falhar ao carregar, usa a do cadastro. Para um parceiro usar a imagem do painel, tirar ele da lista `ARTES`.
 
 ## Regras gerais
 - Não contratar nem instalar nada pago sem autorização do Rodrigo.

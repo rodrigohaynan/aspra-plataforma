@@ -24,12 +24,14 @@ export const linkParceiroPublico = (p: Pick<Parceiro, 'id'>) => new URL('/parcei
 export function ParceiroCard({ p, abrirInicial = false }: { p: Parceiro; abrirInicial?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [aberto, setAberto] = useState(false);
-  const [logoFalhou, setLogoFalhou] = useState(false);
-  useEffect(() => { setLogoFalhou(false); }, [p.logo]);
-  // imagem enviada pelo painel (Storage do Supabase) tem prioridade; logos antigas (site anterior) dão lugar às artes novas
-  const logoDoPainel = !!p.logo && /\.supabase\.co\/storage\//.test(p.logo);
-  const arte = logoDoPainel ? undefined : artePadraoParceiro(p.nome);
-  const logo = !logoFalhou ? arte || p.logo : undefined;
+  // artes definidas em parceirosArtes.ts sempre vencem; se a arte falhar, cai para a imagem do cadastro
+  const arteDefinida = artePadraoParceiro(p.nome);
+  const [falhas, setFalhas] = useState(0);
+  useEffect(() => { setFalhas(0); }, [p.logo, arteDefinida]);
+  const fontes = [arteDefinida, p.logo].filter(Boolean) as string[];
+  const logo = fontes[falhas];
+  const arte = logo && logo === arteDefinida ? arteDefinida : undefined;
+  const setLogoFalhou = (_: boolean) => setFalhas((n) => n + 1);
   const site = linkParceiro(p.site) || (p.site && /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(p.site.trim()) ? linkParceiro('https://' + p.site.trim()) : undefined);
   const telefone = p.telefone?.replace(/\D/g, '');
   const fechar = () => dialog.current?.close();
