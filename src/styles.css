@@ -1710,3 +1710,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 }
 .fin-embutido-titulo { flex-wrap: wrap; margin: 22px 0 12px; }
 .fin-embutido-titulo .linha { gap: 8px; flex-wrap: wrap; }
+.escolha-carteira { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.escolha-carteira .btn { justify-content: center; width: 100%; min-width: 0; white-space: normal; text-align: center; }

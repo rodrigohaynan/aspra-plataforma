@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, Users } from 'lucide-react';
+import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, LogIn, UserPlus, Users } from 'lucide-react';
 import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
 import { CarteiraGirando } from './CarteiraGirando';
+import { Modal } from '../components/ui';
 import { href } from '../lib/router';
 import { usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
@@ -10,6 +11,7 @@ import { EventoItem, ParceiroCard } from './Paginas';
 
 export function Home() {
   const [fotoPronta, setFotoPronta] = useState(false);
+  const [escolhaCarteira, setEscolhaCarteira] = useState(false);
   const { noticias } = usePublicadas();
   const { rows: parceiros } = usePublico<Parceiro>('parceiros');
   const { rows: eventos } = usePublico<Evento>('eventos');
@@ -99,9 +101,15 @@ export function Home() {
             <h2>Sua carteirinha no celular</h2>
             <p>Na frente, sua foto e seus dados. No QR Code, a confirmação de sócio ativo que o parceiro lê na hora para liberar o desconto.</p>
             <ul className="hero-checks escuro"><li>✔ Sem plástico e sem fila</li><li>✔ Validação em tempo real</li><li>✔ Vale para você e seus dependentes nos parceiros</li></ul>
-            <a className="btn ouro grande btn-destaque" href={href('/filiacao')}>Quero a minha <ArrowRight size={18} /></a>
+            <button type="button" className="btn ouro grande btn-destaque" onClick={() => setEscolhaCarteira(true)}>Quero a minha <ArrowRight size={18} /></button>
           </div>
           <CarteiraGirando />
+          {escolhaCarteira && <Modal titulo="Você já é associado?" onClose={() => setEscolhaCarteira(false)}>
+            <div className="escolha-carteira">
+              <a className="btn primario grande" href={href('/associado')}><LogIn size={18} /> Sou associado · Fazer login</a>
+              <a className="btn ouro grande" href={href('/filiacao')}><UserPlus size={18} /> Não sou associado · Associe-se já</a>
+            </div>
+          </Modal>}
         </div>
       </section>
 
