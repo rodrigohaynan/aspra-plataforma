@@ -8,7 +8,8 @@ import { PASTAS, type Atividade } from './competencias';
 import { Barra } from './Layout';
 import { FerramentasPasta } from './FerramentasPasta';
 import { Hoje } from './Hoje';
-import { AgendaSetorial } from './Especializados';
+import { AgendaSetorial, Financeiro } from './Especializados';
+import { veFinancas } from '../lib/financas';
 type Status = 'pendente' | 'andamento' | 'concluida' | 'arquivada';
 type Demanda = { id: string; setor: SetorId; categoria: string; titulo: string; descricao: string; status: Status; prioridade: 'normal' | 'alta'; prazo?: string | null; competencia?: string|null; referencia_documental?: string; resultado?: string; criado_em: string };
 const STATUS: Record<Status,string> = { pendente:'Pendente', andamento:'Em andamento', concluida:'Concluída', arquivada:'Arquivada' };
@@ -39,6 +40,7 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  return <>
  <Barra titulo={nome} sub={info?info.missao:'Pendências e demandas de todos os setores.'}></Barra>
  <Hoje u={u}/>
+ {setor==='financeiro'&&veFinancas(u)&&<section className="pasta-financeiro" aria-label="Gestão financeira"><Financeiro u={u} embutido/></section>}
  {(u.admin||setoresPermitidos.length>1)&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}>{u.admin&&<option value="todas">Todas as pastas</option>}{setoresPermitidos.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
  {setor==='todas'&&<div className="grade pastas-grade">{SETORES.map(s=><button key={s.id} className="bloco pasta-atalho" onClick={()=>trocar(s.id)}><b>{s.nome}</b><small className="muted">{PASTAS[s.id].artigo}</small><span>{loading?'—':rows.filter(d=>d.setor===s.id&&aberta(d)).length} em aberto <ArrowRight size={14}/></span></button>)}</div>}</div>}
  {setor!=='todas'&&<FerramentasPasta key={'ferramentas-'+setor} setor={setor} u={u}/>} 

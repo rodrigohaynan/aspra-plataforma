@@ -76,7 +76,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
             <LayoutDashboard size={18} /> {u.admin ? 'Todas as pastas' : 'Minha diretoria'}
           </a>
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
-          {veFinancas(u)&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
+          {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
           {veAprovacoes(u)&&<a href={href('/painel/aprovacoes')} className={path==='/painel/aprovacoes'?'ativo':''}><ShieldCheck size={18}/> Aprovação de mídia{!!pendMidia&&<span className="badge">{pendMidia}</span>}</a>}
           {veImplantacao(u)&&<a href={href('/painel/implantacao')} className={path==='/painel/implantacao'?'ativo':''}><Sparkles size={18}/> Futuras implantações</a>}

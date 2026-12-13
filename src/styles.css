@@ -1708,3 +1708,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .selo-img .selo-brilho { animation: brilhoSelo 4.5s ease-in-out infinite; }
   @keyframes brilhoSelo { 0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
 }
+.fin-embutido-titulo { flex-wrap: wrap; margin: 22px 0 12px; }
+.fin-embutido-titulo .linha { gap: 8px; flex-wrap: wrap; }
