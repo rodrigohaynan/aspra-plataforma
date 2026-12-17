@@ -8,6 +8,7 @@ import { Campo, flash, Modal } from './ui';
 import { ORG } from '../lib/config';
 import { errMsg, maskCpf, maskPhone, onlyDigits, validCpf } from '../lib/format';
 import { DEMO, insertPublic, supabase } from '../lib/store';
+import { SENHA_INICIAL, sair, senhaPessoalCriada } from '../lib/auth';
 
 export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onClose: () => void }) {
   const [cpf, setCpf] = useState(cpfInicial ?? '');
@@ -78,7 +79,7 @@ export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onC
   );
 }
 
-export function TrocarSenha({ onClose }: { onClose: () => void }) {
+export function TrocarSenha({ onClose, obrigatoria = false }: { onClose: () => void; obrigatoria?: boolean }) {
   const [nova, setNova] = useState('');
   const [confirma, setConfirma] = useState('');
   const [ver, setVer] = useState(false);
@@ -89,14 +90,16 @@ export function TrocarSenha({ onClose }: { onClose: () => void }) {
     e.stopPropagation();
     if (nova.length < 8) return setErro('Use pelo menos 8 caracteres.');
     if (nova !== confirma) return setErro('As duas senhas não são iguais.');
+    if (nova === SENHA_INICIAL) return setErro('Crie uma senha diferente da senha inicial.');
     setBusy(true);
     setErro('');
     try {
       if (!DEMO) {
-        const { error } = await supabase!.auth.updateUser({ password: nova });
+        const { error } = await supabase!.auth.updateUser(obrigatoria ? { password: nova, data: { trocar_senha: false } } : { password: nova });
         if (error) throw error;
       }
-      flash(DEMO ? 'Na demonstração a senha não é alterada.' : 'Senha alterada. Use a nova senha no próximo acesso.');
+      flash(DEMO ? 'Na demonstração a senha não é alterada.' : obrigatoria ? 'Senha criada. Use-a nos próximos acessos.' : 'Senha alterada. Use a nova senha no próximo acesso.');
+      if (obrigatoria) senhaPessoalCriada();
       onClose();
     } catch (err) {
       const m = errMsg(err);
@@ -107,8 +110,9 @@ export function TrocarSenha({ onClose }: { onClose: () => void }) {
   };
   const tipo = ver ? 'text' : 'password';
   return (
-    <Modal titulo="Trocar minha senha" onClose={onClose}>
+    <Modal titulo={obrigatoria ? 'Crie sua senha pessoal' : 'Trocar minha senha'} onClose={obrigatoria ? () => void sair() : onClose}>
       <form className="grade" onSubmit={salvar}>
+        {obrigatoria && <p className="muted" style={{ margin: 0 }}>Este é seu primeiro acesso com a senha inicial. Para continuar, crie uma senha só sua. Ela vale para o painel e para a Área do Associado.</p>}
         <Campo label="Nova senha" dica="Pelo menos 8 caracteres, com letras e números">
           <span className="senha-caixa">
             <input type={tipo} value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} required />

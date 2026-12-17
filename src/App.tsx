@@ -16,6 +16,7 @@ import { Despesas } from './crm/Despesas';
 import { AprovacoesMidia, Implantacao, veAprovacoes, veImplantacao } from './crm/Implantacao';
 import { veFinancas } from './lib/financas';
 import { podeVer, useSessao } from './lib/auth';
+import { TrocarSenha } from './components/Senha';
 import { useRoute } from './lib/router';
 import type { ModuloId, UsuarioEquipe } from './lib/types';
 import { AreaAssociado } from './site/AreaAssociado';
@@ -72,6 +73,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const { sessao, pronto } = useSessao();
   if (!pronto) return null;
   if (!sessao) return <Login destino="painel" />;
+  if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;
   if (sessao.tipo === 'associado') {
     window.location.hash = '/associado';
     return null;

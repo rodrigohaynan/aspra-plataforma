@@ -6,9 +6,13 @@ import { onlyDigits } from './format';
 import { PERFIL_TESTE,SIMULACAO,SIMULA_ASSOCIADO } from './preview';
 import type { Associado, ModuloId, Nivel, SetorId, UsuarioEquipe } from './types';
 
-export type Sessao =
+export type Sessao = (
   | { tipo: 'equipe'; usuario: UsuarioEquipe }
-  | { tipo: 'associado'; associado: Associado };
+  | { tipo: 'associado'; associado: Associado }
+) & { trocarSenha?: boolean };
+
+/** Senha inicial dada pela administração. Quem entra com ela é obrigado a criar a própria senha. */
+export const SENHA_INICIAL = 'aspra123';
 
 /** Senha das contas de exemplo do modo demonstração. */
 export const SENHA_DEMO = 'aspra2026';
@@ -43,7 +47,7 @@ async function carregarConta(): Promise<Sessao | null> {
   if (!data.session) return null;
   const { data: conta, error } = await supabase!.rpc('minha_conta');
   if (error || !conta) return null;
-  return conta as Sessao;
+  return { ...(conta as Sessao), trocarSenha: data.session.user.user_metadata?.trocar_senha === true };
 }
 
 export async function entrar(cpf: string, senha: string): Promise<Sessao> {
@@ -66,13 +70,21 @@ export async function entrar(cpf: string, senha: string): Promise<Sessao> {
   }
   const { error } = await supabase!.auth.signInWithPassword({ email: emailDeLogin(d), password: senha });
   if (error) throw new Error('CPF ou senha incorretos.');
-  const s = await carregarConta();
+  const inicial = senha === SENHA_INICIAL;
+  if (inicial) await supabase!.auth.updateUser({ data: { trocar_senha: true } });
+  const c = await carregarConta();
+  const s = c && inicial ? { ...c, trocarSenha: true } : c;
   if (!s) {
     await supabase!.auth.signOut();
     throw new Error('Seu acesso ainda não foi liberado. Fale com a secretaria.');
   }
   set(s);
   return s;
+}
+
+/** Depois de criar a senha pessoal, libera a entrada. */
+export function senhaPessoalCriada() {
+  if (atual) set({ ...atual, trocarSenha: false });
 }
 
 export async function sair() {

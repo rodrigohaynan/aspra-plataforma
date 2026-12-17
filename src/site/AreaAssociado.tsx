@@ -24,6 +24,7 @@ export function AreaAssociado() {
   const { rows: associados } = useTable<Associado>('associados');
   if (!pronto) return null;
   if (!sessao) return <Login destino="associado" />;
+  if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;
   // Quem é da equipe e também é sócio (mesmo CPF) vê o próprio cartão aqui.
   const a =
     sessao.tipo === 'associado'
