@@ -3,7 +3,7 @@ import { Check, FileText, MessageCircle, X } from 'lucide-react';
 import { flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { errMsg, fmtDate, fmtTime, maskCpf, maskPhone, onlyDigits, todayIso, waLink, uid } from '../lib/format';
-import { decidirFiliacao, linkDocumento, save, useTable } from '../lib/store';
+import { decidirFiliacao, linkDocumento, save, useTable, useDiretores } from '../lib/store';
 import type { Associado, Filiacao, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
@@ -15,7 +15,9 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
   const [sel, setSel] = useState<Filiacao | null>(null);
   const [conferida, setConferida] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setConferida(false); }, [sel?.id]);
+  const [indicado, setIndicado] = useState('');
+  const diretores = useDiretores();
+  useEffect(() => { setConferida(false); setIndicado(sel?.indicado_por ?? ''); }, [sel?.id]);
   const pode = podeEditar(u, 'filiacoes');
   const lista = rows.filter((f) => f.status === aba);
 
@@ -51,6 +53,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
           numero_carteirinha: prox,
           token_carteirinha: uid(),
           dependentes: f.dependentes ?? [],
+          ...(indicado ? { indicado_por: indicado } : {}),
         },
         u.nome,
       );
@@ -138,6 +141,8 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
               <div><span className="muted" style={{ width: 120 }}>Endereço complementar</span>{[sel.numero_endereco,sel.complemento,sel.bairro,sel.cep].filter(Boolean).join(' · ') || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Telefone alternativo</span>{sel.telefone_alternativo || '—'}</div>
               <div><span className="muted" style={{ width: 120 }}>Mensalidade</span>Econsig (exceções: Diretoria Financeira)</div>
+              {sel.termo_versao === 'aspra-filiacao-v2' && <div><span className="muted" style={{ width: 120 }}>LGPD / imagem</span>Aceitou LGPD · {sel.autoriza_imagem ? 'Autoriza uso de imagem' : 'Não autoriza uso de imagem'}</div>}
+              <div><span className="muted" style={{ width: 120 }}>Indicado por</span>{pode && sel.status === 'recebida' ? <select value={indicado} onChange={(e) => setIndicado(e.target.value)} style={{ maxWidth: 240 }}><option value="">Ninguém / não informado</option>{indicado && !diretores.some((d) => d.nome === indicado) && <option>{indicado}</option>}{diretores.map((d) => <option key={d.id}>{d.nome}</option>)}</select> : sel.indicado_por || '—'}</div>
               {sel.motivo && <div><span className="muted" style={{ width: 120 }}>Motivo</span>{sel.motivo}</div>}
             </div>
             <div className="grade">

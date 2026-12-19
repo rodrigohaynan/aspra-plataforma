@@ -35,6 +35,7 @@ export function Implantacao({ u }: { u: UsuarioEquipe }) {
     <>
       <Barra titulo="Futuras implantações" sub="Prévia de módulos adicionais para uma próxima etapa da plataforma." />
       <div className="impl-aviso"><Sparkles size={16} /> <span><b>Prévia, ainda não contratado.</b> Os dados são de exemplo. Estes módulos podem ser incluídos em uma próxima fase do projeto.</span></div>
+      <div className="bloco" style={{ marginBottom: 16 }}><h2>Parabéns automático no WhatsApp</h2><p className="muted peq-txt">Todo dia às 8h o sistema enviaria sozinho a arte e a mensagem de aniversário, com o nome de cada associado, direto no WhatsApp dele. Exige a API oficial do WhatsApp Business (Meta), que cobra por mensagem enviada e precisa de número próprio e modelo aprovado. Hoje o envio é feito pela Secretaria, com um toque em Mensagens prontas → Com arte.</p></div>
       <div className="seg impl-abas">
         {abas.map((a) => (
           <button key={a.id} className={aba === a.id ? 'ativo' : ''} onClick={() => setAba(a.id)}>

@@ -37,6 +37,11 @@ export interface Associado {
   /** Código aleatório do QR Code do cartão; trocar invalida cartões antigos. */
   token_carteirinha?: string;
   dependentes?: Dependente[];
+  indicado_por?: string | null;
+  ficha_filiacao?: string | null;
+  desfiliado_em?: string | null;
+  motivo_desfiliacao?: string | null;
+  ficha_desfiliacao?: string | null;
   observacoes?: string;
   foto?: string;
   criado_em: string;
@@ -80,6 +85,9 @@ export interface Filiacao {
   identidade_conferida?: boolean;
   conferido_em?: string;
   conferido_por?: string;
+  indicado_por?: string | null;
+  aceite_lgpd?: boolean;
+  autoriza_imagem?: boolean | null;
   aceite_estatuto: boolean;
   status: 'recebida' | 'aprovada' | 'recusada';
   motivo?: string;

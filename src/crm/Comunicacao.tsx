@@ -1,3 +1,4 @@
+import { gerarArteAniversario } from '../lib/arteAniversario';
 import { useState } from 'react';
 import { Bell, Cake, Check, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash2, Wallet, X } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
@@ -66,6 +67,21 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
       if (ultimo && !confirm(`${tipo === 'cobranca' ? 'Cobrança' : 'Mensagem'} já enviada em ${quando(ultimo)}. Enviar de novo?`)) { ev.preventDefault(); return; }
       registrar(a, tipo, false);
     };
+    const enviarArte = async () => {
+      if (ultimo && !confirm(`Já enviada em ${quando(ultimo)}. Enviar de novo?`)) return;
+      try {
+        const nome = [a.graduacao, a.nome_guerra || a.nome.split(' ').slice(0, 2).join(' ')].filter(Boolean).join(' ');
+        const file = await gerarArteAniversario(nome, m?.imagem);
+        if (navigator.canShare?.({ files: [file] })) {
+          try { await navigator.share({ files: [file], text: texto }); } catch (e) { if ((e as Error)?.name !== 'AbortError') throw e; }
+        } else {
+          const url = URL.createObjectURL(file); const l = document.createElement('a'); l.href = url; l.download = file.name; l.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+          window.open(waLink(a.telefone, texto), '_blank', 'noopener');
+          flash('Arte baixada: anexe no WhatsApp que abriu.');
+        }
+        registrar(a, tipo, true);
+      } catch (e) { flash(errMsg(e), true); }
+    };
     const enviarImagem = async () => {
       if (!m?.imagem) return;
       if (ultimo && !confirm(`Já enviada em ${quando(ultimo)}. Enviar de novo?`)) return;
@@ -81,7 +97,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
           <small className="muted msg-previa">{texto}</small>
         </span>
         <span className="msg-acoes">
-          {m?.imagem && <button className="btn peq" onClick={enviarImagem} title="Enviar com a imagem do modelo"><Share2 size={14} /> Com imagem</button>}
+          {tipo === 'aniversario' ? <button className="btn peq" onClick={enviarArte} title="Arte com o nome do associado"><Share2 size={14} /> Com arte</button> : m?.imagem && <button className="btn peq" onClick={enviarImagem} title="Enviar com a imagem do modelo"><Share2 size={14} /> Com imagem</button>}
           <a className={'btn peq ' + (ultimo ? '' : 'primario')} href={waLink(a.telefone, textoComLink)} target="_blank" rel="noreferrer" onClick={enviar}>
             <MessageCircle size={14} /> {ultimo ? 'Reenviar' : 'Enviar'}
           </a>

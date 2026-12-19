@@ -11,12 +11,14 @@ import { PaginaTopo } from './Layout';
 const PASSOS = ['Dados pessoais', 'Dados funcionais', 'Contato e dependentes', 'Termo e assinatura'];
 export const GRADUACOES = ['Sd', 'Sd Temp', 'Cb', '3º Sgt', '2º Sgt', '1º Sgt', 'Sgt', 'ST', 'Aluno Sd', 'Aluno Cb', 'Aluno Sgt', '2º Ten', '1º Ten', 'Cap', 'Maj', 'Ten Cel', 'Cel'];
 const TERMO = "Ao Presidente da ASPRA-MS: Eu, abaixo qualificado, requeiro minha inclusão e a dos dependentes informados no quadro de sócios da Associação de Praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul – ASPRA-MS. Comprometo-me a cumprir as normas estatutárias e regimentais, sob pena das sanções nelas previstas. Autorizo o desconto em minha folha de pagamento dos valores referentes à mensalidade, nos termos das normas estatutárias, e autorizo a associação a representar-me judicial e extrajudicialmente nas causas de interesse individual e coletivo, observados os requisitos legais aplicáveis. Declaro que sou o próprio requerente e que as informações fornecidas são verdadeiras. Estou ciente de que os dados, o documento funcional e a assinatura serão tratados para análise, formalização e gestão da filiação e que o pedido depende de conferência e aprovação da ASPRA-MS.";
+const LGPD = 'Proteção de dados (Lei 13.709/2018 – LGPD): autorizo o tratamento dos meus dados pessoais e dos meus dependentes pela ASPRA-MS para a filiação, a gestão do quadro social, a cobrança da mensalidade, a representação e a concessão de benefícios e convênios, com compartilhamento apenas com o órgão consignante e os parceiros necessários a esses fins. Posso pedir acesso, correção ou eliminação dos dados, nos limites legais, pelos canais da associação.';
+const IMAGEM = 'Direito de imagem: autorizo, de forma gratuita, o uso da minha imagem e voz em fotos e vídeos de eventos e ações da ASPRA-MS, no site, redes sociais e materiais institucionais, sem fins comerciais, podendo revogar a qualquer momento.';
 type F = Omit<Filiacao, 'id' | 'criado_em' | 'status'>;
 const VAZIO: F = {
   nome: '', cpf: '', rg: '', nascimento: '', estado_civil: '', escolaridade: '', area_formacao: '',
   corporacao: 'PMMS', graduacao: 'Sd', matricula: '', nome_guerra: '', unidade: '', situacao_funcional: 'ativa',
   telefone: '', email: '', cidade: '', endereco: '', numero_endereco: '', bairro: '', cep: '', uf: '', complemento: '',
-  telefone_alternativo: '', dependentes: [], forma_pagamento: 'econsig', aceite_estatuto: false,
+  telefone_alternativo: '', dependentes: [], forma_pagamento: 'econsig', aceite_estatuto: false, aceite_lgpd: false, autoriza_imagem: null, indicado_por: '',
 };
 
 function Assinatura({ onChange }: { onChange: (valor: string) => void }) {
@@ -172,7 +174,8 @@ export function FiliacaoPage() {
       if (!f.cidade?.trim() || !f.endereco?.trim() || !f.numero_endereco?.trim() || !f.bairro?.trim() || !/^[A-Z]{2}$/.test(f.uf ?? '') || onlyDigits(f.cep ?? '').length !== 8) return 'Preencha o endereço completo e o CEP.';
       if (deps.some(d => !d.nome.trim() || !d.parentesco.trim())) return 'Preencha o nome e parentesco dos dependentes ou remova o campo vazio.';
     }
-    if (etapa === 3 && (!f.aceite_estatuto || !assinatura)) return 'Confirme o termo e desenhe sua assinatura.';
+    if (etapa === 3 && (!f.aceite_estatuto || !f.aceite_lgpd || !assinatura)) return 'Confirme o termo, a proteção de dados (LGPD) e desenhe sua assinatura.';
+    if (etapa === 3 && f.autoriza_imagem == null) return 'Informe se autoriza ou não o uso da sua imagem.';
     return '';
   };
   const avancar = async () => {
@@ -186,11 +189,20 @@ export function FiliacaoPage() {
       const foto = pdf ? await uploadPdfFiliacao(pdf) : f.documento_foto ? await uploadImagem(f.documento_foto, 'filiacoes', 'documentos') : undefined;
       const verso = !pdf && f.documento_verso ? await uploadImagem(f.documento_verso, 'filiacoes', 'documentos') : undefined;
       const ass = await uploadImagem(assinatura, 'filiacoes', 'documentos');
-      const id = await insertPublic('filiacoes', {
+      const base = {
         ...f, nome: f.nome.trim(), cpf: onlyDigits(f.cpf), telefone: normalizarCelularAssociado(f.telefone), cep: onlyDigits(f.cep ?? ''),
-        documento_foto: foto, documento_verso: verso, assinatura_foto: ass, termo_versao: 'aspra-filiacao-v1', termo_texto: TERMO,
-        forma_pagamento: 'econsig', status: 'recebida',
-      });
+        documento_foto: foto, documento_verso: verso, assinatura_foto: ass, indicado_por: f.indicado_por?.trim() || null,
+        forma_pagamento: 'econsig' as const, status: 'recebida' as const,
+      };
+      let id: string;
+      try {
+        id = await insertPublic('filiacoes', { ...base, termo_versao: 'aspra-filiacao-v2', termo_texto: [TERMO, LGPD, f.autoriza_imagem ? IMAGEM : 'Direito de imagem: não autorizo o uso da minha imagem em materiais da ASPRA-MS.'].join(' ') });
+      } catch (e) {
+        // Banco ainda sem a versão 2 do termo: envia no formato anterior para não perder o pedido.
+        if (!/aceite_lgpd|autoriza_imagem|indicado_por|row-level|violates|schema cache/i.test(errMsg(e))) throw e;
+        const { aceite_lgpd: _l, autoriza_imagem: _i, indicado_por: _p, ...v1 } = base;
+        id = await insertPublic('filiacoes', { ...v1, termo_versao: 'aspra-filiacao-v1', termo_texto: TERMO });
+      }
       setProtocolo(id);
     } catch (err) { setErro(errMsg(err)); }
     finally { setBusy(false); }
@@ -286,12 +298,18 @@ export function FiliacaoPage() {
                 <div className="bloco filiacao-revisao"><b>Confira seus dados</b><p>{f.nome} · {maskCpf(f.cpf)}<br/>{f.corporacao} · {f.graduacao} · Matrícula {f.matricula}<br/>{maskPhone(f.telefone)}<br/>{[f.endereco,f.numero_endereco,f.complemento,f.bairro,[f.cidade,f.uf].filter(Boolean).join('/'),f.cep ? 'CEP '+f.cep : ''].filter(Boolean).join(', ')}<br/>{deps.length} dependente(s)<br/>{pdf ? 'Documento: PDF anexado' : f.documento_foto ? (f.documento_verso ? 'Documento: frente e verso anexados' : 'Documento: uma imagem anexada') : 'Documento funcional: não anexado (opcional)'}</p></div>
                 <div className="bloco filiacao-termo"><h3>Requerimento de inclusão</h3><p>{TERMO}</p><p><b>Mensalidade:</b> desconto em folha via Econsig. Situações excepcionais serão analisadas pela Diretoria Financeira, mediante solicitação.</p></div>
                 <label className="check"><input type="checkbox" checked={f.aceite_estatuto} onChange={e=>up({aceite_estatuto:e.target.checked})}/><span>Li o requerimento, confirmo que sou o próprio requerente e concordo com as declarações e autorizações acima.</span></label>
+                <div className="bloco filiacao-termo"><h3>Proteção de dados (LGPD)</h3><p>{LGPD}</p></div>
+                <label className="check"><input type="checkbox" checked={!!f.aceite_lgpd} onChange={e=>up({aceite_lgpd:e.target.checked})}/><span>Li e autorizo o tratamento dos meus dados conforme a LGPD. *</span></label>
+                <div className="bloco filiacao-termo"><h3>Direito de imagem</h3><p>{IMAGEM}</p>
+                  <div className="linha" style={{gap:16,flexWrap:'wrap'}}><label className="check"><input type="radio" name="imagem" checked={f.autoriza_imagem===true} onChange={()=>up({autoriza_imagem:true})}/><span>Autorizo</span></label><label className="check"><input type="radio" name="imagem" checked={f.autoriza_imagem===false} onChange={()=>up({autoriza_imagem:false})}/><span>Não autorizo</span></label></div>
+                </div>
+                <Campo label="Algum diretor indicou você? (opcional)"><input value={f.indicado_por ?? ''} onChange={e=>up({indicado_por:e.target.value})} placeholder="Nome do diretor"/></Campo>
                 <b>Assinatura do requerente *</b><Assinatura onChange={setAssinatura}/>
                 <small className="muted">A assinatura desenhada não comprova sozinha sua identidade. A ASPRA-MS confirmará sua identidade e o pedido antes de aprovar, podendo solicitar o documento funcional posteriormente.</small>
               </>}
               {erro&&<div className="erro" role="alert">{erro}</div>}
               <div className="linha entre" style={{marginTop:6}}>
-                <button className="btn" type="button" disabled={passo===0||busy} onClick={()=>{setErro('');setAssinatura('');up({aceite_estatuto:false});setPasso(Math.max(0,passo-1));}}>Voltar</button>
+                <button className="btn" type="button" disabled={passo===0||busy} onClick={()=>{setErro('');setAssinatura('');up({aceite_estatuto:false,aceite_lgpd:false});setPasso(Math.max(0,passo-1));}}>Voltar</button>
                 <button className="btn primario grande" type="button" onClick={avancar} disabled={busy||lendo||buscandoCep}>{passo<3?'Continuar':busy?'Enviando…':'Assinar e enviar pedido'}</button>
               </div>
             </fieldset>

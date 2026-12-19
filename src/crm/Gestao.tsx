@@ -115,7 +115,8 @@ function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; o
       flash(`Ofício ${s.numero ?? ''}/${s.ano} salvo.`);
       onClose();
     } catch (e) {
-      setErro(errMsg(e));
+      const m = errMsg(e);
+      setErro(/duplicate|unique/i.test(m) ? `O número ${f.numero}/${f.ano} já foi usado. Deixe em branco para numerar automaticamente.` : m);
     }
   };
   return (
@@ -132,6 +133,7 @@ function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; o
       }
     >
       <div className="grade g2">
+        {!f.id && <Campo label="Número do ofício" dica="Deixe em branco para usar o próximo número automático. Preencha só para registrar um ofício já emitido em papel."><input type="number" min={1} value={f.numero ?? ''} onChange={(e) => up({ numero: e.target.value ? Number(e.target.value) : undefined })} placeholder="Automático" /></Campo>}
         <Campo label="Destinatário"><input value={f.destinatario ?? ''} onChange={(e) => up({ destinatario: e.target.value })} placeholder="Nome ou órgão" /></Campo>
         <Campo label="Cargo / órgão"><input value={f.cargo_destinatario ?? ''} onChange={(e) => up({ cargo_destinatario: e.target.value })} /></Campo>
         <Campo label="Assunto" className="col2"><input value={f.assunto ?? ''} onChange={(e) => up({ assunto: e.target.value })} /></Campo>
