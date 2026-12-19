@@ -308,12 +308,6 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
 .login-form form { width: min(380px, 100%); display: grid; gap: 14px; }
 .contas-demo { display: grid; gap: 6px; background: var(--ouro-claro); border-radius: 12px; padding: 12px; font-size: 13px; }
 .contas-demo button { text-align: left; border: 1px solid #f1dc8f; background: #fff; border-radius: 8px; padding: 7px 10px; font-size: 13px; }
-.oficio-folha { background: #fff; max-width: 760px; margin: 0 auto; padding: 50px 60px; font-family: 'Times New Roman', serif; font-size: 15px; line-height: 1.6; box-shadow: var(--sombra); }
-.oficio-folha .timbre { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--verde); padding-bottom: 12px; margin-bottom: 24px; font-family: Montserrat, sans-serif; }
-.oficio-folha .timbre img { width: 70px; }
-.oficio-folha .timbre b { font-size: 15px; display: block; }
-.oficio-folha .timbre small { font-size: 11px; color: var(--cinza); }
-.oficio-folha .rodape-of { border-top: 2px solid var(--ouro); margin-top: 50px; padding-top: 8px; font-size: 11px; text-align: center; color: var(--cinza); font-family: Montserrat, sans-serif; }
 
 @media print {
   body * { visibility: hidden; }
@@ -1727,3 +1721,10 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .ver-como-menu select { flex: 1; min-width: 0; background: transparent; color: inherit; border: 0; font: inherit; font-size: 14px; }
 .ver-como-menu select option { color: #1a1a1a; }
 .ver-como-banner { background: #fff4d6; border-color: #d4a72c; }
+
+/* Ofício sobre o papel timbrado oficial (fundo = timbrado renderizado em A4) */
+.oficio-folha { position: relative; width: 100%; max-width: 794px; aspect-ratio: 210 / 297; margin: 0 auto; background: #fff url('/brand/timbrado-a4.jpg') top center / 100% auto no-repeat; box-shadow: var(--sombra); container-type: inline-size; overflow: hidden; }
+.oficio-conteudo { position: absolute; top: 18.5%; bottom: 13.5%; left: 14.3%; right: 11.9%; font-family: 'Times New Roman', Times, serif; font-size: 2.13cqi; line-height: 1.5; color: #000; overflow: hidden; }
+.oficio-conteudo p { margin: 0 0 .7em; }
+.oficio-conteudo .paragrafo { text-align: justify; text-indent: 2cm; text-indent: 9.5cqi; }
+.oficio-conteudo .assinatura { text-align: center; margin-top: 3em; }

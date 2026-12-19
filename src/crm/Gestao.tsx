@@ -1,8 +1,8 @@
+import { baixarOficioDocx } from '../lib/oficioDocx';
 import { useState } from 'react';
-import { ImagePlus, Plus, Printer, Trash2 } from 'lucide-react';
+import { FileText, ImagePlus, Plus, Printer, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { BRASAO, ORG } from '../lib/config';
 import { compressImage, enquadramentoParceiro, errMsg, fmtDate, fmtDateLong } from '../lib/format';
 import { remove, save, uploadImagem, useTable } from '../lib/store';
 import { SETORES, type Oficio, type Parceiro, type UsuarioEquipe } from '../lib/types';
@@ -61,7 +61,8 @@ export function Oficios({ u }: { u: UsuarioEquipe }) {
             <>
               {pode && <button className="btn" style={{ marginRight: 'auto' }} onClick={() => { setEdit(ver); setVer(null); }}>Editar</button>}
               {pode && ver.status === 'enviado' && <button className="btn" onClick={async () => { await save('oficios', { ...ver, status: 'respondido' }, u.nome); setVer(null); }}>Marcar respondido</button>}
-              <button className="btn primario" onClick={() => window.print()}><Printer size={15} /> Imprimir / PDF</button>
+              <button className="btn" onClick={() => baixarOficioDocx(ver).catch((e) => flash(errMsg(e), true))}><FileText size={15} /> Word (.docx)</button>
+              <button className="btn primario" onClick={() => imprimirOficio(ver)}><Printer size={15} /> Imprimir / PDF</button>
             </>
           }
         >
@@ -72,18 +73,12 @@ export function Oficios({ u }: { u: UsuarioEquipe }) {
   );
 }
 
-function FolhaOficio({ o }: { o: Oficio }) {
+/** Conteúdo do ofício (o papel timbrado entra como fundo da folha). */
+function ConteudoOficio({ o }: { o: Oficio }) {
   return (
-    <div className="oficio-folha imprimir">
-      <div className="timbre">
-        <img src={BRASAO} alt="" />
-        <div>
-          <b>{ORG.nome.toUpperCase()}</b>
-          <small>CNPJ {ORG.cnpj} · Utilidade pública – {ORG.utilidadePublica}</small>
-        </div>
-      </div>
+    <>
       <p><b>Ofício nº {String(o.numero).padStart(3, '0')}/{o.ano} – ASPRA-MS</b></p>
-      <p style={{ textAlign: 'right' }}>Campo Grande/MS, {fmtDateLong(o.criado_em)}.</p>
+      <p style={{ textAlign: 'right', marginBottom: '1.4em' }}>Campo Grande – MS, {fmtDateLong(o.criado_em)}.</p>
       <p>
         A Sua Senhoria o(a) Senhor(a)
         <br />
@@ -91,17 +86,47 @@ function FolhaOficio({ o }: { o: Oficio }) {
         {o.cargo_destinatario && <><br />{o.cargo_destinatario}</>}
       </p>
       <p><b>Assunto:</b> {o.assunto}</p>
-      {o.corpo.split(/\n{2,}/).map((p, i) => <p key={i} style={{ whiteSpace: 'pre-wrap', textAlign: 'justify' }}>{p}</p>)}
-      <p style={{ textAlign: 'center', marginTop: 50 }}>
+      {o.corpo.split(/\n{2,}/).map((p, i) => <p key={i} className="paragrafo">{p.trim()}</p>)}
+      <p className="assinatura">
         ______________________________________
         <br />
         <b>{o.assinante}</b>
         <br />
         ASPRA-MS
       </p>
-      <div className="rodape-of">{ORG.endereco} · {ORG.telefone} · {ORG.email}</div>
-    </div>
+    </>
   );
+}
+
+function FolhaOficio({ o }: { o: Oficio }) {
+  return <div className="oficio-folha"><div className="oficio-conteudo"><ConteudoOficio o={o} /></div></div>;
+}
+
+/** Impressão/PDF idêntica ao papel timbrado: fundo em todas as páginas e espaço reservado para cabeçalho e rodapé. */
+function imprimirOficio(o: Oficio) {
+  const conteudo = document.querySelector('.oficio-conteudo')?.innerHTML ?? '';
+  const w = window.open('', '_blank');
+  if (!w) return flash('Libere as janelas (pop-up) para imprimir.', true);
+  const fundo = `${location.origin}/brand/timbrado-a4.jpg`;
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ofício ${String(o.numero).padStart(3, '0')}-${o.ano} ASPRA-MS</title><style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fundo { position: fixed; top: 0; left: 0; width: 210mm; height: 297mm; z-index: -1; }
+table { width: 210mm; border-collapse: collapse; }
+td { padding: 0 25mm 0 30mm; vertical-align: top; }
+.cab { height: 55mm; } .rod { height: 40mm; }
+p { margin: 0 0 8pt; } .paragrafo { text-align: justify; text-indent: 2cm; }
+.assinatura { text-align: center; margin-top: 40pt; break-inside: avoid; }
+.np { position: fixed; top: 8px; right: 8px; } @media print { .np { display: none; } }
+@media screen { body { background: #888; } .pagina-tela { width: 210mm; margin: 0 auto; background: #fff; } .fundo { position: absolute; } }
+</style></head><body><button class="np" onclick="print()">Imprimir / salvar PDF</button>
+<div class="pagina-tela" style="position:relative"><img class="fundo" src="${fundo}" alt="">
+<table><thead><tr><td class="cab"></td></tr></thead><tfoot><tr><td class="rod"></td></tr></tfoot><tbody><tr><td>${conteudo}</td></tr></tbody></table></div>
+<script>document.querySelector('.fundo').complete ? setTimeout(()=>print(),300) : document.querySelector('.fundo').onload=()=>setTimeout(()=>print(),300);<\/script>
+</body></html>`);
+  w.document.close();
 }
 
 function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; onClose: () => void }) {
