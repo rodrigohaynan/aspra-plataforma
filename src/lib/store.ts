@@ -429,3 +429,19 @@ export async function atualizar(t: Tabela, id: string | number, campos: Record<s
   }
   emit(t);
 }
+
+/** Inclui muitas linhas de uma vez (lotes de 200). */
+export async function inserirVarios<T extends Partial<Row>>(t: Tabela, linhas: T[], quem?: string, progresso?: (feitos: number) => void) {
+  const full = linhas.map((r) => ({ ...r, id: r.id ?? uid(), criado_em: (r as Row).criado_em ?? nowIso() }));
+  if (DEMO) {
+    for (const [i, r] of full.entries()) { await save(t, r, quem); progresso?.(i + 1); }
+    return full.length;
+  }
+  for (let i = 0; i < full.length; i += 200) {
+    const { error } = await supabase!.from(t).insert(full.slice(i, i + 200));
+    if (error) throw error;
+    progresso?.(Math.min(full.length, i + 200));
+  }
+  emit(t);
+  return full.length;
+}

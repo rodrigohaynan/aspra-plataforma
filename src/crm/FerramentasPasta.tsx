@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowRight, Plus, ClipboardList, Boxes, BedDouble, Download, Search, ChevronRight, Camera } from 'lucide-react';
+import { ArrowRight, Plus, ClipboardList, Boxes, BedDouble, Download, Search, ChevronRight, Camera, FileUp } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtMoney, fmtDate, todayIso } from '../lib/format';
 import { miniatura, save, uploadImagem, useTable } from '../lib/store';
 import { compressImage } from '../lib/format';
+import { ImportarPatrimonio } from './ImportarPatrimonio';
 import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 
 type Valor=string|number;
@@ -49,17 +50,17 @@ export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
  </div>;
 }
 function Operacoes({id,u,somenteLeitura}:{id:string;u:UsuarioEquipe;somenteLeitura:boolean}){
- const d=defs[id];const {rows,loading,error}=useTable<Operacao>('crm_operacoes');const [busca,setBusca]=useState('');const [status,setStatus]=useState('');const [edit,setEdit]=useState<Partial<Operacao>|null>(null);
+ const d=defs[id];const {rows,loading,error}=useTable<Operacao>('crm_operacoes');const [busca,setBusca]=useState('');const [importar,setImportar]=useState(false);const [status,setStatus]=useState('');const [edit,setEdit]=useState<Partial<Operacao>|null>(null);
  const base=rows.filter(r=>r.ferramenta===id);const lista=base.filter(r=>(!status||r.dados.status===status)&&Object.values(r.dados).join(' ').toLowerCase().includes(busca.toLowerCase())).sort((a,b)=>String(a.dados.prazo||a.dados.data||a.dados.mes||'9999').localeCompare(String(b.dados.prazo||b.dados.data||b.dados.mes||'9999')));
  const atrasadas=d.prazo?base.filter(r=>ativo(r.dados)&&r.dados[d.prazo!]&&String(r.dados[d.prazo!])<todayIso()).length:0;
  const novo=()=>{const dados:Dados={status:d.status?.[0]||''};for(const c of d.campos){if(c.tipo==='mes')dados[c.id]=todayIso().slice(0,7);else if(c.tipo==='select')dados[c.id]=c.opcoes?.[0]||'';else if(c.tipo==='numero'&&c.obrigatorio)dados[c.id]=0;}setEdit({ferramenta:id,dados});};
- return <section className="bloco crm-operacoes"><div className="bloco-titulo pasta-titulo"><div><h2>{d.nome}</h2><p className="muted peq-txt">{d.sub}</p></div>{!somenteLeitura&&<button className="btn primario" onClick={novo}><Plus size={15}/> {d.novo}</button>}</div>
+ return <section className="bloco crm-operacoes"><div className="bloco-titulo pasta-titulo"><div><h2>{d.nome}</h2><p className="muted peq-txt">{d.sub}</p></div>{!somenteLeitura&&<div className="linha" style={{gap:8,flexWrap:'wrap'}}><button className="btn primario" onClick={novo}><Plus size={15}/> {d.novo}</button>{id==='patrimonio'&&<button className="btn" onClick={()=>setImportar(true)}><FileUp size={15}/> Importar lista</button>}</div>}</div>
  <div className="grade especial-kpis"><div className="kpi"><small>Registros</small><b>{loading?'—':base.length}</b></div>{d.prazo&&<div className="kpi"><small>Prazo vencido / em aberto</small><b>{loading?'—':atrasadas}</b></div>}{d.metricas?.map(m=><div className="kpi" key={m.campo}><small>{m.label}</small><b>{loading?'—':m.moeda?fmtMoney(base.filter(r=>id!=='patrimonio'||r.dados.status!=='Baixado').reduce((s,r)=>s+Number(r.dados[m.campo]||0),0)):base.reduce((s,r)=>s+Number(r.dados[m.campo]||0),0)}</b></div>)}</div>
  {d.capacidade&&base.filter(r=>r.dados.status!=='Cancelado').length>0&&<div className="crm-capacidade">{base.filter(r=>r.dados.status!=='Cancelado').map(r=>{const v=Number(r.dados.vagas||0),n=Number(r.dados.inscritos||0);return <div key={r.id}><div className="linha entre"><b>{r.dados.titulo}</b><small>{v?n+' / '+v+' vagas · '+Math.max(0,v-n)+' livres':n+' inscrições · sem limite informado'}</small></div>{v>0&&<div className="especial-barra"><i style={{width:Math.min(100,n/v*100)+'%'}}/></div>}</div>})}</div>}
  <div className="linha especial-filtros"><div className="crm-busca"><Search size={15}/><input aria-label="Buscar registros" placeholder="Buscar" value={busca} onChange={e=>setBusca(e.target.value)}/></div><select aria-label="Situação" value={status} onChange={e=>setStatus(e.target.value)}><option value="">Todas as situações</option>{d.status?.map(s=><option key={s}>{s}</option>)}</select><button className="btn peq" disabled={loading||!!error} onClick={()=>baixar(id+'-'+todayIso(),[[...d.campos.map(c=>c.label),'Situação'],...lista.map(r=>[...d.campos.map(c=>r.dados[c.id]??''),r.dados.status])])}><Download size={14}/> Exportar CSV</button></div>
  {error?<p className="erro">{error}</p>:loading?<p>Carregando…</p>:!lista.length?<p className="muted">Nenhum registro encontrado.</p>:<div className="tabela-wrap"><table className="tabela"><thead><tr>{d.colunas.map(c=><th key={c}>{d.campos.find(f=>f.id===c)?.label||c}</th>)}<th>Situação</th><th></th></tr></thead><tbody>{lista.map(r=><tr key={r.id}>{d.colunas.map(c=><td key={c}>{c==='foto'?(r.dados.foto?<img src={miniatura(String(r.dados.foto))} alt="" loading="lazy" style={{width:44,height:44,objectFit:'cover',borderRadius:6}}/>:'—'):formatar(r.dados[c],d.campos.find(f=>f.id===c))}</td>)}<td>{r.dados.status}</td><td><button className="btn peq" onClick={()=>setEdit(r)}>{somenteLeitura?'Ver':'Editar'} <ArrowRight size={13}/></button></td></tr>)}</tbody></table></div>}
  {d.nota&&<p className="muted peq-txt">{d.nota}</p>}
- {edit&&<OperacaoForm key={edit.id||'nova'} id={id} inicial={edit} todos={base} u={u} somenteLeitura={somenteLeitura} onClose={()=>setEdit(null)}/>}</section>;
+ {importar&&<ImportarPatrimonio u={u} existentes={base} onClose={()=>setImportar(false)}/>}{edit&&<OperacaoForm key={edit.id||'nova'} id={id} inicial={edit} todos={base} u={u} somenteLeitura={somenteLeitura} onClose={()=>setEdit(null)}/>}</section>;
 }
 function OperacaoForm({id,inicial,todos,u,somenteLeitura,onClose}:{id:string;inicial:Partial<Operacao>;todos:Operacao[];u:UsuarioEquipe;somenteLeitura:boolean;onClose:()=>void}){
  const d=defs[id];const [f,setF]=useState<Dados>(inicial.dados||{});const [busy,setBusy]=useState(false);const [erro,setErro]=useState('');const up=(k:string,v:Valor)=>setF(p=>({...p,[k]:v}));
