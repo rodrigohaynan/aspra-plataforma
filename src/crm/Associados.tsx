@@ -209,7 +209,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
         flash('Associado salvo.'); onClose(); onSaved?.(); return;
       }
       const salvo = await save<Partial<Associado>>('associados', dados, u.nome);
-      if (!a.id && salvo.id) await abrirTramite('inclusao', { id: salvo.id, nome: salvo.nome ?? '' }, u.nome).catch((e) => flash('Sócio salvo, mas não foi possível enviar ao Presidente/Financeiro: ' + errMsg(e), true));
+      if (!a.id && salvo.id) await abrirTramite('inclusao', { id: salvo.id, nome: salvo.nome ?? '', indicado_por: salvo.indicado_por }, u.nome).catch((e) => flash('Sócio salvo, mas não foi possível enviar ao Presidente/Financeiro: ' + errMsg(e), true));
       if (!DEMO && senhaApp) {
         const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha: senhaApp, associado_id: salvo.id } });
         if (error) throw error;

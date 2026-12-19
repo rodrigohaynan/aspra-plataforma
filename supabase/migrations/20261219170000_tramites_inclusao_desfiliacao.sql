@@ -13,6 +13,7 @@ create table if not exists public.tramites (
   juridico_obs text, juridico_por text, juridico_em timestamptz,
   presidente_por text, presidente_em timestamptz, presidente_obs text,
   financeiro_por text, financeiro_em timestamptz, financeiro_obs text,
+  indicado_por text, bonificacao_valor numeric(10,2), bonificacao_paga_em timestamptz, bonificacao_por text,
   cancelado_por text, cancelado_em timestamptz, motivo_cancelamento text,
   criado_por text,
   criado_em timestamptz not null default now(),
@@ -39,6 +40,7 @@ declare
   fin boolean := adm or public.equipe_tem_setor('financeiro');
   sec boolean := adm or public.pode_editar('associados');
   a public.associados;
+  ind text; bv numeric; bpe timestamptz;
 begin
   if tg_op = 'INSERT' then
     if not sec then raise exception 'Somente a Secretaria abre inclusões e desfiliações.'; end if;
@@ -56,7 +58,13 @@ begin
   -- campos que nunca mudam
   new.tipo := old.tipo; new.associado_id := old.associado_id; new.associado_nome := old.associado_nome;
   new.criado_por := old.criado_por; new.criado_em := old.criado_em; new.atualizado_em := now();
-  if old.etapa in ('concluido','cancelado') then raise exception 'Este trâmite já foi encerrado.'; end if;
+  if old.etapa in ('concluido','cancelado') then
+    -- encerrado: só a indicação e a bonificação podem mudar
+    ind := new.indicado_por; bv := new.bonificacao_valor; bpe := new.bonificacao_paga_em;
+    new := old;
+    new.indicado_por := ind; new.bonificacao_valor := bv; new.bonificacao_paga_em := bpe; new.atualizado_em := now();
+    return new;
+  end if;
 
   -- cancelar: Secretaria (antes da assinatura do Presidente) ou admin
   if new.etapa = 'cancelado' then

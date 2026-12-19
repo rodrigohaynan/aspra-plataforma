@@ -59,7 +59,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
         u.nome,
       );
       await decidirFiliacao(f.id, 'aprovada', u.nome);
-      if (novoSocio.id) await abrirTramite('inclusao', { id: novoSocio.id, nome: novoSocio.nome ?? f.nome }, u.nome, { obs: 'Filiação online' }).catch(() => undefined);
+      if (novoSocio.id) await abrirTramite('inclusao', { id: novoSocio.id, nome: novoSocio.nome ?? f.nome, indicado_por: novoSocio.indicado_por }, u.nome, { obs: 'Filiação online' }).catch(() => undefined);
       flash('Filiação aprovada. Sócio incluído e enviado para assinatura do Presidente e inclusão no Econsig.');
       const texto = (modelos.find((m) => m.tipo === 'boas_vindas')?.texto ?? 'Bem-vindo(a) à ASPRA-MS, {nome}!').replace('{nome}', f.nome.split(' ')[0]);
       window.open(waLink(f.telefone, texto), '_blank');

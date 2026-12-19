@@ -58,6 +58,7 @@ function Cartao({ t, u, a, onAcao }: { t: Tramite; u: UsuarioEquipe; a?: Associa
           <span className={'tag ' + (desf ? 'vermelho' : 'verde')}>{desf ? <><UserMinus size={12} /> Desfiliação</> : <><UserPlus size={12} /> Inclusão</>}</span>{' '}
           {t.etapa === 'concluido' && <span className="tag verde">Concluído</span>}{t.etapa === 'cancelado' && <span className="tag cinza">Cancelado</span>}
           <h3 style={{ margin: '6px 0 2px' }}>{t.associado_nome}</h3>
+          {!desf && t.indicado_por && <div><span className="tag ouro">Indicado por {t.indicado_por}</span></div>}
           <small className="muted">{[a?.graduacao, a?.matricula && 'Mat. ' + a.matricula].filter(Boolean).join(' · ')}{desf && t.dados?.motivo ? ` · Motivo: ${t.dados.motivo}` : ''}</small>
         </div>
         {ficha && <button className="btn peq" onClick={async () => { try { window.open(await linkDocumento(ficha), '_blank', 'noopener'); } catch (e) { flash(errMsg(e), true); } }}><FileText size={14} /> Ficha</button>}
@@ -114,7 +115,7 @@ function AcaoTramite({ acao, u, onClose }: { acao: Acao; u: UsuarioEquipe; onClo
           <label className="check"><input type="radio" checked={parecer === 'com_demandas'} onChange={() => setParecer('com_demandas')} /><span>Há demandas jurídicas em andamento</span></label>
         </>}
         {tipo === 'presidente' && <p className="muted peq-txt" style={{ margin: 0 }}>Ao assinar, fica registrado eletronicamente que o Presidente {u.nome} deferiu {desf ? 'a desfiliação. O sócio passa a desligado e segue para o Financeiro excluir do Econsig.' : 'a inclusão, para fins de regularização.'}</p>}
-        {tipo === 'financeiro' && <p className="muted peq-txt" style={{ margin: 0 }}>Confirme que o desconto foi {desf ? 'excluído do' : 'incluído no'} Econsig.</p>}
+        {tipo === 'financeiro' && <p className="muted peq-txt" style={{ margin: 0 }}>Confirme que o desconto foi {desf ? 'excluído do' : 'incluído no'} Econsig.{!desf && t.indicado_por ? ` Indicação de ${t.indicado_por}: a bonificação fica em Gestão financeira → Indicações.` : ''}</p>}
         <Campo label={tipo === 'cancelar' ? 'Motivo *' : tipo === 'juridico' && parecer === 'com_demandas' ? 'Quais demandas? *' : 'Observação (opcional)'}><textarea rows={3} maxLength={800} value={obs} onChange={(e) => setObs(e.target.value)} /></Campo>
         {erro && <div className="erro">{erro}</div>}
       </div>
