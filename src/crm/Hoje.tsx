@@ -1,4 +1,5 @@
-import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet } from 'lucide-react';
+import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
+import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet, UserCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
 import { podeVer } from '../lib/auth';
@@ -14,6 +15,7 @@ type Comp = { id: string; autor_id: string; titulo: string; inicio: string; loca
 export function Hoje({ u }: { u: UsuarioEquipe }) {
   const verAssoc = podeVer(u, 'associados') || podeVer(u, 'mensagens');
   const { rows: assoc } = useTable<Associado>('associados', verAssoc);
+  const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes', podeVer(u, 'filiacoes'));
   const { rows: contatos } = useTable<ContatoSite>('contatos_site', podeVer(u, 'contatos'));
   const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
@@ -36,6 +38,7 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   ].sort((a, b) => a.inicio.localeCompare(b.inicio));
 
   const cards: { ic: ReactNode; n: number; titulo: string; link: string; alerta?: boolean }[] = [];
+  if (veTramites(u)) { const n = tramites.filter((t) => minhaVez(t, u)).length; cards.push({ ic: <UserCheck size={20} />, n, titulo: 'Inclusões e desfiliações para você', link: '/painel/tramites', alerta: n > 0 }); }
   if (podeVer(u, 'filiacoes')) cards.push({ ic: <UserPlus size={20} />, n: filPend.length, titulo: 'Filiações para aprovar', link: '/painel/filiacoes', alerta: filPend.length > 0 });
   if (podeVer(u, 'mensagens')) cards.push({ ic: <Wallet size={20} />, n: atrasados.length, titulo: 'Mensalidades para cobrar', link: '/painel/mensagens', alerta: atrasados.length > 0 });
   if (podeVer(u, 'contatos')) cards.push({ ic: <Inbox size={20} />, n: naoLidas.length, titulo: 'Fale conosco sem resposta', link: '/painel/contatos', alerta: naoLidas.length > 0 });

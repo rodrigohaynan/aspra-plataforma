@@ -28,3 +28,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Antes de mudanças grandes, criar branch de backup (ex.: `backup-antes-animacoes`).
 - Migrações novas ficam em `supabase/migrations/` e precisam ser aplicadas no Supabase; `20261212170000_implantacao_diretoria.sql` é de **futuras implantações** (não aplicar até a contratação).
 - Commits com autor `rodrigohaynan <rodrigo_haynan@hotmail.com>`.
+
+## Inclusão, desfiliação e leitura de ficha
+- Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
+- "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).

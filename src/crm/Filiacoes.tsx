@@ -1,3 +1,4 @@
+import { abrirTramite } from '../lib/tramites';
 import { useEffect, useState } from 'react';
 import { Check, FileText, MessageCircle, X } from 'lucide-react';
 import { flash, Modal, Situacao, Vazio } from '../components/ui';
@@ -29,7 +30,7 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
     setBusy(true);
     try {
       const prox = String(Math.max(2026000, ...assoc.map((x) => Number(x.numero_carteirinha) || 0)) + 1);
-      await save<Partial<Associado>>(
+      const novoSocio = await save<Partial<Associado>>(
         'associados',
         {
           nome: f.nome,
@@ -58,7 +59,8 @@ export function Filiacoes({ u }: { u: UsuarioEquipe }) {
         u.nome,
       );
       await decidirFiliacao(f.id, 'aprovada', u.nome);
-      flash('Filiação aprovada. Associado incluído no cadastro.');
+      if (novoSocio.id) await abrirTramite('inclusao', { id: novoSocio.id, nome: novoSocio.nome ?? f.nome }, u.nome, { obs: 'Filiação online' }).catch(() => undefined);
+      flash('Filiação aprovada. Sócio incluído e enviado para assinatura do Presidente e inclusão no Econsig.');
       const texto = (modelos.find((m) => m.tipo === 'boas_vindas')?.texto ?? 'Bem-vindo(a) à ASPRA-MS, {nome}!').replace('{nome}', f.nome.split(' ')[0]);
       window.open(waLink(f.telefone, texto), '_blank');
       setSel(null);

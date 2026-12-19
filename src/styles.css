@@ -1712,3 +1712,12 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .fin-embutido-titulo .linha { gap: 8px; flex-wrap: wrap; }
 .escolha-carteira { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .escolha-carteira .btn { justify-content: center; width: 100%; min-width: 0; white-space: normal; text-align: center; }
+
+/* Trâmites de inclusão/desfiliação */
+.tramite-passos { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+.tramite-passos li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted, #666); }
+.tramite-passos li svg { flex: none; margin-top: 2px; }
+.tramite-passos li.ok { color: inherit; }
+.tramite-passos li.ok svg { color: #1f8a4c; }
+.tramite-passos li.agora { color: #9a6700; font-weight: 500; }
+.tramite h3 { font-size: 16px; overflow-wrap: anywhere; }

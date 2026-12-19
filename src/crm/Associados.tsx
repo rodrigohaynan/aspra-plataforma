@@ -1,3 +1,5 @@
+import { LerFicha } from './LerFicha';
+import { abrirTramite } from '../lib/tramites';
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Download, FileText, IdCard, MessageCircle, Plus, Search, Trash2, UserMinus } from 'lucide-react';
@@ -82,6 +84,7 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
         <button className="btn" onClick={exportar}>
           <Download size={16} /> Excel
         </button>
+        {pode && <LerFicha onPronto={(d) => setEdit({ situacao: 'ativo', corporacao: 'PMMS', graduacao: 'Sd', forma_pagamento: 'econsig', mensalidade: MENSALIDADE_PADRAO, dependentes: [], ...d })} />}
         {pode && (
           <button className="btn primario" onClick={() => setEdit({ situacao: 'ativo', corporacao: 'PMMS', graduacao: 'Sd', forma_pagamento: 'econsig', mensalidade: MENSALIDADE_PADRAO, dependentes: [] })}>
             <Plus size={16} /> Novo associado
@@ -206,11 +209,12 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
         flash('Associado salvo.'); onClose(); onSaved?.(); return;
       }
       const salvo = await save<Partial<Associado>>('associados', dados, u.nome);
+      if (!a.id && salvo.id) await abrirTramite('inclusao', { id: salvo.id, nome: salvo.nome ?? '' }, u.nome).catch((e) => flash('Sócio salvo, mas não foi possível enviar ao Presidente/Financeiro: ' + errMsg(e), true));
       if (!DEMO && senhaApp) {
         const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha: senhaApp, associado_id: salvo.id } });
         if (error) throw error;
       }
-      flash('Associado salvo.');
+      flash(a.id ? 'Associado salvo.' : 'Sócio incluído. Enviado para assinatura do Presidente e inclusão no Econsig pelo Financeiro.');
       onClose(); onSaved?.();
     } catch (e) {
       setErro(errMsg(e));
@@ -339,15 +343,15 @@ function DesfiliarModal({ a, u, onClose, onFeito }: { a: Partial<Associado>; u: 
     if (!ficha && !confirm('Desfiliar sem anexar a ficha de desfiliação?')) return;
     setBusy(true); setErro('');
     try {
-      await save('associados', { ...a, situacao: 'desligado', desfiliado_em: data, motivo_desfiliacao: motivo.trim(), ficha_desfiliacao: ficha, atualizado_em: nowIso() }, u.nome);
-      flash(`${a.nome} desfiliado. O histórico fica guardado.`);
+      await abrirTramite('desfiliacao', { id: a.id!, nome: a.nome ?? '' }, u.nome, { data, motivo: motivo.trim(), ficha });
+      flash('Pedido de desfiliação aberto. Segue para conferência do Jurídico, assinatura do Presidente e exclusão do Econsig.');
       onFeito();
     } catch (e) { setErro(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal titulo={`Desfiliar ${a.nome ?? ''}`} onClose={onClose} base={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn perigo" disabled={busy} onClick={confirmar}>{busy ? 'Salvando…' : 'Confirmar desfiliação'}</button></>}>
+    <Modal titulo={`Desfiliar ${a.nome ?? ''}`} onClose={onClose} base={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn perigo" disabled={busy} onClick={confirmar}>{busy ? 'Enviando…' : 'Abrir desfiliação'}</button></>}>
       <div className="grade">
-        <p className="muted peq-txt" style={{ margin: 0 }}>O associado passa para "desligado" e sai das cobranças e da carteirinha ativa. O cadastro e o histórico continuam guardados.</p>
+        <p className="muted peq-txt" style={{ margin: 0 }}>O pedido segue para o Jurídico (conferir demandas em andamento), depois para assinatura do Presidente. Com a assinatura, o sócio passa a "desligado" e o Financeiro o exclui do Econsig. O histórico fica guardado.</p>
         <Campo label="Data da desfiliação"><input type="date" value={data} onChange={(e) => setData(e.target.value)} /></Campo>
         <Campo label="Motivo"><select value={motivo} onChange={(e) => setMotivo(e.target.value)}><option value="">Selecione</option>{['A pedido do associado', 'Falecimento', 'Exclusão por inadimplência', 'Exclusão disciplinar (estatuto)', 'Outro'].map((m) => <option key={m}>{m}</option>)}</select></Campo>
         <Campo label="Ficha de desfiliação (PDF)" dica="Pedido assinado pelo associado"><FichaPdf valor={ficha} onChange={setFicha} /></Campo>

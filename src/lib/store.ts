@@ -39,7 +39,8 @@ export type Tabela =
   | 'mensagens_envios'
   | 'implantacao_itens'
   | 'aprovacoes_midia'
-  | 'financeiro_config';
+  | 'financeiro_config'
+  | 'tramites';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -81,7 +82,7 @@ const listeners = new Set<(t: string) => void>();
 // Cache curto das leituras: várias telas pedem a mesma tabela; assim o Supabase recebe uma consulta só.
 const CACHE_MS = 2 * 60 * 1000;
 const cache = new Map<string, { em: number; dados: Promise<unknown[]> }>();
-function emit(t: string) {
+export function emit(t: string) {
   if (t === '*') cache.clear(); else cache.delete(t);
   listeners.forEach((fn) => fn(t));
 }
@@ -391,11 +392,12 @@ export function usePublico<T>(t: 'noticias' | 'parceiros' | 'eventos') {
 
 /** Ficha em PDF (filiação em papel ou desfiliação) no bucket privado "documentos", pasta "fichas". */
 export async function uploadFicha(file: File): Promise<string> {
-  if (file.size > 5 * 1024 * 1024) throw new Error('O PDF deve ter até 5 MB.');
-  if (await file.slice(0, 5).text() !== '%PDF-') throw new Error('Envie a ficha em PDF.');
-  if (DEMO) return new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('Não foi possível ler o PDF.')); r.readAsDataURL(file); });
-  const path = `fichas/${uid()}.pdf`;
-  const { error } = await supabase!.storage.from('documentos').upload(path, file, { contentType: 'application/pdf' });
+  const jpg = file.type === 'image/jpeg';
+  if (file.size > 5 * 1024 * 1024) throw new Error('O arquivo deve ter até 5 MB.');
+  if (!jpg && await file.slice(0, 5).text() !== '%PDF-') throw new Error('Envie a ficha em PDF ou foto.');
+  if (DEMO) return new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(file); });
+  const path = `fichas/${uid()}.${jpg ? 'jpg' : 'pdf'}`;
+  const { error } = await supabase!.storage.from('documentos').upload(path, file, { contentType: jpg ? 'image/jpeg' : 'application/pdf' });
   if (error) throw error;
   return path;
 }

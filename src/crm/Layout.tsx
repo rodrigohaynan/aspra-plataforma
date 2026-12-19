@@ -1,3 +1,4 @@
+import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
 import { useState, type ReactNode } from 'react';
 import { TrocarSenha } from '../components/Senha';
 import {
@@ -20,8 +21,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users,
-} from 'lucide-react';
+  Users, UserCheck } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeVer, sair } from '../lib/auth';
@@ -53,6 +53,8 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
   const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
   const { rows: midias } = useTable<ItemImpl>('aprovacoes_midia', u.admin || ['presidencia', 'secretaria'].includes(u.setor));
+  const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
+  const pendTram = tramites.filter((t) => minhaVez(t, u)).length;
   const pendMidia = midias.filter((m) => m.status === 'aguardando').length;
   const pendDesp = veFinancas(u) ? despesas.filter((d) => d.status === 'aguardando').length : 0;
   const badges: Partial<Record<ModuloId, number>> = {
@@ -78,6 +80,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
+          {veTramites(u)&&<a href={href('/painel/tramites')} className={path==='/painel/tramites'?'ativo':''}><UserCheck size={18}/> Inclusões e desfiliações{!!pendTram&&<span className="badge">{pendTram}</span>}</a>}
           {veAprovacoes(u)&&<a href={href('/painel/aprovacoes')} className={path==='/painel/aprovacoes'?'ativo':''}><ShieldCheck size={18}/> Aprovação de mídia{!!pendMidia&&<span className="badge">{pendMidia}</span>}</a>}
           {veImplantacao(u)&&<a href={href('/painel/implantacao')} className={path==='/painel/implantacao'?'ativo':''}><Sparkles size={18}/> Futuras implantações</a>}
           {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres')} className={path==='/painel/mulheres'?'ativo':''}><Users size={18}/> Rol de mulheres</a>}
