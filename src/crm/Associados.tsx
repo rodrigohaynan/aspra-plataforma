@@ -248,7 +248,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
       <fieldset disabled={!pode || salvando} style={{ border: 0, padding: 0, margin: 0 }}>
         {aba === 'dados' ? (
           <div className="grade g3">
-            <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
+            <Campo label="Nome completo" className="col2"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value.toUpperCase() })} /></Campo>
             <Campo label="Gênero (opcional)" dica="Informação declarada pela pessoa."><select value={f.genero??''} onChange={e=>up({genero:(e.target.value||null) as Associado['genero']})}><option value="">Não cadastrado</option><option value="mulher">Mulher</option><option value="homem">Homem</option><option value="outro">Outro</option><option value="nao_informado">Prefiro não informar</option></select></Campo>
             <Campo label="Nome de guerra"><input value={f.nome_guerra ?? ''} onChange={(e) => up({ nome_guerra: e.target.value })} /></Campo>
             <Campo label="Categoria associativa"><select value={f.categoria_associativa??(mantenedor(f)?'mantenedor':'')} onChange={e=>up({categoria_associativa:e.target.value==='mantenedor'?'mantenedor':null,...(['MANTENEDOR','SOCIO MANTENEDOR'].includes(normName(f.matricula??''))?{matricula:''}:{})})}><option value="">Não classificada</option><option value="mantenedor">Sócio mantenedor</option></select></Campo>
