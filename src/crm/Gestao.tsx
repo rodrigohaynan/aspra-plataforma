@@ -1,4 +1,4 @@
-import { baixarOficioDocx } from '../lib/oficioDocx';
+import { baixarOficioDocx, linhasCorpo } from '../lib/oficioDocx';
 import { useState } from 'react';
 import { FileText, ImagePlus, Plus, Printer, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
@@ -86,7 +86,7 @@ function ConteudoOficio({ o }: { o: Oficio }) {
         {o.cargo_destinatario && <><br />{o.cargo_destinatario}</>}
       </p>
       <p><b>Assunto:</b> {o.assunto}</p>
-      {o.corpo.split(/\n{2,}/).map((p, i) => <p key={i} className="paragrafo">{p.trim()}</p>)}
+      {linhasCorpo(o.corpo).map((l, i) => (l ? <p key={i} className="paragrafo">{l}</p> : <p key={i} className="linha-vazia">&nbsp;</p>))}
       <p className="assinatura">
         ______________________________________
         <br />
@@ -119,7 +119,7 @@ body { font-family: 'Times New Roman', Tinos, Times, serif; font-size: 12pt; lin
 table { width: 210mm; border-collapse: collapse; }
 td { padding: 0 25mm 0 30mm; vertical-align: top; }
 .cab { height: 52mm; } .rod { height: 34mm; }
-p { margin: 0 0 8pt; } .paragrafo { text-align: justify; text-indent: 2cm; }
+p { margin: 0 0 8pt; } .paragrafo, .linha-vazia { margin: 0; } .paragrafo { text-align: justify; text-indent: 2cm; }
 .assinatura { text-align: center; margin-top: 40pt; break-inside: avoid; }
 .np { position: fixed; top: 8px; right: 8px; } @media print { .np { display: none; } }
 @media screen { body { background: #888; } .pagina-tela { width: 210mm; margin: 0 auto; background: #fff; } .fundo { position: absolute; } }
