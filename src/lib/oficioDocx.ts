@@ -21,7 +21,7 @@ export function corpoOficio(o: Oficio): string {
   const g = generoDoOficio(o);
   const num = `${String(o.numero).padStart(3, '0')}/${o.ano}`;
   const blocos = [
-    par(run(`Ofício nº ${num} – ASPRA-MS`, true), { depois: 120 }),
+    par(run(`Ofício nº ${num}/ASPRA-MS`, true), { depois: 120 }),
     par(run(`Campo Grande – MS, ${fmtDateLong(o.criado_em)}.`), { alin: 'right', depois: 360 }),
     par(run(aplicarTratamento('A Sua Senhoria o(a) Senhor(a)', g)) + '<w:r><w:br/></w:r>' + run(o.destinatario ?? '', true) + (o.cargo_destinatario ? '<w:r><w:br/></w:r>' + run(o.cargo_destinatario) : '') + (o.endereco_destinatario?.trim() ? '<w:r><w:br/></w:r>' + run(o.endereco_destinatario.trim().split('\n').map((l) => l.trim()).join('\n')) : ''), { depois: 240 }),
     par(run('Assunto: ', true) + run(o.assunto ?? ''), { depois: 240 }),

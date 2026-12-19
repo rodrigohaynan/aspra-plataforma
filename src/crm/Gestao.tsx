@@ -79,7 +79,7 @@ function ConteudoOficio({ o }: { o: Oficio }) {
   const g = generoDoOficio(o);
   return (
     <>
-      <p><b>Ofício nº {String(o.numero).padStart(3, '0')}/{o.ano} – ASPRA-MS</b></p>
+      <p><b>Ofício nº {String(o.numero).padStart(3, '0')}/{o.ano}/ASPRA-MS</b></p>
       <p style={{ textAlign: 'right', marginBottom: '1.4em' }}>Campo Grande – MS, {fmtDateLong(o.criado_em)}.</p>
       <p>
         {aplicarTratamento('A Sua Senhoria o(a) Senhor(a)', g)}
