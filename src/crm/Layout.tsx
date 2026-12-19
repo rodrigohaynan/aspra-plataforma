@@ -1,3 +1,4 @@
+import { definirVerComo } from '../lib/verComo';
 import { veAniversarios } from '../lib/aniversarios';
 import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
 import { useState, type ReactNode } from 'react';
@@ -22,7 +23,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake } from 'lucide-react';
+  Users, UserCheck, Cake, Eye } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeVer, sair } from '../lib/auth';
@@ -47,7 +48,10 @@ const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: st
   { grupo: 'Administração', id: 'usuarios', nome: 'Usuários e acessos', ic: <ShieldCheck size={18} />, path: '/painel/usuarios' },
 ];
 
-export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: string; children: ReactNode }) {
+export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path: string; children: ReactNode; real?: UsuarioEquipe }) {
+  const admin = real ?? (u.admin ? u : undefined);
+  const { rows: equipeVer } = useTable<UsuarioEquipe>('usuarios_equipe', !!admin && !SIMULACAO);
+  const opcoesVer = equipeVer.filter((x) => x.ativo && x.id !== admin?.id).sort((a, b) => a.nome.localeCompare(b.nome));
   const [aberta, setAberta] = useState(false);
   const [trocar, setTrocar] = useState(false);
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
@@ -78,6 +82,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <a href={href('/painel/pastas')} className={(path === '/painel/pastas' || (!u.admin && path === '/painel')) ? 'ativo' : ''}>
             <LayoutDashboard size={18} /> {u.admin ? 'Todas as pastas' : 'Minha diretoria'}
           </a>
+          {u.admin&&!real&&!SIMULACAO&&opcoesVer.length>0&&<label className="ver-como-menu"><Eye size={16}/><select aria-label="Ver o sistema como" value="" onChange={(e)=>{if(e.target.value){definirVerComo(e.target.value);setAberta(false);}}}><option value="">Ver o sistema como…</option>{opcoesVer.map((x)=><option key={x.id} value={x.id}>{x.nome.split(' ').slice(0,2).join(' ')} · {x.cargo || x.setor}</option>)}</select></label>}
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
@@ -110,9 +115,9 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           <b>{u.nome}</b>
           {u.cargo} · {setor?.nome}
           {u.admin && ' · Admin'}
-          <button className="btn peq contorno-claro" style={{ marginTop: 10, width: '100%' }} onClick={() => setTrocar(true)}>
+          {!real && <button className="btn peq contorno-claro" style={{ marginTop: 10, width: '100%' }} onClick={() => setTrocar(true)}>
             <KeyRound size={14} /> Trocar minha senha
-          </button>
+          </button>}
           <button className="btn peq contorno-claro" style={{ marginTop: 6, width: '100%' }} onClick={() => sair()}>
             <LogOut size={14} /> Sair
           </button>
@@ -126,6 +131,7 @@ export function CrmLayout({ u, path, children }: { u: UsuarioEquipe; path: strin
           </button>
           <b>ASPRA-MS · Painel</b>
         </div>
+        {real&&<div className="aviso-demo simulacao-banner ver-como-banner"><div><b>VENDO COMO · {u.nome}</b><br/><small>{u.cargo || u.setor} · menus e telas iguais aos dele, com dados reais. Somente leitura.</small></div><select aria-label="Ver como outro usuário" value={u.id} onChange={(e)=>definirVerComo(e.target.value)}>{opcoesVer.map((x)=><option key={x.id} value={x.id}>{x.nome.split(' ')[0]} · {x.cargo || x.setor}</option>)}</select><button className="btn peq" onClick={()=>definirVerComo(null)}><span className="so-desk">Voltar ao meu acesso</span><span className="so-mob">Sair</span></button></div>}
         {SIMULACAO&&<div className="aviso-demo simulacao-banner"><div><b>SIMULAÇÃO · {PERFIL_TESTE?.cargo}</b><br/><small>Dados fictícios; alterações não chegam ao sistema real.</small></div><select aria-label="Trocar perfil de teste" value={PERFIL_TESTE?.id} onChange={e=>window.location.assign(urlTeste(e.target.value))}>{PERFIS_TESTE.map(p=><option key={p.id} value={p.id}>{p.cargo}</option>)}<option value="associado">Associado (Área do Associado)</option></select><a className="btn peq" href="/#/painel/usuarios"><span className="so-desk">Voltar à administração</span><span className="so-mob">Sair</span></a></div>}
         {DEMO && !SIMULACAO && (
           <div className="aviso-demo">

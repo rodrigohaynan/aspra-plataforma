@@ -1721,3 +1721,9 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .tramite-passos li.ok svg { color: #1f8a4c; }
 .tramite-passos li.agora { color: #9a6700; font-weight: 500; }
 .tramite h3 { font-size: 16px; overflow-wrap: anywhere; }
+
+/* Ver como (admin) */
+.ver-como-menu { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.08); color: inherit; }
+.ver-como-menu select { flex: 1; min-width: 0; background: transparent; color: inherit; border: 0; font: inherit; font-size: 14px; }
+.ver-como-menu select option { color: #1a1a1a; }
+.ver-como-banner { background: #fff4d6; border-color: #d4a72c; }

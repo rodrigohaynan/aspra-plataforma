@@ -1,3 +1,4 @@
+import { definirVerComo } from '../lib/verComo';
 import { useState } from 'react';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
@@ -49,7 +50,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
                   const s = SETORES.find((y) => y.id === x.setor);
                   return (
                     <tr key={x.id} className={pode ? 'clicavel' : ''} onClick={() => pode && setEdit(x)}>
-                      <td><b>{x.nome}</b></td>
+                      <td><b>{x.nome}</b>{u.admin && x.id !== u.id && x.ativo && !DEMO && <><br /><button className="btn peq" style={{ marginTop: 4 }} onClick={(e) => { e.stopPropagation(); definirVerComo(x.id); window.location.hash = '/painel'; }}>Ver como</button></>}</td>
                       <td>{maskCpf(x.cpf)}</td>
                       <td>{x.cargo}</td>
                       <td><span className="tag" style={{ background: s?.cor + '1a', color: s?.cor }}>{s?.nome}</span>{x.setores_adicionais?.map(id=><span key={id} className="tag">{SETORES.find(y=>y.id===id)?.nome}</span>)}</td>

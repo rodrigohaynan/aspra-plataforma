@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Login } from './components/Login';
 import { FlashHost } from './components/ui';
 import { Agenda } from './crm/Agenda';
@@ -20,6 +21,7 @@ import { veAniversarios } from './lib/aniversarios';
 import { veTramites } from './lib/tramites';
 import { aplicarConfigFin, veFinancas, type ConfigFin } from './lib/financas';
 import { useTable } from './lib/store';
+import { definirVerComo, useVerComo } from './lib/verComo';
 import { podeVer, useSessao } from './lib/auth';
 import { TrocarSenha } from './components/Senha';
 import { useRoute } from './lib/router';
@@ -77,6 +79,12 @@ const MODULO_POR_ROTA: Record<string, ModuloId> = {
 function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const { sessao, pronto } = useSessao();
   const { rows: cfgFin } = useTable<ConfigFin>('financeiro_config', sessao?.tipo === 'equipe');
+  const verComo = useVerComo();
+  const real = sessao?.tipo === 'equipe' ? sessao.usuario : null;
+  const { rows: equipe, loading: carregandoEquipe } = useTable<UsuarioEquipe>('usuarios_equipe', !!real?.admin && !!verComo);
+  useEffect(() => {
+    if (verComo && real && (!real.admin || (!carregandoEquipe && equipe.length > 0 && !equipe.some((x) => x.id === verComo)))) definirVerComo(null);
+  }, [verComo, real?.id, real?.admin, carregandoEquipe, equipe.length]);
   aplicarConfigFin(cfgFin[0]);
   if (!pronto) return null;
   if (!sessao) return <Login destino="painel" />;
@@ -85,11 +93,14 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
     window.location.hash = '/associado';
     return null;
   }
-  const u = sessao.usuario;
+  const alvo = sessao.usuario.admin && verComo ? equipe.find((x) => x.id === verComo) : undefined;
+  if (sessao.usuario.admin && verComo && !alvo) return null;
+  // "Ver como": mesma tela e permissões do usuário escolhido (dados reais, somente leitura)
+  const u: UsuarioEquipe = alvo ? { ...alvo, admin: false } : sessao.usuario;
   const rota = path.replace(/^\/painel\/?/, '');
   const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
   return (
-    <CrmLayout u={u} path={path}>
+    <CrmLayout u={u} path={path} real={alvo ? sessao.usuario : undefined}>
       {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'implantacao' ? (veImplantacao(u) ? <Implantacao key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aniversarios' ? (veAniversarios(u) ? <Aniversarios key={u.id} u={u}/> : <SemAcesso/>) : rota === 'tramites' ? (veTramites(u) ? <Tramites key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aprovacoes' ? (veAprovacoes(u) ? <AprovacoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
     </CrmLayout>
   );

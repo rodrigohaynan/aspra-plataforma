@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { seed } from './seed';
 import { SIMULACAO,PERFIS_TESTE } from './preview';
 import type { Dependente, UsuarioEquipe } from './types';
+import { MSG_VER_COMO, verComoAtivo } from './verComo';
 import { nowIso, uid } from './format';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -14,6 +15,35 @@ export const supabase: SupabaseClient | null = configured
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true } })
   : null;
 export const DEMO = !configured;
+
+// Modo "Ver como" (admin vendo como outro usuário): toda escrita no banco, arquivos e funções é bloqueada.
+if (supabase) {
+  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha']);
+  const deFrom = supabase.from.bind(supabase);
+  (supabase as unknown as { from: unknown }).from = (t: string) => {
+    const q = deFrom(t) as unknown as Record<string, unknown>;
+    if (!verComoAtivo()) return q;
+    for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => { throw new Error(MSG_VER_COMO); };
+    return q;
+  };
+  const deRpc = supabase.rpc.bind(supabase);
+  (supabase as unknown as { rpc: unknown }).rpc = (fn: string, ...args: unknown[]) => {
+    if (verComoAtivo() && !LEITURA_RPC.has(fn)) throw new Error(MSG_VER_COMO);
+    return (deRpc as (...a: unknown[]) => unknown)(fn, ...args);
+  };
+  const deInvoke = supabase.functions.invoke.bind(supabase.functions);
+  (supabase.functions as unknown as { invoke: unknown }).invoke = (...args: unknown[]) => {
+    if (verComoAtivo()) return Promise.resolve({ data: null, error: new Error(MSG_VER_COMO) });
+    return (deInvoke as (...a: unknown[]) => unknown)(...args);
+  };
+  const deStorage = supabase.storage.from.bind(supabase.storage);
+  (supabase.storage as unknown as { from: unknown }).from = (b: string) => {
+    const s = deStorage(b) as unknown as Record<string, unknown>;
+    if (!verComoAtivo()) return s;
+    for (const m of ['upload', 'update', 'remove', 'move', 'copy']) s[m] = () => Promise.resolve({ data: null, error: new Error(MSG_VER_COMO) });
+    return s;
+  };
+}
 
 export type Tabela =
   | 'associados'
