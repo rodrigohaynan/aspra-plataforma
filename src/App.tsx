@@ -15,6 +15,8 @@ import { Usuarios } from './crm/Usuarios';
 import { Despesas } from './crm/Despesas';
 import { AprovacoesMidia, Implantacao, veAprovacoes, veImplantacao } from './crm/Implantacao';
 import { Tramites } from './crm/Tramites';
+import { Aniversarios } from './crm/Aniversarios';
+import { veAniversarios } from './lib/aniversarios';
 import { veTramites } from './lib/tramites';
 import { aplicarConfigFin, veFinancas, type ConfigFin } from './lib/financas';
 import { useTable } from './lib/store';
@@ -88,7 +90,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
   return (
     <CrmLayout u={u} path={path}>
-      {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'implantacao' ? (veImplantacao(u) ? <Implantacao key={u.id} u={u}/> : <SemAcesso/>) : rota === 'tramites' ? (veTramites(u) ? <Tramites key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aprovacoes' ? (veAprovacoes(u) ? <AprovacoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
+      {rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'implantacao' ? (veImplantacao(u) ? <Implantacao key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aniversarios' ? (veAniversarios(u) ? <Aniversarios key={u.id} u={u}/> : <SemAcesso/>) : rota === 'tramites' ? (veTramites(u) ? <Tramites key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aprovacoes' ? (veAprovacoes(u) ? <AprovacoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
     </CrmLayout>
   );
 }

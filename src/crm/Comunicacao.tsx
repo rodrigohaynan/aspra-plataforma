@@ -1,3 +1,4 @@
+import { href } from '../lib/router';
 import { gerarArteAniversario } from '../lib/arteAniversario';
 import { useState } from 'react';
 import { Bell, Cake, Check, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash2, Wallet, X } from 'lucide-react';
@@ -12,8 +13,8 @@ const mesAtual = () => new Date().toLocaleDateString('pt-BR', { month: 'long' })
 const aplicar = (t: string, a: Associado, extra: Record<string, string> = {}) =>
   Object.entries({ nome: a.nome_guerra || a.nome.split(' ')[0], mes: mesAtual(), ...extra }).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), t);
 
-/** Referência do envio: cobrança vale para o mês, aniversário para o dia. */
-export const refEnvio = (tipo: string) => (tipo === 'cobranca' ? todayIso().slice(0, 7) : todayIso());
+/** Referência do envio: cobrança vale para o mês, aniversário para o ano (vale também o envio antecipado), os demais para o dia. */
+export const refEnvio = (tipo: string) => (tipo === 'cobranca' ? todayIso().slice(0, 7) : tipo === 'aniversario' ? todayIso().slice(0, 4) : todayIso());
 /** Último envio de um tipo para o associado na referência atual (mês da cobrança ou dia do aniversário). */
 export const ultimoEnvio = (envios: EnvioMensagem[], associadoId: string, tipo: string) =>
   envios.filter((e) => e.associado_id === associadoId && e.tipo === tipo && e.referencia === refEnvio(tipo)).sort((x, y) => y.enviado_em.localeCompare(x.enviado_em))[0];
@@ -119,6 +120,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
         <div className="grade" style={{ gap: 18 }}>
           <div className="bloco">
             <h2><Cake size={16} style={{ verticalAlign: -2 }} /> Aniversariantes de hoje ({niver.length})</h2>
+            <p className="peq-txt" style={{ marginTop: 0 }}><a href={href('/painel/aniversarios')}>Abrir envio de aniversários (WhatsApp Web, arte da Comunicação e antecipação de fim de semana e feriado) →</a></p>
             <div className="lista-simples">
               {niver.map((a) => <Linha key={a.id} a={a} tipo="aniversario" />)}
               {!niver.length && <div className="muted">Nenhum aniversariante hoje.</div>}

@@ -16,7 +16,24 @@ function ajustar(ctx: CanvasRenderingContext2D, texto: string, maxW: number, tam
   do { ctx.font = `${peso} ${t}px Montserrat, system-ui, sans-serif`; t -= 2; } while (ctx.measureText(texto).width > maxW && t > 24);
 }
 
-export async function gerarArteAniversario(nome: string, base?: string | null): Promise<File> {
+/** Layout definido pela Comunicação (modelo de aniversário). */
+export interface ArteConfig {
+  posicao?: 'baixo' | 'centro' | 'topo';
+  titulo?: string;
+  cor_nome?: string;
+  cor_faixa?: string;
+  faixa?: boolean;
+  texto_antecipado?: string;
+  mostrar_data?: boolean;
+}
+
+export async function gerarArteAniversario(nome: string, base?: string | null, cfg: ArteConfig = {}, data?: string): Promise<File> {
+  const c = await desenharArte(nome, base, cfg, data);
+  const blob = await new Promise<Blob>((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('Falha ao gerar a arte.'))), 'image/png'));
+  return new File([blob], 'aniversario-aspra-ms.png', { type: 'image/png' });
+}
+
+export async function desenharArte(nome: string, base?: string | null, cfg: ArteConfig = {}, data?: string): Promise<HTMLCanvasElement> {
   await document.fonts?.load('800 40px Montserrat').catch(() => undefined);
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
@@ -27,15 +44,21 @@ export async function gerarArteAniversario(nome: string, base?: string | null): 
     c.width = W; c.height = H;
     const esc = Math.max(W / img.width, H / img.height);
     ctx.drawImage(img, (W - img.width * esc) / 2, (H - img.height * esc) / 2, img.width * esc, img.height * esc);
-    const fh = 220;
-    const g = ctx.createLinearGradient(0, H - fh - 60, 0, H);
-    g.addColorStop(0, 'rgba(6,64,31,0)'); g.addColorStop(0.3, 'rgba(6,64,31,.92)'); g.addColorStop(1, 'rgba(4,46,22,.98)');
-    ctx.fillStyle = g; ctx.fillRect(0, H - fh - 60, W, fh + 60);
+    const pos = cfg.posicao ?? 'baixo';
+    const fh = 230;
+    const y0 = pos === 'topo' ? 0 : pos === 'centro' ? (H - fh) / 2 : H - fh;
+    if (cfg.faixa !== false) {
+      const cor = cfg.cor_faixa || '#06401f';
+      const g = pos === 'baixo' ? ctx.createLinearGradient(0, y0 - 60, 0, H) : pos === 'topo' ? ctx.createLinearGradient(0, y0 + fh + 60, 0, 0) : null;
+      if (g) { g.addColorStop(0, cor + '00'); g.addColorStop(0.3, cor + 'eb'); g.addColorStop(1, cor + 'fa'); ctx.fillStyle = g; ctx.fillRect(0, pos === 'baixo' ? y0 - 60 : 0, W, fh + 60); }
+      else { ctx.fillStyle = cor + 'e6'; ctx.fillRect(0, y0, W, fh); }
+    }
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
     ctx.font = '600 38px Montserrat, system-ui, sans-serif';
-    ctx.fillText('Feliz aniversário,', W / 2, H - 140);
-    ctx.fillStyle = '#f2c94c'; ajustar(ctx, nomeCurto, W - 120, 76);
-    ctx.fillText(nomeCurto, W / 2, H - 60);
+    ctx.fillText(cfg.titulo || 'Feliz aniversário,', W / 2, y0 + 80);
+    ctx.fillStyle = cfg.cor_nome || '#f2c94c'; ajustar(ctx, nomeCurto, W - 120, 76);
+    ctx.fillText(nomeCurto, W / 2, y0 + 165);
+    if (cfg.mostrar_data && data) { ctx.fillStyle = '#ffffff'; ctx.font = '500 28px Montserrat, system-ui, sans-serif'; ctx.fillText(data, W / 2, y0 + 210); }
   } else {
     const W = 1080, H = 1350; c.width = W; c.height = H;
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -45,8 +68,8 @@ export async function gerarArteAniversario(nome: string, base?: string | null): 
     try { const b = await carregar('/brand/brasao-contorno-512.png'); ctx.drawImage(b, W / 2 - 210, 150, 420, 420); } catch { /* sem brasão */ }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff'; ctx.font = '700 64px Montserrat, system-ui, sans-serif';
-    ctx.fillText('Feliz aniversário!', W / 2, 720);
-    ctx.fillStyle = '#f2c94c'; ajustar(ctx, nomeCurto, W - 160, 88);
+    ctx.fillText((cfg.titulo || 'Feliz aniversário!').replace(/,$/, '!'), W / 2, 720);
+    ctx.fillStyle = cfg.cor_nome || '#f2c94c'; ajustar(ctx, nomeCurto, W - 160, 88);
     ctx.fillText(nomeCurto, W / 2, 840);
     ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '500 34px Montserrat, system-ui, sans-serif';
     ['A ASPRA-MS deseja muita saúde, paz', 'e conquistas no seu novo ano.'].forEach((l, i) => ctx.fillText(l, W / 2, 950 + i * 50));
@@ -55,6 +78,5 @@ export async function gerarArteAniversario(nome: string, base?: string | null): 
     ctx.fillStyle = '#d4a72c'; ctx.font = '600 30px Montserrat, system-ui, sans-serif';
     ctx.fillText('União e Justiça', W / 2, H - 120);
   }
-  const blob = await new Promise<Blob>((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('Falha ao gerar a arte.'))), 'image/jpeg', 0.9));
-  return new File([blob], 'aniversario-aspra-ms.jpg', { type: 'image/jpeg' });
+  return c;
 }

@@ -195,6 +195,8 @@ export interface Modelo {
   nome: string;
   texto: string;
   imagem?: string | null;
+  /** Layout da arte de aniversário (definido pela Comunicação). */
+  arte?: import('./arteAniversario').ArteConfig | null;
 }
 export interface EnvioMensagem {
   id: string;
