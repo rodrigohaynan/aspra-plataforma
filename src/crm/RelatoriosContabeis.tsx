@@ -3,7 +3,7 @@ import { Archive, ExternalLink, FileSpreadsheet, FileText, Image as ImageIcon, S
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, todayIso } from '../lib/format';
 import { DEMO, linkContabil, save, uploadContabil, useTable } from '../lib/store';
-import { lancaDespesa } from '../lib/financas';
+import { enviaContabil } from '../lib/financas';
 import type { UsuarioEquipe } from '../lib/types';
 
 export interface RelatorioContabil {
@@ -31,7 +31,7 @@ export function RelatoriosContabeis({ u }: { u: UsuarioEquipe }) {
   const [arquivados, setArquivados] = useState(false);
   const [novo, setNovo] = useState(false);
   const [abrindo, setAbrindo] = useState('');
-  const pode = lancaDespesa(u);
+  const pode = enviaContabil(u);
   const lista = rows
     .filter((r) => r.competencia?.startsWith(ano) && (arquivados || r.ativo !== false))
     .sort((a, b) => b.competencia.localeCompare(a.competencia) || b.criado_em.localeCompare(a.criado_em));

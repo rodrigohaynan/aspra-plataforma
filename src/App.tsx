@@ -14,7 +14,8 @@ import { AgendaSetorial, Financeiro, RolMulheres } from './crm/Especializados';
 import { Usuarios } from './crm/Usuarios';
 import { Despesas } from './crm/Despesas';
 import { AprovacoesMidia, Implantacao, veAprovacoes, veImplantacao } from './crm/Implantacao';
-import { veFinancas } from './lib/financas';
+import { aplicarConfigFin, veFinancas, type ConfigFin } from './lib/financas';
+import { useTable } from './lib/store';
 import { podeVer, useSessao } from './lib/auth';
 import { TrocarSenha } from './components/Senha';
 import { useRoute } from './lib/router';
@@ -71,6 +72,8 @@ const MODULO_POR_ROTA: Record<string, ModuloId> = {
 
 function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const { sessao, pronto } = useSessao();
+  const { rows: cfgFin } = useTable<ConfigFin>('financeiro_config', sessao?.tipo === 'equipe');
+  aplicarConfigFin(cfgFin[0]);
   if (!pronto) return null;
   if (!sessao) return <Login destino="painel" />;
   if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;

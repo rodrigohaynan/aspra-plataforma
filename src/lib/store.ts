@@ -38,7 +38,8 @@ export type Tabela =
   | 'financeiro_relatorios'
   | 'mensagens_envios'
   | 'implantacao_itens'
-  | 'aprovacoes_midia';
+  | 'aprovacoes_midia'
+  | 'financeiro_config';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -410,4 +411,19 @@ export function useDiretores() {
     return () => { ativo = false; };
   }, []);
   return lista;
+}
+
+/** Atualiza uma linha existente (sem upsert): usado em tabelas sem permissão de inserir, como financeiro_config. */
+export async function atualizar(t: Tabela, id: string | number, campos: Record<string, unknown>) {
+  if (DEMO) {
+    const rows = demoRead<Row>(t);
+    const i = rows.findIndex((r) => String(r.id) === String(id));
+    if (i >= 0) rows[i] = { ...rows[i], ...campos, atualizado_em: nowIso() };
+    else rows.unshift({ id: id as string, criado_em: nowIso(), ...campos } as Row);
+    demoWrite(t, rows);
+  } else {
+    const { error } = await supabase!.from(t).update(campos).eq('id', id);
+    if (error) throw error;
+  }
+  emit(t);
 }

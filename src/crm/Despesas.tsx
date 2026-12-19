@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Store, Undo2, X } from 'lucide-react';
+import { Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, Undo2, X } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, fmtMoney, maskPhone, todayIso } from '../lib/format';
-import { save, useTable } from '../lib/store';
+import { atualizar, save, useTable } from '../lib/store';
 import { ORG } from '../lib/config';
 import { SETORES, type UsuarioEquipe } from '../lib/types';
 import {
-  FORMAS_PAGAMENTO, PLANO_DESPESAS, STATUS_DESPESA, TIPOS_FORNECEDOR, aprovaDespesa, grupoDaCategoria, lancaDespesa,
+  FORMAS_PAGAMENTO, PLANO_DESPESAS, STATUS_DESPESA, TIPOS_FORNECEDOR, aprovaDespesa, cadastraFornecedor, daAval, grupoDaCategoria, lancaDespesa, precisaAval,
   type Despesa, type Fornecedor, type StatusDespesa, type TipoFornecedor,
 } from '../lib/financas';
 import { Barra } from './Layout';
@@ -46,7 +46,8 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
   const [filtro, setFiltro] = useState<'todas' | StatusDespesa>('todas');
   const [busca, setBusca] = useState('');
   const [edit, setEdit] = useState<Partial<Despesa> | null>(null);
-  const [acao, setAcao] = useState<{ tipo: 'recusar' | 'pagar'; d: Despesa } | null>(null);
+  const [acao, setAcao] = useState<{ tipo: 'recusar' | 'pagar' | 'negar_aval'; d: Despesa } | null>(null);
+  const presidente = daAval(u) && !aprovaDespesa(u);
   const lanca = lancaDespesa(u);
   const aprova = aprovaDespesa(u);
   const doMes = despesas.filter((d) => !mes || d.competencia?.startsWith(mes));
@@ -56,7 +57,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
   const lista = base
     .filter((d) => filtro === 'todas' || d.status === filtro)
     .filter((d) => !q || [d.descricao, d.categoria, porId.get(d.fornecedor_id ?? '')?.nome, d.documento_ref].join(' ').toLowerCase().includes(q))
-    .sort((a, b) => (a.status === 'aguardando' ? 0 : 1) - (b.status === 'aguardando' ? 0 : 1) || String(a.vencimento || a.competencia).localeCompare(String(b.vencimento || b.competencia)));
+    .sort((a, b) => (presidente ? (a.aval_status === 'pendente' ? 0 : 1) - (b.aval_status === 'pendente' ? 0 : 1) : 0) || (a.status === 'aguardando' ? 0 : 1) - (b.status === 'aguardando' ? 0 : 1) || String(a.vencimento || a.competencia).localeCompare(String(b.vencimento || b.competencia)));
   const kpis: [string, number, string, typeof filtro][] = [
     ['Aguardando aprovação', somaValor(despesas.filter((d) => d.status === 'aguardando')), despesas.filter((d) => d.status === 'aguardando').length + ' lançamento(s)', 'aguardando'],
     ['Aprovadas a pagar', somaValor(despesas.filter((d) => d.status === 'aprovada')), despesas.filter((d) => d.status === 'aprovada').length + ' conta(s)', 'aprovada'],
@@ -64,6 +65,14 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
     ['Total da competência', somaValor(doMes.filter(valida)), 'sem recusadas e canceladas', 'todas'],
   ];
   const nova = () => setEdit({ tipo: 'despesa', descricao: '', grupo: 'Administrativas', categoria: 'Material de escritório', competencia: mes || todayIso().slice(0, 7), vencimento: todayIso(), status: 'aguardando', setor_solicitante: u.setor, forma_pagamento: 'Pix' });
+  const pedirAval = async (d: Despesa) => {
+    if (!confirm(`Pedir o aval do Presidente para "${d.descricao}" (${fmtMoney(Number(d.valor))})?`)) return;
+    try { await atualizar('despesas', d.id, { aval_status: 'pendente' }); flash('Pedido de aval enviado ao Presidente.'); } catch (e) { flash(errMsg(e), true); }
+  };
+  const darAval = async (d: Despesa) => {
+    if (!confirm(`Dar o aval para "${d.descricao}" de ${fmtMoney(Number(d.valor))}?`)) return;
+    try { await atualizar('despesas', d.id, { aval_status: 'aprovado' }); flash('Aval dado. O Financeiro pode pagar.'); } catch (e) { flash(errMsg(e), true); }
+  };
   const aprovar = async (d: Despesa) => {
     if (!confirm(`Aprovar "${d.descricao}" de ${fmtMoney(Number(d.valor))}?`)) return;
     try { await save('despesas', { id: d.id, status: 'aprovada', aprovado_por: u.nome, aprovado_em: new Date().toISOString(), motivo_recusa: null }, u.nome); flash('Despesa aprovada.'); } catch (e) { flash(errMsg(e), true); }
@@ -75,6 +84,8 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
         <div className="crm-busca desp-busca"><Search size={15} /><input aria-label="Buscar despesa" placeholder="Buscar descrição, fornecedor ou nota" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
         {lanca && <button className="btn primario" onClick={nova}><Plus size={16} /> Lançar despesa</button>}
       </div>
+      {u.setor === 'conselho_fiscal' && !u.admin && <p className="muted peq-txt" style={{ margin: '0 0 10px' }}>Conselho Fiscal: acompanhamento dos registros lançados, somente leitura.</p>}
+      {presidente && despesas.some((d) => d.aval_status === 'pendente') && <p className="bloco" style={{ margin: '0 0 10px', padding: '10px 14px', borderLeft: '4px solid var(--ouro, #d4a72c)' }}>{despesas.filter((d) => d.aval_status === 'pendente').length} despesa(s) aguardando o seu aval: estão no topo da lista.</p>}
       <div className="grade desp-kpis">
         {kpis.map(([t, v, s, f]) => (
           <button type="button" key={t} className={'kpi desp-kpi' + (filtro === f && f !== 'todas' ? ' ativo' : '')} onClick={() => setFiltro(filtro === f ? 'todas' : f)}>
@@ -100,6 +111,8 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
                     <span className="desp-linha2">
                       <span className={'tag ' + STATUS_DESPESA[d.status].cor}>{STATUS_DESPESA[d.status].nome}</span>
                       {d.tipo === 'compra' && <span className="tag laranja">Compra</span>}
+                      {d.aval_status && <span className={'tag ' + (d.aval_status === 'aprovado' ? 'verde' : d.aval_status === 'negado' ? 'vermelho' : 'laranja')}>{d.aval_status === 'pendente' ? 'Aguardando aval do Presidente' : d.aval_status === 'aprovado' ? 'Com aval do Presidente' : 'Aval negado'}</span>}
+                      {!d.aval_status && d.status === 'aprovada' && precisaAval(d) && <span className="tag laranja">Precisa de aval</span>}
                       <span>{d.categoria}</span>
                       {f && <span>· {f.nome}</span>}
                     </span>
@@ -108,12 +121,20 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
                       {vencida && <b className="desp-vencida"> · vencida</b>}
                       {' · '}lançada por {d.solicitado_por || '—'}
                       {d.status === 'recusada' && d.motivo_recusa ? ` · motivo: ${d.motivo_recusa}` : ''}
+                      {d.aval_status === 'negado' && d.aval_obs ? ` · aval negado: ${d.aval_obs}` : ''}
                     </small>
                   </button>
                   {aprova && (d.status === 'aguardando' || d.status === 'aprovada') && (
                     <div className="desp-acoes">
                       {d.status === 'aguardando' && <><button className="btn peq primario" onClick={() => aprovar(d)}><Check size={14} /> Aprovar</button><button className="btn peq perigo" onClick={() => setAcao({ tipo: 'recusar', d })}><X size={14} /> Recusar</button></>}
-                      {d.status === 'aprovada' && <button className="btn peq primario" onClick={() => setAcao({ tipo: 'pagar', d })}><CircleDollarSign size={14} /> Registrar pagamento</button>}
+                      {d.status === 'aprovada' && (d.aval_status === 'pendente' || d.aval_status === 'negado' || precisaAval(d) ? null : <button className="btn peq primario" onClick={() => setAcao({ tipo: 'pagar', d })}><CircleDollarSign size={14} /> Registrar pagamento</button>)}
+                      {(d.aval_status == null || d.aval_status === 'negado') && <button className="btn peq" onClick={() => pedirAval(d)}><Stamp size={14} /> {d.aval_status === 'negado' ? 'Pedir aval de novo' : 'Pedir aval do Presidente'}</button>}
+                    </div>
+                  )}
+                  {presidente && d.aval_status === 'pendente' && (
+                    <div className="desp-acoes">
+                      <button className="btn peq primario" onClick={() => darAval(d)}><Check size={14} /> Dar aval</button>
+                      <button className="btn peq perigo" onClick={() => setAcao({ tipo: 'negar_aval', d })}><X size={14} /> Negar</button>
                     </div>
                   )}
                 </article>
@@ -184,6 +205,8 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
           <small>Lançada por {f.solicitado_por || '—'}{f.solicitado_em ? ' em ' + fmtDate(f.solicitado_em) : ''}</small>
           {f.aprovado_por && <small>{f.status === 'recusada' ? 'Recusada' : 'Aprovada'} por {f.aprovado_por}{f.aprovado_em ? ' em ' + fmtDate(f.aprovado_em) : ''}</small>}
           {f.status === 'recusada' && f.motivo_recusa && <small className="erro">Motivo: {f.motivo_recusa}</small>}
+          {f.aval_pedido_por && <small>Aval pedido por {f.aval_pedido_por}{f.aval_pedido_em ? ' em ' + fmtDate(f.aval_pedido_em) : ''}</small>}
+          {f.aval_por && <small className={f.aval_status === 'negado' ? 'erro' : ''}>Aval {f.aval_status === 'negado' ? 'negado' : 'dado'} pelo Presidente ({f.aval_por}){f.aval_em ? ' em ' + fmtDate(f.aval_em) : ''}{f.aval_obs ? ': ' + f.aval_obs : ''}</small>}
           {f.pago_em && <small>Paga em {fmtDate(f.pago_em)}{f.pago_registrado_por ? ' · registrado por ' + f.pago_registrado_por : ''}</small>}
         </div>
       )}
@@ -236,7 +259,7 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
   );
 }
 
-function AcaoForm({ u, acao, onClose }: { u: UsuarioEquipe; acao: { tipo: 'recusar' | 'pagar'; d: Despesa }; onClose: () => void }) {
+function AcaoForm({ u, acao, onClose }: { u: UsuarioEquipe; acao: { tipo: 'recusar' | 'pagar' | 'negar_aval'; d: Despesa }; onClose: () => void }) {
   const [motivo, setMotivo] = useState('');
   const [data, setData] = useState(todayIso());
   const [forma, setForma] = useState(acao.d.forma_pagamento || 'Pix');
@@ -245,23 +268,26 @@ function AcaoForm({ u, acao, onClose }: { u: UsuarioEquipe; acao: { tipo: 'recus
   const ok = async () => {
     if (busy) return;
     setErro('');
-    if (acao.tipo === 'recusar' && motivo.trim().length < 3) return setErro('Informe o motivo da recusa.');
+    if (acao.tipo !== 'pagar' && motivo.trim().length < 3) return setErro('Informe o motivo.');
     if (acao.tipo === 'pagar' && (!data || data > todayIso())) return setErro('Informe a data do pagamento (não pode ser futura).');
     setBusy(true);
     try {
-      if (acao.tipo === 'recusar') await save('despesas', { id: acao.d.id, status: 'recusada', motivo_recusa: motivo.trim(), aprovado_por: u.nome, aprovado_em: new Date().toISOString() }, u.nome);
+      if (acao.tipo === 'negar_aval') await atualizar('despesas', acao.d.id, { aval_status: 'negado', aval_obs: motivo.trim() });
+      else if (acao.tipo === 'recusar') await save('despesas', { id: acao.d.id, status: 'recusada', motivo_recusa: motivo.trim(), aprovado_por: u.nome, aprovado_em: new Date().toISOString() }, u.nome);
       else await save('despesas', { id: acao.d.id, status: 'paga', pago_em: data, forma_pagamento: forma, pago_registrado_por: u.nome }, u.nome);
-      flash(acao.tipo === 'recusar' ? 'Despesa recusada. A Secretaria pode corrigir e reenviar.' : 'Pagamento registrado.');
+      flash(acao.tipo === 'negar_aval' ? 'Aval negado. O Financeiro foi avisado pelo painel.' : acao.tipo === 'recusar' ? 'Despesa recusada. A Secretaria pode corrigir e reenviar.' : 'Pagamento registrado.');
       onClose();
     } catch (e) { setErro(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal titulo={acao.tipo === 'recusar' ? 'Recusar despesa' : 'Registrar pagamento'} onClose={() => !busy && onClose()} base={<>
+    <Modal titulo={acao.tipo === 'negar_aval' ? 'Negar aval' : acao.tipo === 'recusar' ? 'Recusar despesa' : 'Registrar pagamento'} onClose={() => !busy && onClose()} base={<>
       <button className="btn" onClick={onClose} disabled={busy}>Voltar</button>
-      <button className={'btn ' + (acao.tipo === 'recusar' ? 'perigo' : 'primario')} onClick={ok} disabled={busy}>{acao.tipo === 'recusar' ? 'Recusar' : 'Confirmar pagamento'}</button>
+      <button className={'btn ' + (acao.tipo === 'recusar' ? 'perigo' : 'primario')} onClick={ok} disabled={busy}>{acao.tipo === 'negar_aval' ? 'Negar aval' : acao.tipo === 'recusar' ? 'Recusar' : 'Confirmar pagamento'}</button>
     </>}>
       <p style={{ marginTop: 0 }}><b>{acao.d.descricao}</b> · {fmtMoney(Number(acao.d.valor))}</p>
-      {acao.tipo === 'recusar' ? (
+      {acao.tipo === 'negar_aval' ? (
+        <Campo label="Motivo (o Financeiro vai ver)"><textarea rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: renegociar o valor; deixar para o próximo mês" /></Campo>
+      ) : acao.tipo === 'recusar' ? (
         <Campo label="Motivo (a Secretaria vai ver)"><textarea rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: falta a nota fiscal; valor acima do orçado" /></Campo>
       ) : (
         <div className="grade g2">
@@ -280,7 +306,7 @@ function ListaFornecedores({ u, fornecedores, despesas }: { u: UsuarioEquipe; fo
   const [busca, setBusca] = useState('');
   const [inativos, setInativos] = useState(false);
   const [edit, setEdit] = useState<Partial<Fornecedor> | null>(null);
-  const pode = lancaDespesa(u);
+  const pode = cadastraFornecedor(u);
   const ano = todayIso().slice(0, 4);
   const pagoAno = (id: string) => somaValor(despesas.filter((d) => d.fornecedor_id === id && d.status === 'paga' && d.pago_em?.startsWith(ano)));
   const q = busca.trim().toLowerCase();
@@ -318,7 +344,7 @@ function FornecedorForm({ u, inicial, onClose }: { u: UsuarioEquipe; inicial: Pa
   const [f, setF] = useState<Partial<Fornecedor>>(inicial);
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
-  const pode = lancaDespesa(u);
+  const pode = cadastraFornecedor(u);
   const up = (v: Partial<Fornecedor>) => setF((x) => ({ ...x, ...v }));
   const salvar = async () => {
     if (busy || !pode) return;

@@ -1,11 +1,36 @@
 import type { UsuarioEquipe } from './types';
 
-/** Área financeira: Financeiro, Secretaria, Presidência, Vice, Conselho Fiscal (leitura) e administradores. */
-export const veFinancas = (u: UsuarioEquipe) => u.admin || ['financeiro', 'secretaria', 'presidencia', 'vice', 'conselho_fiscal'].includes(u.setor);
-/** Quem lança despesas e cadastra fornecedores. */
-export const lancaDespesa = (u: UsuarioEquipe) => u.admin || ['financeiro', 'secretaria'].includes(u.setor);
-/** Quem aprova, recusa e registra pagamento. */
+/** Delegação definida pelo Diretor Financeiro (tabela financeiro_config). */
+export interface ConfigFin {
+  id?: number;
+  secretaria_ver: boolean;
+  secretaria_lancar: boolean;
+  secretaria_fornecedores: boolean;
+  secretaria_relatorios: boolean;
+  /** null: aval só quando o Financeiro pedir; 0: toda despesa aprovada precisa de aval. */
+  aval_acima: number | null;
+  atualizado_por?: string | null;
+  atualizado_em?: string | null;
+}
+export const CONFIG_FIN_PADRAO: ConfigFin = { secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: null };
+let cfg: ConfigFin = CONFIG_FIN_PADRAO;
+/** Chamado pelo layout do painel quando a configuração é lida do banco. */
+export const aplicarConfigFin = (c?: Partial<ConfigFin> | null) => { const n = { ...CONFIG_FIN_PADRAO, ...(c ?? {}) }; if (JSON.stringify(n) !== JSON.stringify(cfg)) cfg = n; };
+export const configFin = () => cfg;
+
+const ehSecretaria = (u: UsuarioEquipe) => u.setor === 'secretaria' || !!u.setores_adicionais?.includes('secretaria');
+/** Gestão financeira é do Diretor Financeiro; Presidência, Vice e Conselho Fiscal acompanham; Secretaria só se o Financeiro delegar. */
+export const veFinancas = (u: UsuarioEquipe) => u.admin || ['financeiro', 'presidencia', 'vice', 'conselho_fiscal'].includes(u.setor) || (ehSecretaria(u) && cfg.secretaria_ver);
+/** Quem lança despesas: Financeiro e, se delegado, a Secretaria. */
+export const lancaDespesa = (u: UsuarioEquipe) => u.admin || u.setor === 'financeiro' || (ehSecretaria(u) && cfg.secretaria_lancar);
+export const cadastraFornecedor = (u: UsuarioEquipe) => u.admin || u.setor === 'financeiro' || (ehSecretaria(u) && cfg.secretaria_fornecedores);
+export const enviaContabil = (u: UsuarioEquipe) => u.admin || u.setor === 'financeiro' || (ehSecretaria(u) && cfg.secretaria_relatorios);
+/** Quem aprova, recusa, registra pagamento e define a delegação. */
 export const aprovaDespesa = (u: UsuarioEquipe) => u.admin || u.setor === 'financeiro';
+/** Quem dá ou nega o aval. */
+export const daAval = (u: UsuarioEquipe) => u.admin || u.setor === 'presidencia';
+/** Despesa aprovada que exige aval pela regra de valor. */
+export const precisaAval = (d: { valor: number; aval_status?: string | null }) => d.aval_status == null && cfg.aval_acima != null && Number(d.valor) > Number(cfg.aval_acima);
 
 export type StatusDespesa = 'aguardando' | 'aprovada' | 'recusada' | 'paga' | 'cancelada';
 export interface Despesa {
@@ -30,6 +55,12 @@ export interface Despesa {
   motivo_recusa?: string | null;
   pago_em?: string | null;
   pago_registrado_por?: string | null;
+  aval_status?: 'pendente' | 'aprovado' | 'negado' | null;
+  aval_pedido_por?: string | null;
+  aval_pedido_em?: string | null;
+  aval_por?: string | null;
+  aval_em?: string | null;
+  aval_obs?: string | null;
   criado_em: string;
 }
 export type TipoFornecedor = 'fornecedor' | 'prestador' | 'funcionario' | 'orgao';

@@ -2,7 +2,7 @@ import { AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus,
 import type { ReactNode } from 'react';
 import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
 import { podeVer } from '../lib/auth';
-import { aprovaDespesa, lancaDespesa, veFinancas, type Despesa } from '../lib/financas';
+import { aprovaDespesa, daAval, lancaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
 import type { Associado, ContatoSite, EnvioMensagem, Evento, Filiacao, UsuarioEquipe } from '../lib/types';
@@ -40,6 +40,7 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   if (podeVer(u, 'mensagens')) cards.push({ ic: <Wallet size={20} />, n: atrasados.length, titulo: 'Mensalidades para cobrar', link: '/painel/mensagens', alerta: atrasados.length > 0 });
   if (podeVer(u, 'contatos')) cards.push({ ic: <Inbox size={20} />, n: naoLidas.length, titulo: 'Fale conosco sem resposta', link: '/painel/contatos', alerta: naoLidas.length > 0 });
   if (aprovaMidia) { const n = midias.filter((m) => m.status === 'aguardando').length; cards.push({ ic: <ShieldCheck size={20} />, n, titulo: 'Mídias para aprovar', link: '/painel/aprovacoes', alerta: n > 0 }); }
+  if (daAval(u) && !aprovaDespesa(u)) cards.push({ ic: <Receipt size={20} />, n: despesas.filter((d) => d.aval_status === 'pendente').length, titulo: 'Despesas aguardando seu aval', link: '/painel/despesas', alerta: despesas.some((d) => d.aval_status === 'pendente') });
   if (aprovaDespesa(u)) cards.push({ ic: <Receipt size={20} />, n: despAprovar.length, titulo: 'Despesas para aprovar', link: '/painel/despesas', alerta: despAprovar.length > 0 });
   if (aprovaDespesa(u)) cards.push({ ic: <AlertCircle size={20} />, n: despVencidas.length, titulo: 'Contas vencendo ou vencidas', link: '/painel/despesas', alerta: despVencidas.length > 0 });
   if (despCorrigir.length) cards.push({ ic: <Receipt size={20} />, n: despCorrigir.length, titulo: 'Despesas recusadas para corrigir', link: '/painel/despesas', alerta: true });

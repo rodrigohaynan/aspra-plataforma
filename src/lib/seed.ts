@@ -425,6 +425,7 @@ function despesas() {
     { id: 'dp' + ++k, tipo: 'compra', descricao: '10 resmas de papel A4 e toners', categoria: 'Material de escritório', grupo: 'Administrativas', fornecedor_id: 'f3', valor: 486.4, competencia: comp(0), vencimento: dia(0, 18), forma_pagamento: 'Boleto', documento_ref: 'Orçamento 2291', setor_solicitante: 'secretaria', justificativa: 'Estoque para emissão de ofícios e fichas de filiação.', status: 'aguardando', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(0, 3), criado_em: dia(0, 3) },
     { id: 'dp' + ++k, tipo: 'compra', descricao: 'Faixas e banners da confraternização de fim de ano', categoria: 'Brindes e materiais', grupo: 'Atividades associativas', fornecedor_id: 'f8', valor: 1240, competencia: comp(0), vencimento: dia(0, 20), forma_pagamento: 'Pix', setor_solicitante: 'eventos', justificativa: 'Confraternização de 22/12 na sede.', status: 'aguardando', solicitado_por: 'Secretaria (exemplo)', solicitado_em: dia(0, 4), criado_em: dia(0, 4) },
     { id: 'dp' + ++k, tipo: 'despesa', descricao: 'Buffet da confraternização', categoria: 'Eventos e confraternizações', grupo: 'Atividades associativas', valor: 6800, competencia: comp(0), vencimento: dia(0, 21), setor_solicitante: 'eventos', status: 'recusada', motivo_recusa: 'Falta o segundo orçamento.', solicitado_por: 'Secretaria (exemplo)', aprovado_por: 'Diretor Financeiro (exemplo)', criado_em: dia(0, 2) },
+    { id: 'dp' + ++k, tipo: 'despesa', descricao: 'Reforma do telhado da sede', categoria: 'Manutenção e reparos', grupo: grupo('Manutenção e reparos'), valor: 8900, competencia: comp(0), vencimento: dia(0, 26), forma_pagamento: 'Transferência', documento_ref: 'Orçamento 118', setor_solicitante: 'administrativo', justificativa: 'Infiltração na sala de reuniões.', status: 'aprovada', solicitado_por: 'Administrativo (exemplo)', aprovado_por: 'Financeiro (exemplo)', aval_status: 'pendente', aval_pedido_por: 'Financeiro (exemplo)', aval_pedido_em: dia(0, 3), criado_em: dia(0, 2) },
   );
   return lista;
 }
@@ -450,6 +451,7 @@ export function seed(): Record<string, unknown[]> {
     financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
     despesas: despesas(),
+    financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
     auditoria: [],
   };
 }
