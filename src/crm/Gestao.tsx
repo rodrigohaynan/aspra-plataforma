@@ -86,6 +86,7 @@ function ConteudoOficio({ o }: { o: Oficio }) {
         <br />
         <b>{o.destinatario}</b>
         {o.cargo_destinatario && <><br />{o.cargo_destinatario}</>}
+        {o.endereco_destinatario?.trim() && o.endereco_destinatario.trim().split('\n').map((l, i) => <span key={i}><br />{l.trim()}</span>)}
       </p>
       <p><b>Assunto:</b> {o.assunto}</p>
       {linhasCorpo(aplicarTratamento(o.corpo, g)).map((l, i) => (l ? <p key={i} className="paragrafo">{l}</p> : <p key={i} className="linha-vazia">&nbsp;</p>))}
@@ -166,6 +167,7 @@ function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; o
         {!f.id && <Campo label="Número do ofício" dica="Deixe em branco para usar o próximo número automático. Preencha só para registrar um ofício já emitido em papel."><input type="number" min={1} value={f.numero ?? ''} onChange={(e) => up({ numero: e.target.value ? Number(e.target.value) : undefined })} placeholder="Automático" /></Campo>}
         <Campo label="Destinatário"><input value={f.destinatario ?? ''} onChange={(e) => up({ destinatario: e.target.value })} placeholder="Nome ou órgão" /></Campo>
         <Campo label="Cargo / órgão"><input value={f.cargo_destinatario ?? ''} onChange={(e) => up({ cargo_destinatario: e.target.value })} /></Campo>
+        <Campo label="Endereço do órgão" className="col2" dica="Sai abaixo do cargo, no bloco do destinatário. Use Enter para quebrar linha."><textarea rows={2} value={f.endereco_destinatario ?? ''} onChange={(e) => up({ endereco_destinatario: e.target.value })} placeholder="Ex.: Av. Desembargador Leão Neto do Carmo, s/n – Parque dos Poderes, Campo Grande – MS, CEP 79031-902" /></Campo>
         <Campo label="Assunto" className="col2"><input value={f.assunto ?? ''} onChange={(e) => up({ assunto: e.target.value })} /></Campo>
         <Campo label="Texto" className="col2"><textarea style={{ minHeight: 220 }} value={f.corpo ?? ''} onChange={(e) => up({ corpo: e.target.value })} /></Campo>
         <Campo label="Setor"><select value={f.setor} onChange={(e) => up({ setor: e.target.value })}>{SETORES.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
