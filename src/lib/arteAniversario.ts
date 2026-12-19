@@ -11,10 +11,23 @@ const carregar = (src: string) =>
     img.src = src;
   });
 
-function ajustar(ctx: CanvasRenderingContext2D, texto: string, maxW: number, tam: number, peso = 800) {
+/** Nome completo: uma linha se couber; senão duas linhas equilibradas. Nunca corta nem abrevia. */
+function linhasNome(ctx: CanvasRenderingContext2D, nome: string, maxW: number, tam: number): { linhas: string[]; tam: number } {
+  const fonte = (t: number) => { ctx.font = `800 ${t}px Montserrat, system-ui, sans-serif`; };
+  for (let t = tam; t >= Math.round(tam * 0.72); t -= 2) { fonte(t); if (ctx.measureText(nome).width <= maxW) return { linhas: [nome], tam: t }; }
+  const p = nome.split(' ');
+  let melhor = [nome, ''];
+  let dif = Infinity;
+  for (let i = 1; i < p.length; i++) {
+    const a = p.slice(0, i).join(' '), b = p.slice(i).join(' ');
+    fonte(100); const d = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+    if (d < dif) { dif = d; melhor = [a, b]; }
+  }
   let t = tam;
-  do { ctx.font = `${peso} ${t}px Montserrat, system-ui, sans-serif`; t -= 2; } while (ctx.measureText(texto).width > maxW && t > 24);
+  do { fonte(t); t -= 2; } while (Math.max(...melhor.map((l) => ctx.measureText(l).width)) > maxW && t > 22);
+  return { linhas: melhor.filter(Boolean), tam: t + 2 };
 }
+
 
 /** Layout definido pela Comunicação (modelo de aniversário). */
 export interface ArteConfig {
@@ -45,7 +58,7 @@ export async function desenharArte(nome: string, base?: string | null, cfg: Arte
     const esc = Math.max(W / img.width, H / img.height);
     ctx.drawImage(img, (W - img.width * esc) / 2, (H - img.height * esc) / 2, img.width * esc, img.height * esc);
     const pos = cfg.posicao ?? 'baixo';
-    const fh = 230;
+    const fh = 270;
     const y0 = pos === 'topo' ? 0 : pos === 'centro' ? (H - fh) / 2 : H - fh;
     if (cfg.faixa !== false) {
       const cor = cfg.cor_faixa || '#06401f';
@@ -56,9 +69,11 @@ export async function desenharArte(nome: string, base?: string | null, cfg: Arte
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
     ctx.font = '600 38px Montserrat, system-ui, sans-serif';
     ctx.fillText(cfg.titulo || 'Feliz aniversário,', W / 2, y0 + 80);
-    ctx.fillStyle = cfg.cor_nome || '#f2c94c'; ajustar(ctx, nomeCurto, W - 120, 76);
-    ctx.fillText(nomeCurto, W / 2, y0 + 165);
-    if (cfg.mostrar_data && data) { ctx.fillStyle = '#ffffff'; ctx.font = '500 28px Montserrat, system-ui, sans-serif'; ctx.fillText(data, W / 2, y0 + 210); }
+    ctx.fillStyle = cfg.cor_nome || '#f2c94c';
+    const n = linhasNome(ctx, nomeCurto, W - 120, 66);
+    const yN = n.linhas.length > 1 ? y0 + 135 : y0 + 160;
+    n.linhas.forEach((l, i) => ctx.fillText(l, W / 2, yN + i * (n.tam + 8)));
+    if (cfg.mostrar_data && data) { ctx.fillStyle = '#ffffff'; ctx.font = '500 26px Montserrat, system-ui, sans-serif'; ctx.fillText(data, W / 2, yN + (n.linhas.length - 1) * (n.tam + 8) + 44); }
   } else {
     const W = 1080, H = 1350; c.width = W; c.height = H;
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -69,10 +84,12 @@ export async function desenharArte(nome: string, base?: string | null, cfg: Arte
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff'; ctx.font = '700 64px Montserrat, system-ui, sans-serif';
     ctx.fillText((cfg.titulo || 'Feliz aniversário!').replace(/,$/, '!'), W / 2, 720);
-    ctx.fillStyle = cfg.cor_nome || '#f2c94c'; ajustar(ctx, nomeCurto, W - 160, 88);
-    ctx.fillText(nomeCurto, W / 2, 840);
+    ctx.fillStyle = cfg.cor_nome || '#f2c94c';
+    const n = linhasNome(ctx, nomeCurto, W - 160, 76);
+    n.linhas.forEach((l, i) => ctx.fillText(l, W / 2, (n.linhas.length > 1 ? 815 : 840) + i * (n.tam + 10)));
+    const ySub = n.linhas.length > 1 ? 990 : 950;
     ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '500 34px Montserrat, system-ui, sans-serif';
-    ['A ASPRA-MS deseja muita saúde, paz', 'e conquistas no seu novo ano.'].forEach((l, i) => ctx.fillText(l, W / 2, 950 + i * 50));
+    ['A ASPRA-MS deseja muita saúde, paz', 'e conquistas no seu novo ano.'].forEach((l, i) => ctx.fillText(l, W / 2, ySub + i * 50));
     ctx.fillStyle = '#ffffff'; ctx.font = '800 40px Montserrat, system-ui, sans-serif';
     ctx.fillText('ASPRA-MS', W / 2, H - 170);
     ctx.fillStyle = '#d4a72c'; ctx.font = '600 30px Montserrat, system-ui, sans-serif';

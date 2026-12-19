@@ -71,7 +71,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
     const enviarArte = async () => {
       if (ultimo && !confirm(`Já enviada em ${quando(ultimo)}. Enviar de novo?`)) return;
       try {
-        const nome = [a.graduacao, a.nome_guerra || a.nome.split(' ').slice(0, 2).join(' ')].filter(Boolean).join(' ');
+        const nome = a.nome.trim().toUpperCase();
         const file = await gerarArteAniversario(nome, m?.imagem);
         if (navigator.canShare?.({ files: [file] })) {
           try { await navigator.share({ files: [file], text: texto }); } catch (e) { if ((e as Error)?.name !== 'AbortError') throw e; }

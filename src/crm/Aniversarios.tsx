@@ -12,7 +12,8 @@ import { Barra } from './Layout';
 
 const ehCelular = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const ANO = () => todayIso().slice(0, 4);
-const nomeArte = (a: Associado) => [a.graduacao, a.nome_guerra || a.nome.split(' ').slice(0, 2).join(' ')].filter(Boolean).join(' ');
+/** Na arte vai o nome completo (sem graduação, que pode estar desatualizada). */
+const nomeArte = (a: Associado) => a.nome.trim().toUpperCase();
 const diaMes = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
 const TEXTO_PADRAO = 'Olá, {nome}! 🎉 A ASPRA-MS deseja a você um feliz aniversário, com muita saúde, paz e conquistas. União e Justiça!';
 
@@ -145,7 +146,7 @@ function LayoutArte({ u, modelo, edita }: { u: UsuarioEquipe; modelo?: Modelo; e
   };
   return (
     <div className="grade g2" style={{ alignItems: 'start' }}>
-      <div className="bloco"><h2>Prévia</h2><Previa nome="3º Sgt Exemplo" base={f.imagem} cfg={f.arte} data="25/12" /></div>
+      <div className="bloco"><h2>Prévia</h2><Previa nome="JOSÉ CARLOS DA SILVA PEREIRA" base={f.imagem} cfg={f.arte} data="25/12" /></div>
       <fieldset className="bloco grade" disabled={!edita || busy} style={{ border: 0 }}>
         <h2>Arte e texto</h2>
         {!edita && <p className="muted peq-txt" style={{ margin: 0 }}>Definido pela Diretoria de Comunicação.</p>}
@@ -163,7 +164,7 @@ function LayoutArte({ u, modelo, edita }: { u: UsuarioEquipe; modelo?: Modelo; e
         </div>
         <label className="check"><input type="checkbox" checked={f.arte.faixa !== false} onChange={(e) => up({ faixa: e.target.checked })} /><span>Faixa colorida atrás do nome</span></label>
         <label className="check"><input type="checkbox" checked={!!f.arte.mostrar_data} onChange={(e) => up({ mostrar_data: e.target.checked })} /><span>Mostrar a data do aniversário</span></label>
-        <Campo label="Texto da mensagem" dica="Use {nome} (nome de guerra), {graduacao} e {data}."><textarea rows={4} maxLength={1000} value={f.texto} onChange={(e) => setF((x) => ({ ...x, texto: e.target.value }))} /></Campo>
+        <Campo label="Texto da mensagem" dica="Use {nome} (nome de guerra) e {data}. Evite a graduação: pode estar desatualizada no cadastro."><textarea rows={4} maxLength={1000} value={f.texto} onChange={(e) => setF((x) => ({ ...x, texto: e.target.value }))} /></Campo>
         <Campo label="Texto para envio antecipado (opcional)" dica="Usado quando o aniversário cai em sábado, domingo ou feriado e a mensagem sai no último dia útil antes. Ex.: Neste {data} você completa mais um ano…"><textarea rows={3} maxLength={1000} value={f.arte.texto_antecipado ?? ''} onChange={(e) => up({ texto_antecipado: e.target.value })} /></Campo>
         {edita && <div className="linha" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn primario" onClick={salvar} disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button></div>}
       </fieldset>
