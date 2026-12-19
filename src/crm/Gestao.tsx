@@ -1,10 +1,11 @@
 import { baixarOficioDocx, linhasCorpo } from '../lib/oficioDocx';
+import { aplicarTratamento, detectarGenero, generoDoOficio } from '../lib/tratamento';
 import { useState } from 'react';
 import { FileText, ImagePlus, Plus, Printer, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { compressImage, enquadramentoParceiro, errMsg, fmtDate, fmtDateLong } from '../lib/format';
-import { remove, save, uploadImagem, useTable } from '../lib/store';
+import { remove, save, uploadImagem, useDiretores, useTable } from '../lib/store';
 import { SETORES, type Oficio, type Parceiro, type UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
@@ -22,7 +23,7 @@ export function Oficios({ u }: { u: UsuarioEquipe }) {
     <>
       <Barra titulo="Ofícios" sub={`Numeração automática · próximo: ${proximo}/${ano}`}>
         {pode && (
-          <button className="btn primario" onClick={() => setEdit({ ano, setor: u.setor, assinante: 'Presidente Ferreira', status: 'rascunho', corpo: 'Senhor(a),\n\nA Associação de Praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul – ASPRA-MS vem, respeitosamente, …\n\nAtenciosamente,' })}>
+          <button className="btn primario" onClick={() => setEdit({ ano, setor: u.setor, assinante: 'Eduardo Ferreira dos Santos', cargo_assinante: 'Presidente da ASPRA-MS', tratamento: 'auto', status: 'rascunho', corpo: 'Senhor(a),\n\nA Associação de Praças da Polícia Militar e do Corpo de Bombeiros Militar de Mato Grosso do Sul – ASPRA-MS vem, respeitosamente, …\n\nAtenciosamente,' })}>
             <Plus size={16} /> Novo ofício
           </button>
         )}
@@ -75,24 +76,25 @@ export function Oficios({ u }: { u: UsuarioEquipe }) {
 
 /** Conteúdo do ofício (o papel timbrado entra como fundo da folha). */
 function ConteudoOficio({ o }: { o: Oficio }) {
+  const g = generoDoOficio(o);
   return (
     <>
       <p><b>Ofício nº {String(o.numero).padStart(3, '0')}/{o.ano} – ASPRA-MS</b></p>
       <p style={{ textAlign: 'right', marginBottom: '1.4em' }}>Campo Grande – MS, {fmtDateLong(o.criado_em)}.</p>
       <p>
-        A Sua Senhoria o(a) Senhor(a)
+        {aplicarTratamento('A Sua Senhoria o(a) Senhor(a)', g)}
         <br />
         <b>{o.destinatario}</b>
         {o.cargo_destinatario && <><br />{o.cargo_destinatario}</>}
       </p>
       <p><b>Assunto:</b> {o.assunto}</p>
-      {linhasCorpo(o.corpo).map((l, i) => (l ? <p key={i} className="paragrafo">{l}</p> : <p key={i} className="linha-vazia">&nbsp;</p>))}
+      {linhasCorpo(aplicarTratamento(o.corpo, g)).map((l, i) => (l ? <p key={i} className="paragrafo">{l}</p> : <p key={i} className="linha-vazia">&nbsp;</p>))}
       <p className="assinatura">
         ______________________________________
         <br />
         <b>{o.assinante}</b>
         <br />
-        ASPRA-MS
+        {o.cargo_assinante?.trim() || 'ASPRA-MS'}
       </p>
     </>
   );
@@ -117,7 +119,7 @@ html, body { margin: 0; }
 body { font-family: 'Times New Roman', Tinos, Times, serif; font-size: 12pt; line-height: 1.72; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fundo { position: fixed; top: 0; left: 0; width: 210mm; height: 297mm; z-index: -1; }
 table { width: 210mm; border-collapse: collapse; }
-td { padding: 0 25mm 0 30mm; vertical-align: top; }
+td { padding: 0 14.1mm 0 30mm; vertical-align: top; }
 .cab { height: 52mm; } .rod { height: 34mm; }
 p { margin: 0 0 8pt; } .paragrafo, .linha-vazia { margin: 0; } .paragrafo { text-align: justify; text-indent: 2cm; }
 .assinatura { text-align: center; margin-top: 40pt; break-inside: avoid; }
@@ -134,6 +136,7 @@ p { margin: 0 0 8pt; } .paragrafo, .linha-vazia { margin: 0; } .paragrafo { text
 function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; onClose: () => void }) {
   const [f, setF] = useState(o);
   const [erro, setErro] = useState('');
+  const diretores = useDiretores();
   const up = (p: Partial<Oficio>) => setF((x) => ({ ...x, ...p }));
   const salvar = async () => {
     if (!f.destinatario?.trim() || !f.assunto?.trim()) return setErro('Preencha destinatário e assunto.');
@@ -166,7 +169,9 @@ function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; o
         <Campo label="Assunto" className="col2"><input value={f.assunto ?? ''} onChange={(e) => up({ assunto: e.target.value })} /></Campo>
         <Campo label="Texto" className="col2"><textarea style={{ minHeight: 220 }} value={f.corpo ?? ''} onChange={(e) => up({ corpo: e.target.value })} /></Campo>
         <Campo label="Setor"><select value={f.setor} onChange={(e) => up({ setor: e.target.value })}>{SETORES.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
-        <Campo label="Assinatura"><input value={f.assinante ?? ''} onChange={(e) => up({ assinante: e.target.value })} /></Campo>
+        <Campo label="Quem assina" dica="Escolha da lista para preencher o cargo"><input list="oficio-assinantes" value={f.assinante ?? ''} onChange={(e) => { const nome = e.target.value; const d = diretores.find((x) => x.nome.toLowerCase() === nome.trim().toLowerCase()); up({ assinante: nome, ...(d?.cargo ? { cargo_assinante: `${d.cargo} da ASPRA-MS` } : {}) }); }} /><datalist id="oficio-assinantes">{diretores.map((d) => <option key={d.id} value={d.nome}>{d.cargo ?? ''}</option>)}</datalist></Campo>
+        <Campo label="Cargo de quem assina" dica="Sai embaixo do nome"><input value={f.cargo_assinante ?? ''} onChange={(e) => up({ cargo_assinante: e.target.value })} placeholder="Ex.: Presidente da ASPRA-MS" /></Campo>
+        <Campo label="Tratamento do destinatário" dica={'Troca "Senhor(a)", "o(a)", "Prezado(a)" pela forma certa'}><select value={f.tratamento ?? 'auto'} onChange={(e) => up({ tratamento: e.target.value as Oficio['tratamento'] })}><option value="auto">Automático ({({ m: 'masculino', f: 'feminino' } as Record<string, string>)[detectarGenero(f.cargo_destinatario, f.destinatario) ?? ''] ?? 'não identificado: mantém (a)'})</option><option value="m">Masculino</option><option value="f">Feminino</option><option value="manter">Manter "(a)"</option></select></Campo>
         <Campo label="Prazo de resposta" dica="Gera lembrete no painel"><input type="date" value={f.prazo_resposta ?? ''} onChange={(e) => up({ prazo_resposta: e.target.value || undefined })} /></Campo>
         <Campo label="Situação"><select value={f.status} onChange={(e) => up({ status: e.target.value as Oficio['status'] })}><option value="rascunho">Rascunho</option><option value="enviado">Enviado</option><option value="respondido">Respondido</option></select></Campo>
       </div>

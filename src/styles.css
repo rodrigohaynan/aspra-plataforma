@@ -1729,7 +1729,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 @font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
 /* Ofício sobre o papel timbrado oficial (fundo = timbrado renderizado em A4) */
 .oficio-folha { position: relative; width: 100%; max-width: 794px; aspect-ratio: 210 / 297; margin: 0 auto; background: #fff url('/brand/timbrado-a4.jpg') top center / 100% auto no-repeat; box-shadow: var(--sombra); container-type: inline-size; overflow: hidden; }
-.oficio-conteudo { position: absolute; top: 17.6%; bottom: 11.4%; left: 14.29%; right: 11.9%; font-family: 'Times New Roman', Tinos, Times, serif; font-size: 2.02cqi; line-height: 1.72; color: #000; overflow: hidden; }
+.oficio-conteudo { position: absolute; top: 17.6%; bottom: 11.4%; left: 14.29%; right: 6.71%; font-family: 'Times New Roman', Tinos, Times, serif; font-size: 2.02cqi; line-height: 1.72; color: #000; overflow: hidden; }
 .oficio-conteudo p { margin: 0 0 .67em; }
 .oficio-conteudo .paragrafo { text-align: justify; text-indent: 9.52cqi; margin: 0; }
 .oficio-conteudo .linha-vazia { margin: 0; }

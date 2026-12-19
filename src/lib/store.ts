@@ -433,12 +433,12 @@ export async function uploadFicha(file: File): Promise<string> {
 }
 
 /** Diretores e equipe (nome e setor) para indicar quem trouxe o associado. */
-let cacheDiretores: Promise<{ id: string; nome: string; setor: string }[]> | null = null;
+let cacheDiretores: Promise<{ id: string; nome: string; setor: string; cargo?: string }[]> | null = null;
 export function useDiretores() {
-  const [lista, setLista] = useState<{ id: string; nome: string; setor: string }[]>([]);
+  const [lista, setLista] = useState<{ id: string; nome: string; setor: string; cargo?: string }[]>([]);
   useEffect(() => {
     let ativo = true;
-    cacheDiretores ??= DEMO ? list<UsuarioEquipe>('usuarios_equipe').then((r) => r.map((x) => ({ id: x.id, nome: x.nome, setor: x.setor }))) : Promise.resolve(supabase!.rpc('diretorio_agenda')).then(({ data }) => (data as { id: string; nome: string; setor: string }[]) ?? []);
+    cacheDiretores ??= DEMO ? list<UsuarioEquipe>('usuarios_equipe').then((r) => r.map((x) => ({ id: x.id, nome: x.nome, setor: x.setor, cargo: x.cargo }))) : Promise.resolve(supabase!.rpc('diretorio_agenda')).then(({ data }) => (data as { id: string; nome: string; setor: string; cargo?: string }[]) ?? []);
     cacheDiretores.then((r) => { if (ativo) setLista([...r].sort((a, b) => a.nome.localeCompare(b.nome))); }).catch(() => { cacheDiretores = null; });
     return () => { ativo = false; };
   }, []);

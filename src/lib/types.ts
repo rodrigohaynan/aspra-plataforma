@@ -165,6 +165,8 @@ export interface Oficio {
   corpo: string;
   setor: string;
   assinante: string;
+  cargo_assinante?: string | null;
+  tratamento?: 'auto' | 'm' | 'f' | 'manter';
   prazo_resposta?: string;
   status: 'rascunho' | 'enviado' | 'respondido';
   criado_em: string;
