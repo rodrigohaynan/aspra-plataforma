@@ -1722,9 +1722,14 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .ver-como-menu select option { color: #1a1a1a; }
 .ver-como-banner { background: #fff4d6; border-color: #d4a72c; }
 
+/* Tinos: mesma métrica da Times New Roman (licença Apache 2.0), para o ofício sair igual em qualquer aparelho */
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
 /* Ofício sobre o papel timbrado oficial (fundo = timbrado renderizado em A4) */
 .oficio-folha { position: relative; width: 100%; max-width: 794px; aspect-ratio: 210 / 297; margin: 0 auto; background: #fff url('/brand/timbrado-a4.jpg') top center / 100% auto no-repeat; box-shadow: var(--sombra); container-type: inline-size; overflow: hidden; }
-.oficio-conteudo { position: absolute; top: 18.5%; bottom: 13.5%; left: 14.3%; right: 11.9%; font-family: 'Times New Roman', Times, serif; font-size: 2.13cqi; line-height: 1.5; color: #000; overflow: hidden; }
-.oficio-conteudo p { margin: 0 0 .7em; }
-.oficio-conteudo .paragrafo { text-align: justify; text-indent: 2cm; text-indent: 9.5cqi; }
+.oficio-conteudo { position: absolute; top: 17.6%; bottom: 11.4%; left: 14.29%; right: 11.9%; font-family: 'Times New Roman', Tinos, Times, serif; font-size: 2.02cqi; line-height: 1.72; color: #000; overflow: hidden; }
+.oficio-conteudo p { margin: 0 0 .67em; }
+.oficio-conteudo .paragrafo { text-align: justify; text-indent: 9.52cqi; }
 .oficio-conteudo .assinatura { text-align: center; margin-top: 3em; }

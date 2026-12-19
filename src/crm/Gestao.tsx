@@ -109,14 +109,16 @@ function imprimirOficio(o: Oficio) {
   if (!w) return flash('Libere as janelas (pop-up) para imprimir.', true);
   const fundo = `${location.origin}/brand/timbrado-a4.jpg`;
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ofício ${String(o.numero).padStart(3, '0')}-${o.ano} ASPRA-MS</title><style>
+@font-face { font-family: 'Tinos'; src: url('${location.origin}/fonts/tinos-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Tinos'; src: url('${location.origin}/fonts/tinos-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Times New Roman', Tinos, Times, serif; font-size: 12pt; line-height: 1.72; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fundo { position: fixed; top: 0; left: 0; width: 210mm; height: 297mm; z-index: -1; }
 table { width: 210mm; border-collapse: collapse; }
 td { padding: 0 25mm 0 30mm; vertical-align: top; }
-.cab { height: 55mm; } .rod { height: 40mm; }
+.cab { height: 52mm; } .rod { height: 34mm; }
 p { margin: 0 0 8pt; } .paragrafo { text-align: justify; text-indent: 2cm; }
 .assinatura { text-align: center; margin-top: 40pt; break-inside: avoid; }
 .np { position: fixed; top: 8px; right: 8px; } @media print { .np { display: none; } }
@@ -124,7 +126,7 @@ p { margin: 0 0 8pt; } .paragrafo { text-align: justify; text-indent: 2cm; }
 </style></head><body><button class="np" onclick="print()">Imprimir / salvar PDF</button>
 <div class="pagina-tela" style="position:relative"><img class="fundo" src="${fundo}" alt="">
 <table><thead><tr><td class="cab"></td></tr></thead><tfoot><tr><td class="rod"></td></tr></tfoot><tbody><tr><td>${conteudo}</td></tr></tbody></table></div>
-<script>document.querySelector('.fundo').complete ? setTimeout(()=>print(),300) : document.querySelector('.fundo').onload=()=>setTimeout(()=>print(),300);<\/script>
+<script>const f=document.querySelector('.fundo');Promise.all([document.fonts.ready,f.complete?0:new Promise(r=>f.onload=r)]).then(()=>setTimeout(()=>print(),300));<\/script>
 </body></html>`);
   w.document.close();
 }
