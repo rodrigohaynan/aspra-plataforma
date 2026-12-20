@@ -32,3 +32,9 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Inclusão, desfiliação e leitura de ficha
 - Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
 - "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).
+
+## Semana de mídias da Cotidiana (Aprovação de mídia)
+- A Cotidiana Soluções (agência que cuida de parte da mídia) monta no painel dela a semana de stories e reels (seg a sáb, 3 opções de horário/estilo por peça) e abre `#/painel/aprovacoes` com `?receber=cotidiana`.
+- `src/crm/PacoteCotidiana.tsx`: a tela avisa que está pronta (`postMessage`), recebe o pacote só de `cotidianasolucoes.com.br` / `*cotidianasolucoes.netlify.app`, mostra para conferir e só grava depois do clique de quem está logado (Comunicação, Presidência, Secretaria ou admin). Também aceita o pacote em `.json` (botão "Importar pacote").
+- Cada peça vira uma linha em `aprovacoes_midia` com `dados.opcoes` (3 imagens), `dados.cotidiana` (pacote/ref) e `dados.origem`. Quem aprova escolhe a opção (`dados.escolhida`) antes de aprovar. A Cotidiana pode pedir o retorno (status e opção) dos pacotes que ela mandou.
+- Aviso no topo da tela quando há peça para hoje/amanhã ainda aguardando aprovação.

@@ -6,6 +6,7 @@ import { compressImage, errMsg, fmtDate, fmtMoney, maskPhone, todayIso, waLink }
 import { save, uploadImagem, useTable } from '../lib/store';
 import type { Associado, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
+import { ConferirPacote, EscolherOpcao, ImportarPacote, useRecebeCotidiana, type Pacote } from './PacoteCotidiana';
 
 /* ---------------- acesso ---------------- */
 export type ModImpl = 'captacao' | 'convites' | 'sorteios' | 'aprovacoes' | 'albuns';
@@ -59,10 +60,15 @@ export function Implantacao({ u }: { u: UsuarioEquipe }) {
 export function AprovacoesMidia({ u }: { u: UsuarioEquipe }) {
   const { rows, loading } = useTable<ItemImpl>('aprovacoes_midia');
   const itens = rows.map((r) => ({ ...r, modulo: 'aprovacoes' as ModImpl })).sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  const { pacote, setPacote } = useRecebeCotidiana(itens);
+  const [arquivo, setArquivo] = useState<Pacote | null>(null);
+  const receb = pacote ?? (arquivo ? { p: arquivo } : null);
   return (
     <>
       <Barra titulo="Aprovação de mídia" sub="Posts, stories, vídeos, mensagens e anúncios passam pela Presidência ou pela Secretaria antes de publicar." />
-      {loading ? <p className="muted">Carregando…</p> : <Aprovacoes u={u} itens={itens} />}
+      {loading ? <p className="muted">Carregando…</p> : <Aprovacoes u={u} itens={itens} onImportar={setArquivo} />}
+      {receb && !loading && <ConferirPacote u={u} p={receb.p} itens={itens} onClose={() => { setPacote(null); setArquivo(null); }}
+        onEnviado={(n) => { if (pacote?.jan && pacote.origem) (pacote.jan as Window).postMessage({ tipo: 'cotidiana-midia-recebido', pacote: pacote.p.id, itens: n }, pacote.origem); }} />}
     </>
   );
 }
@@ -70,28 +76,45 @@ export function AprovacoesMidia({ u }: { u: UsuarioEquipe }) {
 const TIPOS_MIDIA = ['Post', 'Story', 'Vídeo', 'Reels', 'Mensagem / comunicado', 'Anúncio / lead'];
 const ST_APROV: Record<string, [string, string]> = { aguardando: ['Aguardando', 'ouro'], aprovado: ['Aprovado', 'verde'], ajustes: ['Pedir ajustes', 'laranja'], recusado: ['Recusado', 'vermelho'] };
 
-function Aprovacoes({ u, itens }: { u: UsuarioEquipe; itens: ItemImpl[] }) {
+/** Peças com data de hoje ou amanhã ainda sem aprovação: aviso para quem aprova liberar a tempo. */
+const urgentes = (itens: ItemImpl[]) => {
+  const hoje = todayIso(), amanha = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Campo_Grande' });
+  return itens.filter((i) => i.status === 'aguardando' && i.dados.data && i.dados.data <= amanha).map((i) => ({ i, hoje: i.dados.data <= hoje }));
+};
+const lembretesMidia = (itens: ItemImpl[]) => {
+  const hoje = todayIso(); const vistos = new Map<string, { data: string; nome: string }>();
+  for (const i of itens) for (const l of i.dados.lembretes ?? []) if (l.data >= hoje && !vistos.has(l.data + l.nome)) vistos.set(l.data + l.nome, l);
+  return [...vistos.values()].sort((a, b) => a.data.localeCompare(b.data)).slice(0, 6);
+};
+
+function Aprovacoes({ u, itens, onImportar }: { u: UsuarioEquipe; itens: ItemImpl[]; onImportar: (p: Pacote) => void }) {
   const [filtro, setFiltro] = useState('aguardando');
   const [novo, setNovo] = useState(false);
   const [ver, setVer] = useState<ItemImpl | null>(null);
   const lista = itens.filter((i) => filtro === 'todos' || i.status === filtro);
+  const urg = urgentes(itens), lem = lembretesMidia(itens);
   return (
     <>
       <div className="impl-topo">
         <div className="seg">
           {['aguardando', 'ajustes', 'aprovado', 'recusado', 'todos'].map((s) => <button key={s} className={filtro === s ? 'ativo' : ''} onClick={() => setFiltro(s)}>{s === 'todos' ? 'Todos' : ST_APROV[s][0]} ({s === 'todos' ? itens.length : itens.filter((i) => i.status === s).length})</button>)}
         </div>
-        <button className="btn primario" onClick={() => setNovo(true)}><Plus size={16} /> Enviar para aprovação</button>
+        <span className="linha" style={{ gap: 8 }}>
+          <ImportarPacote onPacote={onImportar} />
+          <button className="btn primario" onClick={() => setNovo(true)}><Plus size={16} /> Enviar para aprovação</button>
+        </span>
       </div>
       <p className="muted peq-txt">Posts, vídeos, mensagens e anúncios só são publicados depois do OK da <b>Presidência</b> ou da <b>Secretaria</b>.</p>
+      {!!urg.length && <div className="cot-alerta"><b>{urg.length} {urg.length > 1 ? 'peças precisam' : 'peça precisa'} de aprovação para {urg.some((x) => x.hoje) ? 'hoje' : 'amanhã'}.</b> {aprova(u) ? 'Sem o seu OK a publicidade não sai no horário.' : 'Avise a Presidência ou a Secretaria.'} <button className="btn peq" onClick={() => { setFiltro('aguardando'); setVer(urg[0].i); }}>Ver agora</button></div>}
+      {!!lem.length && <p className="peq-txt muted">Próximas datas: {lem.map((l) => `${fmtDate(l.data)} ${l.nome}`).join(' · ')}</p>}
       <div className="impl-grade">
         {lista.map((i) => (
           <button key={i.id} className="bloco impl-card" onClick={() => setVer(i)}>
             {i.dados.imagem ? <img src={i.dados.imagem} alt="" /> : <span className="impl-card-ic"><Film size={26} /></span>}
             <span className="impl-card-corpo">
-              <span className="linha" style={{ gap: 6 }}><span className={'tag ' + ST_APROV[i.status]?.[1]}>{ST_APROV[i.status]?.[0] ?? i.status}</span><span className="tag">{i.dados.tipo}</span></span>
+              <span className="linha" style={{ gap: 6 }}><span className={'tag ' + ST_APROV[i.status]?.[1]}>{ST_APROV[i.status]?.[0] ?? i.status}</span><span className="tag">{i.dados.tipo}</span>{(i.dados.opcoes?.length ?? 0) > 1 && <span className="tag">{i.status === 'aprovado' && Number.isInteger(i.dados.escolhida) ? `opção ${i.dados.escolhida + 1}` : `${i.dados.opcoes.length} opções`}</span>}</span>
               <b>{i.dados.titulo}</b>
-              <small className="muted">{i.dados.canal} · publicar em {fmtDate(i.dados.data)} · por {i.criado_por}</small>
+              <small className="muted">{i.dados.canal} · publicar em {fmtDate(i.dados.data)}{i.dados.horario ? ' às ' + i.dados.horario : ''} · {i.dados.origem ? 'por ' + i.dados.origem : 'por ' + i.criado_por}</small>
             </span>
           </button>
         ))}
@@ -133,10 +156,14 @@ function NovaMidia({ u, onClose }: { u: UsuarioEquipe; onClose: () => void }) {
 
 function VerMidia({ u, i, onClose }: { u: UsuarioEquipe; i: ItemImpl; onClose: () => void }) {
   const [obs, setObs] = useState('');
+  const ops = i.dados.opcoes ?? [];
+  const [esc, setEsc] = useState<number | null>(Number.isInteger(i.dados.escolhida) ? i.dados.escolhida : ops.length === 1 ? 0 : null);
   const decidir = async (status: string) => {
     if (status !== 'aprovado' && !obs.trim()) return flash('Escreva o que precisa mudar.', true);
+    if (status === 'aprovado' && ops.length > 1 && esc == null) return flash('Escolha uma das opções antes de aprovar.', true);
+    const escolha = status === 'aprovado' && esc != null && ops[esc] ? { escolhida: esc, imagem: ops[esc].imagem, horario: ops[esc].horario, texto: ops[esc].legenda ?? i.dados.texto } : {};
     try {
-      await salvar(u, { ...i, status, dados: { ...i.dados, historico: [...(i.dados.historico ?? []), { status, por: u.nome, em: new Date().toISOString(), obs: obs.trim() }] } });
+      await salvar(u, { ...i, status, dados: { ...i.dados, ...escolha, historico: [...(i.dados.historico ?? []), { status, por: u.nome, em: new Date().toISOString(), obs: obs.trim(), ...(esc != null ? { opcao: esc + 1 } : {}) }] } });
       flash(status === 'aprovado' ? 'Material aprovado: pode publicar.' : 'Resposta enviada.');
       onClose();
     } catch (e) { flash(errMsg(e), true); }
@@ -147,11 +174,13 @@ function VerMidia({ u, i, onClose }: { u: UsuarioEquipe; i: ItemImpl; onClose: (
       <button className="btn" onClick={() => decidir('ajustes')}>Pedir ajustes</button>
       <button className="btn primario" onClick={() => decidir('aprovado')}><Check size={15} /> Aprovar</button>
     </> : <button className="btn" onClick={onClose}>Fechar</button>}>
-      <p className="linha" style={{ gap: 6, marginTop: 0 }}><span className={'tag ' + ST_APROV[i.status]?.[1]}>{ST_APROV[i.status]?.[0]}</span><span className="tag">{i.dados.tipo}</span><span className="muted peq-txt">{i.dados.canal} · {fmtDate(i.dados.data)} · enviado por {i.criado_por}</span></p>
-      {i.dados.imagem && <img className="impl-midia" src={i.dados.imagem} alt="" />}
-      {i.dados.texto && <p style={{ whiteSpace: 'pre-wrap' }}>{i.dados.texto}</p>}
+      <p className="linha" style={{ gap: 6, marginTop: 0 }}><span className={'tag ' + ST_APROV[i.status]?.[1]}>{ST_APROV[i.status]?.[0]}</span><span className="tag">{i.dados.tipo}</span><span className="muted peq-txt">{i.dados.canal} · {fmtDate(i.dados.data)}{i.dados.horario ? ' às ' + i.dados.horario : ''} · enviado por {i.dados.origem ?? i.criado_por}</span></p>
+      {ops.length > 1 ? <EscolherOpcao i={i} escolhida={esc} onEscolher={setEsc} pode={aprova(u) && i.status !== 'aprovado'} /> : <>
+        {i.dados.imagem && <img className="impl-midia" src={i.dados.imagem} alt="" />}
+        {i.dados.texto && <p style={{ whiteSpace: 'pre-wrap' }}>{i.dados.texto}</p>}
+      </>}
       {i.dados.link && <p><a href={i.dados.link} target="_blank" rel="noreferrer">Abrir vídeo / arquivo</a></p>}
-      {(i.dados.historico ?? []).map((h: any, k: number) => <p key={k} className="muted peq-txt">• {ST_APROV[h.status]?.[0]} por {h.por} em {fmtDate(h.em)}{h.obs ? `: ${h.obs}` : ''}</p>)}
+      {(i.dados.historico ?? []).map((h: any, k: number) => <p key={k} className="muted peq-txt">• {ST_APROV[h.status]?.[0]}{h.opcao ? ` (opção ${h.opcao})` : ''} por {h.por} em {fmtDate(h.em)}{h.obs ? `: ${h.obs}` : ''}</p>)}
       {aprova(u) && <Campo label="Comentário (obrigatório para ajustes ou recusa)"><textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} /></Campo>}
     </Modal>
   );
