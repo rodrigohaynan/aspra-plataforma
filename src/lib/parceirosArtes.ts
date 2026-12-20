@@ -28,3 +28,19 @@ export function artePadraoParceiro(nome: string): string | undefined {
   const achado = ARTES.find(([chave]) => n.includes(' ' + chave + ' '));
   return achado ? `/artes-parceiros/${achado[1]}.webp` : undefined;
 }
+
+// Palavras que não diferenciam um parceiro de outro ("A Martinica" = "Martinica",
+// "Óticas + Visão e lojas participantes" = "Óticas + Visão").
+const GENERICAS = new Set(['a', 'o', 'as', 'os', 'e', 'de', 'da', 'do', 'das', 'dos', 'lojas', 'loja', 'participantes', 'unidades', 'rede']);
+const chaveNome = (s: string) => norm(s).split(' ').filter((w) => w && !GENERICAS.has(w)).join(' ');
+
+/** Outro parceiro com nome igual ou contido no nome informado (para não cadastrar o mesmo duas vezes). */
+export function parceiroRepetido<T extends { id?: string; nome: string }>(nome: string, lista: T[], idAtual?: string): T | undefined {
+  const k = chaveNome(nome);
+  if (!k) return undefined;
+  return lista.find((p) => {
+    if (p.id === idAtual) return false;
+    const o = chaveNome(p.nome);
+    return !!o && (o === k || (' ' + k + ' ').includes(' ' + o + ' ') || (' ' + o + ' ').includes(' ' + k + ' '));
+  });
+}
