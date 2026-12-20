@@ -1734,3 +1734,22 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .oficio-conteudo .paragrafo { text-align: justify; text-indent: 9.52cqi; margin: 0; }
 .oficio-conteudo .linha-vazia { margin: 0; }
 .oficio-conteudo .assinatura { text-align: center; margin-top: 3em; }
+
+/* Semana de mídias da Cotidiana (Aprovação de mídia) */
+.cot-alerta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 14px; margin: 0 0 12px; border-radius: 12px; background: #fff4e5; border: 1px solid #f0b46a; color: #6b3d00; font-size: 14px; }
+.cot-lista { display: grid; gap: 14px; max-height: 60vh; overflow: auto; }
+.cot-item { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--linha); }
+.cot-item.ja { opacity: .55; }
+.cot-item > b { font-size: 14px; }
+.cot-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cot-ops figure { margin: 0; display: grid; gap: 4px; }
+.cot-ops img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: #0b2a17; }
+.cot-ops figcaption { font-size: 11px; color: var(--muted, #667); }
+.cot-ops:not(.grande) img { max-height: 220px; }
+.cot-op { display: grid; gap: 6px; padding: 6px; border: 2px solid var(--linha); border-radius: 12px; background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.cot-op:disabled { cursor: default; }
+.cot-op.esc { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(6, 64, 31, .18); }
+.cot-op span { display: grid; font-size: 12px; line-height: 1.25; }
+.cot-op small { color: var(--muted, #667); }
+.cot-ops.grande img { max-height: 46vh; object-fit: contain; }
+@media (max-width: 640px) { .cot-ops { gap: 5px; } .cot-op { padding: 4px; } }
