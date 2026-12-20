@@ -157,7 +157,8 @@ function NovaMidia({ u, onClose }: { u: UsuarioEquipe; onClose: () => void }) {
 function VerMidia({ u, i, onClose }: { u: UsuarioEquipe; i: ItemImpl; onClose: () => void }) {
   const [obs, setObs] = useState('');
   const ops = i.dados.opcoes ?? [];
-  const [esc, setEsc] = useState<number | null>(Number.isInteger(i.dados.escolhida) ? i.dados.escolhida : ops.length === 1 ? 0 : null);
+  const rec = ops.findIndex((o: { recomendada?: boolean }) => o.recomendada);
+  const [esc, setEsc] = useState<number | null>(Number.isInteger(i.dados.escolhida) ? i.dados.escolhida : ops.length === 1 ? 0 : rec >= 0 && i.status === 'aguardando' ? rec : null);
   const decidir = async (status: string) => {
     if (status !== 'aprovado' && !obs.trim()) return flash('Escreva o que precisa mudar.', true);
     if (status === 'aprovado' && ops.length > 1 && esc == null) return flash('Escolha uma das opções antes de aprovar.', true);

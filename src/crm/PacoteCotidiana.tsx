@@ -22,7 +22,7 @@ function origemCotidiana(o: string) {
 }
 export const recebendoCotidiana = () => new URLSearchParams(window.location.search).get('receber') === 'cotidiana';
 
-export interface OpcaoPacote { imagem: string; horario: string; estilo: string; titulo?: string; texto?: string; legenda?: string }
+export interface OpcaoPacote { imagem: string; horario: string; estilo: string; titulo?: string; texto?: string; legenda?: string; recomendada?: boolean }
 export interface ItemPacote { ref: string; tipo: string; data: string; dia?: string; tema?: string; comemorativa?: string | null; titulo: string; opcoes: OpcaoPacote[] }
 export interface Pacote { versao: number; id: string; origem: string; cliente?: string; semana: string; lembretes?: { data: string; nome: string }[]; itens: ItemPacote[] }
 
@@ -39,7 +39,7 @@ export function validaPacote(p: any): Pacote {
       dia: txt(i.dia, 20), tema: txt(i.tema, 80), comemorativa: i.comemorativa ? txt(i.comemorativa, 80) : null, titulo: txt(i.titulo, 140),
       opcoes: i.opcoes.slice(0, 3).map((o: any) => {
         if (typeof o?.imagem !== 'string' || o.imagem.length > 3_000_000 || !IMG.test(o.imagem)) throw new Error('Imagem inválida no pacote.');
-        return { imagem: o.imagem, horario: /^\d{2}:\d{2}$/.test(o.horario) ? o.horario : '', estilo: txt(o.estilo, 60), titulo: txt(o.titulo, 140), texto: txt(o.texto, 900), legenda: txt(o.legenda, 2200) };
+        return { imagem: o.imagem, horario: /^\d{2}:\d{2}$/.test(o.horario) ? o.horario : '', estilo: txt(o.estilo, 60), titulo: txt(o.titulo, 140), texto: txt(o.texto, 900), legenda: txt(o.legenda, 2200), recomendada: o.recomendada === true };
       }),
     };
   });
@@ -133,7 +133,7 @@ export function ConferirPacote({ u, p, itens, onClose, onEnviado }: { u: Usuario
         {p.itens.map((it) => (
           <div key={it.ref} className={'cot-item' + (ja.has(it.ref) ? ' ja' : '')}>
             <b>{it.titulo}</b>{it.comemorativa && <span className="tag ouro">{it.comemorativa}</span>}
-            <div className="cot-ops">{it.opcoes.map((o, k) => <figure key={k}><img src={o.imagem} alt={`Opção ${k + 1}`} loading="lazy" /><figcaption>{k + 1} · {o.horario} · {o.estilo}</figcaption></figure>)}</div>
+            <div className="cot-ops">{it.opcoes.map((o, k) => <figure key={k}><img src={o.imagem} alt={`Opção ${k + 1}`} loading="lazy" /><figcaption>{k + 1} · {o.horario} · {o.estilo}{o.recomendada ? ' · ★ recomendada' : ''}</figcaption></figure>)}</div>
           </div>
         ))}
       </div>
@@ -146,12 +146,12 @@ export function EscolherOpcao({ i, escolhida, onEscolher, pode }: { i: ItemImpl;
   const ops: OpcaoPacote[] = i.dados.opcoes ?? [];
   return (
     <div className="cot-escolha">
-      <p className="peq-txt" style={{ margin: '0 0 8px' }}><b>{pode ? 'Escolha uma opção para aprovar:' : 'Opções enviadas:'}</b></p>
+      <p className="peq-txt" style={{ margin: '0 0 8px' }}><b>{pode ? 'Escolha uma opção para aprovar' : 'Opções enviadas'}</b>{pode && ops.some((o) => o.recomendada) ? ' (a recomendada já vem marcada: se estiver boa, é só aprovar)' : ''}</p>
       <div className="cot-ops grande">
         {ops.map((o, k) => (
           <button key={k} type="button" className={'cot-op' + (escolhida === k ? ' esc' : '')} disabled={!pode} onClick={() => onEscolher(k)} aria-pressed={escolhida === k}>
             <img src={o.imagem} alt={`Opção ${k + 1}`} />
-            <span><b>Opção {k + 1} · {o.horario}</b><small>{o.estilo}</small></span>
+            <span><b>Opção {k + 1} · {o.horario}</b><small>{o.estilo}{o.recomendada ? ' · ★ recomendada pela agência' : ''}</small></span>
           </button>
         ))}
       </div>
