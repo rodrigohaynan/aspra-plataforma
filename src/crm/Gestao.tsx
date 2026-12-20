@@ -8,6 +8,7 @@ import { compressImage, enquadramentoParceiro, errMsg, fmtDate, fmtDateLong } fr
 import { remove, save, uploadImagem, useDiretores, useTable } from '../lib/store';
 import { SETORES, type Oficio, type Parceiro, type UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
+import { parceiroRepetido } from '../lib/parceirosArtes';
 
 // ---------------- Ofícios ----------------
 export function Oficios({ u }: { u: UsuarioEquipe }) {
@@ -215,12 +216,12 @@ export function ParceirosAdmin({ u }: { u: UsuarioEquipe }) {
           </table>
         </div>
       </div>
-      {edit && <ParceiroForm p={edit} u={u} pode={pode} onClose={() => setEdit(null)} />}
+      {edit && <ParceiroForm p={edit} u={u} pode={pode} todos={rows} onClose={() => setEdit(null)} />}
     </>
   );
 }
 
-function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: UsuarioEquipe; pode: boolean; onClose: () => void }) {
+function ParceiroForm({ p, u, pode, todos, onClose }: { p: Partial<Parceiro>; u: UsuarioEquipe; pode: boolean; todos: Parceiro[]; onClose: () => void }) {
   const [f, setF] = useState(p);
   const [busy, setBusy] = useState(false);
   const [carregandoLogo, setCarregandoLogo] = useState(false);
@@ -228,6 +229,8 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
   const salvar = async () => {
     if (busy || carregandoLogo) return;
     if (!f.nome?.trim()) return flash('Informe o nome.', true);
+    const repetido = parceiroRepetido(f.nome, todos, f.id);
+    if (repetido && !confirm(`Já existe o parceiro "${repetido.nome}"${repetido.ativo ? ' (ativo no site)' : ' (oculto)'}. Para não aparecer duas vezes, edite o cadastro que já existe.\n\nSalvar este mesmo assim?`)) return;
     setBusy(true);
     try {
       const logo = f.logo ? await uploadImagem(f.logo, 'parceiros') : undefined;
@@ -235,7 +238,7 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
       flash('Parceiro salvo.');
       onClose();
     } catch (e) {
-      flash(errMsg(e), true);
+      flash(errMsg(e).includes('parceiros_nome_ativo_unico') ? 'Já existe um parceiro ativo com esse nome. Edite o cadastro que já existe.' : errMsg(e), true);
     } finally {
       setBusy(false);
     }

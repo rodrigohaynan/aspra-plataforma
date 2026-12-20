@@ -9,4 +9,5 @@ select v.nome, v.categoria, v.desconto, v.descricao, v.cidade, v.telefone, v.sit
   ('Barbearia A Banca', 'Beleza', '15% de desconto', 'Corte, barba e estilo em todas as unidades de MS, incluindo Shopping Norte Sul, Shopping Campo Grande e Comper.', 'Campo Grande', null, null),
   ('Óticas + Visão', 'Saúde', '30% de desconto', 'Vale também na Ótica Margarida, Ótica Nova Visão, Ótica Noroeste e Ótica Mais Nova Visão.', 'Campo Grande', null, null)
 ) as v(nome, categoria, desconto, descricao, cidade, telefone, site)
-where not exists (select 1 from public.parceiros p where lower(p.nome) = lower(v.nome));
+-- Compara também nomes contidos um no outro (ex.: "Óticas + Visão e lojas participantes").
+where not exists (select 1 from public.parceiros p where lower(p.nome) like '%' || lower(v.nome) || '%' or lower(v.nome) like '%' || lower(p.nome) || '%');
