@@ -7,6 +7,7 @@ import { SIMULACAO,PERFIS_TESTE } from './preview';
 import type { Dependente, UsuarioEquipe } from './types';
 import { MSG_VER_COMO, verComoAtivo } from './verComo';
 import { nowIso, uid } from './format';
+import { guardarCopia, lerCopia, marcarCopia, MSG_SEM_INTERNET, semRede } from './offline';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -17,30 +18,36 @@ export const supabase: SupabaseClient | null = configured
 export const DEMO = !configured;
 
 // Modo "Ver como" (admin vendo como outro usuário): toda escrita no banco, arquivos e funções é bloqueada.
+// Sem internet (modo offline, só consulta) a escrita também é bloqueada, com aviso claro.
+const offline = () => typeof navigator !== 'undefined' && !navigator.onLine;
 if (supabase) {
   const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha']);
   const deFrom = supabase.from.bind(supabase);
   (supabase as unknown as { from: unknown }).from = (t: string) => {
     const q = deFrom(t) as unknown as Record<string, unknown>;
-    if (!verComoAtivo()) return q;
-    for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => { throw new Error(MSG_VER_COMO); };
+    if (!verComoAtivo() && !offline()) return q;
+    const msg = verComoAtivo() ? MSG_VER_COMO : MSG_SEM_INTERNET;
+    for (const m of ['insert', 'update', 'upsert', 'delete']) q[m] = () => { throw new Error(msg); };
     return q;
   };
   const deRpc = supabase.rpc.bind(supabase);
   (supabase as unknown as { rpc: unknown }).rpc = (fn: string, ...args: unknown[]) => {
     if (verComoAtivo() && !LEITURA_RPC.has(fn)) throw new Error(MSG_VER_COMO);
+    if (offline() && !LEITURA_RPC.has(fn)) throw new Error(MSG_SEM_INTERNET);
     return (deRpc as (...a: unknown[]) => unknown)(fn, ...args);
   };
   const deInvoke = supabase.functions.invoke.bind(supabase.functions);
   (supabase.functions as unknown as { invoke: unknown }).invoke = (...args: unknown[]) => {
     if (verComoAtivo()) return Promise.resolve({ data: null, error: new Error(MSG_VER_COMO) });
+    if (offline()) return Promise.resolve({ data: null, error: new Error(MSG_SEM_INTERNET) });
     return (deInvoke as (...a: unknown[]) => unknown)(...args);
   };
   const deStorage = supabase.storage.from.bind(supabase.storage);
   (supabase.storage as unknown as { from: unknown }).from = (b: string) => {
     const s = deStorage(b) as unknown as Record<string, unknown>;
-    if (!verComoAtivo()) return s;
-    for (const m of ['upload', 'update', 'remove', 'move', 'copy']) s[m] = () => Promise.resolve({ data: null, error: new Error(MSG_VER_COMO) });
+    if (!verComoAtivo() && !offline()) return s;
+    const msg = verComoAtivo() ? MSG_VER_COMO : MSG_SEM_INTERNET;
+    for (const m of ['upload', 'update', 'remove', 'move', 'copy']) s[m] = () => Promise.resolve({ data: null, error: new Error(msg) });
     return s;
   };
 }
@@ -129,11 +136,33 @@ export async function list<T>(t: Tabela): Promise<T[]> {
   if (DEMO) return demoRead<T>(t);
   const c = cache.get(t);
   if (c && Date.now() - c.em < CACHE_MS) return structuredClone(await c.dados) as T[];
-  const dados = listRemoto<T>(t);
+  const dados = listComCopia<T>(t);
   cache.set(t, { em: Date.now(), dados });
   dados.catch(() => cache.delete(t));
   return structuredClone(await dados) as T[];
 }
+
+// Lê do banco e guarda uma cópia no aparelho; sem internet, devolve a última cópia salva.
+async function listComCopia<T>(t: Tabela): Promise<T[]> {
+  const daCopia = async (e?: unknown) => {
+    const c = await lerCopia<T>(t);
+    if (!c) throw e ?? new Error('Sem internet e ainda não há dados desta tela salvos neste aparelho.');
+    marcarCopia(t, c.em);
+    return c.rows;
+  };
+  if (offline()) return daCopia();
+  try {
+    const rows = await listRemoto<T>(t);
+    if (!verComoAtivo()) guardarCopia(t, rows);
+    marcarCopia(t, null);
+    return rows;
+  } catch (e) {
+    if (semRede(e)) return daCopia(e);
+    throw e;
+  }
+}
+// A internet voltou: recarrega as telas com os dados atuais do banco.
+if (supabase && typeof window !== 'undefined') window.addEventListener('online', () => emit('*'));
 
 async function listRemoto<T>(t: Tabela): Promise<T[]> {
   const col = ORDER[t] ?? 'criado_em';

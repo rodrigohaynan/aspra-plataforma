@@ -1734,3 +1734,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .oficio-conteudo .paragrafo { text-align: justify; text-indent: 9.52cqi; margin: 0; }
 .oficio-conteudo .linha-vazia { margin: 0; }
 .oficio-conteudo .assinatura { text-align: center; margin-top: 3em; }
+
+/* Modo offline: faixa fixa no rodapé */
+.aviso-offline { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 190; display: flex; gap: 10px; align-items: flex-start; max-width: 720px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: #fff8e1; color: #4a3b00; border: 1px solid #e8c766; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13px; line-height: 1.4; }
+.aviso-offline svg { flex: none; margin-top: 2px; }
+@media print { .aviso-offline { display: none; } }

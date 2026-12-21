@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Login } from './components/Login';
 import { FlashHost } from './components/ui';
+import { AvisoOffline } from './components/AvisoOffline';
 import { Agenda } from './crm/Agenda';
 import { Associados } from './crm/Associados';
 import { Contatos, Mensagens } from './crm/Comunicacao';
@@ -43,6 +44,7 @@ export default function App() {
           <Site path={path} query={query} />
         </SiteLayout>
       )}
+      <AvisoOffline />
       <FlashHost />
     </>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DEMO, list, supabase } from './store';
 import { onlyDigits } from './format';
+import { definirDono, guardarConta, lerConta, limparOffline, semRede } from './offline';
 import { PERFIL_TESTE,SIMULACAO,SIMULA_ASSOCIADO } from './preview';
 import type { Associado, ModuloId, Nivel, SetorId, UsuarioEquipe } from './types';
 
@@ -23,8 +24,10 @@ export const emailDeLogin = (cpf: string) => `${onlyDigits(cpf)}@login.asprams.c
 
 let atual: Sessao | null = null;
 const subs = new Set<(s: Sessao | null) => void>();
+const donoDe = (s: Sessao | null) => (s ? (s.tipo === 'equipe' ? s.usuario.id : s.associado.id) : null);
 function set(s: Sessao | null) {
   atual = s;
+  definirDono(donoDe(s));
   if (DEMO && !SIMULACAO) {
     if (s) localStorage.setItem(KEY, JSON.stringify(s));
     else localStorage.removeItem(KEY);
@@ -43,11 +46,16 @@ async function carregarConta(): Promise<Sessao | null> {
     const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Sessao) : null;
   }
-  const { data } = await supabase!.auth.getSession();
-  if (!data.session) return null;
+  // Sem internet, abre com a última conta salva neste aparelho (só consulta).
+  const salva = lerConta<Sessao>();
+  const { data, error: erroSessao } = await supabase!.auth.getSession();
+  if (!data.session) return erroSessao && semRede(erroSessao) ? salva : null;
   const { data: conta, error } = await supabase!.rpc('minha_conta');
+  if (error && semRede(error)) return salva;
   if (error || !conta) return null;
-  return { ...(conta as Sessao), trocarSenha: data.session.user.user_metadata?.trocar_senha === true };
+  const s: Sessao = { ...(conta as Sessao), trocarSenha: data.session.user.user_metadata?.trocar_senha === true };
+  if (!s.trocarSenha) guardarConta(conta);
+  return s;
 }
 
 export async function entrar(cpf: string, senha: string): Promise<Sessao> {
@@ -89,7 +97,10 @@ export function senhaPessoalCriada() {
 
 export async function sair() {
   if(SIMULACAO){window.location.assign(SIMULA_ASSOCIADO?'/#/':'/#/painel/usuarios');return;}
-  if (!DEMO) await supabase!.auth.signOut();
+  if (!DEMO) {
+    await limparOffline();
+    await supabase!.auth.signOut(navigator.onLine ? undefined : { scope: 'local' }).catch(() => undefined);
+  }
   set(null);
 }
 
@@ -102,6 +113,7 @@ export function useSessao() {
       carregarConta()
         .then((c) => {
           atual = c;
+          definirDono(donoDe(c));
           setS(c);
         })
         .finally(() => setPronto(true));
