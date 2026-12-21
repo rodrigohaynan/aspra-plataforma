@@ -32,3 +32,8 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Inclusão, desfiliação e leitura de ficha
 - Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
 - "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).
+
+## Modo offline (etapa 1: só consulta)
+- `src/lib/offline.ts`: cada leitura de `list()` guarda cópia no IndexedDB por usuário; sem internet as telas usam a cópia e a faixa `AvisoOffline` mostra a data. Conta logada (`minha_conta`) também fica salva para abrir sem internet. `sair()` apaga tudo.
+- Gravar sem internet é bloqueado em `store.ts` (mesmo ponto do "Ver como"). Etapa 2 (fila de gravações offline) não foi feita.
+- `public/sw.js?v=<build>` pré-baixa os arquivos listados em `precache.json` (gerado no `vite.config.ts`, sem o leitor de PDF).
