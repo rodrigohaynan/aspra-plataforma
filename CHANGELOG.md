@@ -3,7 +3,7 @@
 Resumo por data. Detalhes: `git log`.
 
 ## 21/12/2026
-- Documentação reorganizada: CLAUDE.md enxuto + PROJECT, ARCHITECTURE, STATUS, ROADMAP e CHANGELOG; README resumido; `.claude/settings.json` bloqueia leitura de dependências, builds e arquivos gerados.
+- Documentação reorganizada: CLAUDE.md enxuto + PROJECT, ARCHITECTURE, STATUS, ROADMAP e CHANGELOG; README resumido; `.claude/settings.json` bloqueia leitura de dependências, builds e arquivos gerados. Removidos: `aspra-hero(1).webp` (duplicata), `tsconfig.tsbuildinfo` do Git e `NUMEROS_SITE` sem uso.
 
 ## 19/12/2026
 - Ofícios: timbrado oficial idêntico (PDF e .docx), fonte Tinos, margens do Word, cargo e endereço do destinatário, concordância automática, número `001/2026/ASPRA-MS`.

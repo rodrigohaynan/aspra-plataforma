@@ -22,4 +22,4 @@
 - `ativar-associado` (código por e-mail) depende de conta Resend e secrets; não ativado.
 - Apontar o domínio `www.asprams.com.br` para o Netlify.
 - Completar CPF/telefone dos associados vindos do jurídico (via importação de planilhas).
-- Limpeza aprovada pendente: ver relatório de organização (arquivos duplicados/obsoletos).
+- Limpeza de 21/12 feita (duplicata do hero, cache tsbuildinfo, NUMEROS_SITE, SQL e zip antigos da pasta do projeto).
