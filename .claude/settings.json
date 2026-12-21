@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./package-lock.json)",
+      "Read(./tsconfig.tsbuildinfo)",
+      "Read(./public/tesseract/**)",
+      "Read(./netlify/generated/**)",
+      "Read(./.env)",
+      "Read(./.env.local)"
+    ]
+  }
+}
