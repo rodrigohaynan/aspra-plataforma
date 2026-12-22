@@ -118,6 +118,15 @@ export interface Noticia {
   destaque?: boolean;
   publicada: boolean;
   publicada_em: string;
+  /** Tira do site sem excluir. */
+  oculta?: boolean;
+  enviada_aprovacao?: boolean;
+  aprov_presidente_por?: string | null;
+  aprov_presidente_id?: string | null;
+  aprov_presidente_em?: string | null;
+  aprov_comunicacao_por?: string | null;
+  aprov_comunicacao_id?: string | null;
+  aprov_comunicacao_em?: string | null;
   legenda_social?: string;
   criado_em: string;
 }
@@ -189,6 +198,17 @@ export interface ContatoSite {
   assunto: string;
   mensagem: string;
   lida: boolean;
+  situacao?: 'nova' | 'encaminhada' | 'respondida';
+  encaminhada_para?: string | null;
+  encaminhada_nome?: string | null;
+  criado_em: string;
+}
+export interface ContatoHistorico {
+  id: string;
+  contato_id: string;
+  acao: 'encaminhou' | 'respondeu' | 'reabriu' | 'anotou';
+  texto: string;
+  quem: string;
   criado_em: string;
 }
 

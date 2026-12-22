@@ -15,7 +15,7 @@ export function usePublicadas() {
   const pub = useMemo(
     () =>
       rows
-        .filter((n) => n.publicada && new Date(n.publicada_em) <= new Date())
+        .filter((n) => n.publicada && !n.oculta && new Date(n.publicada_em) <= new Date())
         .sort((a, b) => b.publicada_em.localeCompare(a.publicada_em)),
     [rows],
   );

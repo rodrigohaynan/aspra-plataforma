@@ -271,11 +271,11 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
               <select value={f.situacao} onChange={(e) => up({ situacao: e.target.value as Sit })}>{SITUACOES.map((s) => <option key={s}>{s}</option>)}</select>
             </Campo>
             <Campo label="Forma de pagamento">
-              <select value={pagamentoAtual??''} disabled={!historico&&mantenedor(f)} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
-                {historico&&<option value="">Não informado</option>}<option value="econsig">Econsig (folha)</option><option value="pix">Pix</option>{historico&&<option value="boleto">Boleto (histórico)</option>}
+              <select value={pagamentoAtual??''} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
+                {historico&&<option value="">Não informado</option>}{(historico||!mantenedor(f))&&<option value="econsig">Econsig (folha)</option>}<option value="pix">Pix</option><option value="boleto">Boleto</option>
               </select>
             </Campo>
-            <Campo label="Mensalidade (R$)" dica={historico?'Valor histórico':mantenedor(f)?'Sócio mantenedor · Pix':'Valor padrão vigente'}><input type="number" step="0.01" value={mensalidadeAtual ?? ''} readOnly={!historico} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
+            <Campo label="Mensalidade (R$)" dica={historico?'Valor histórico':mantenedor(f)?'Sócio mantenedor · Pix ou boleto':'Valor padrão vigente'}><input type="number" step="0.01" value={mensalidadeAtual ?? ''} readOnly={!historico} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
             <Campo label="Filiado em"><input type="date" value={f.filiado_em ?? ''} onChange={(e) => up({ filiado_em: e.target.value })} /></Campo>
             <Campo label="Indicado por" dica="Diretor que trouxe o associado"><select value={f.indicado_por ?? ''} onChange={(e) => up({ indicado_por: e.target.value || null })}><option value="">Ninguém / não informado</option>{f.indicado_por && !diretores.some((d) => d.nome === f.indicado_por) && <option>{f.indicado_por}</option>}{diretores.map((d) => <option key={d.id}>{d.nome}</option>)}</select></Campo>
             <Campo label="Ficha de filiação (PDF)" dica="Ficha em papel assinada e escaneada"><FichaPdf valor={f.ficha_filiacao} onChange={(v) => up({ ficha_filiacao: v })} /></Campo>
@@ -284,7 +284,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
             {!DEMO && !conferencia && f.id && pode && (
               <Campo label="Acesso ao app" dica="Para o primeiro acesso ou quando o associado esquecer a senha."><CodigoAcesso alvo={{ associado_id: f.id }} nome={f.nome ?? ''} telefone={a.telefone} /></Campo>
             )}
-            <Campo label="Nº carteirinha" dica="Gerado ao salvar"><input readOnly={conferencia} value={f.numero_carteirinha ?? ''} onChange={(e) => up({ numero_carteirinha: e.target.value })} /></Campo>
+            <Campo label="Nº carteirinha" dica="Gerado ao salvar; não muda depois"><input readOnly value={f.numero_carteirinha ?? ''} /></Campo>
           </div>
         ) : (
           <div className="grade">

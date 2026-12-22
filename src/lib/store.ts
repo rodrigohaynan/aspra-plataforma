@@ -70,7 +70,12 @@ export type Tabela =
   | 'implantacao_itens'
   | 'aprovacoes_midia'
   | 'financeiro_config'
-  | 'tramites';
+  | 'tramites'
+  | 'mensalidades'
+  | 'pagamento_config'
+  | 'juridico_pedidos'
+  | 'sugestoes'
+  | 'contatos_historico';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -123,6 +128,7 @@ const ORDER: Partial<Record<Tabela, string>> = {
   associados: 'nome',
   parceiros: 'nome',
   oficios: 'numero',
+  pagamento_config: 'id',
 };
 
 export async function list<T>(t: Tabela): Promise<T[]> {
@@ -341,12 +347,61 @@ export async function linkContabil(ref: string, segundos = 600): Promise<string>
   return data.signedUrl;
 }
 
+/** Boleto (PDF) no bucket privado "boletos", na pasta do associado. */
+export async function uploadBoleto(file: File, associadoId: string): Promise<string> {
+  if (file.size > 5 * 1024 * 1024) throw new Error('O PDF deve ter até 5 MB.');
+  if (await file.slice(0, 5).text() !== '%PDF-') throw new Error('Envie o boleto em PDF.');
+  if (DEMO) return new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('Não foi possível ler o PDF.')); r.readAsDataURL(new Blob([file], { type: 'application/pdf' })); });
+  const path = `${associadoId}/${uid()}.pdf`;
+  const { error } = await supabase!.storage.from('boletos').upload(path, file, { contentType: 'application/pdf' });
+  if (error) throw error;
+  return path;
+}
+/** Link temporário do boleto (só o dono e o Financeiro conseguem gerar). */
+export async function linkBoleto(ref: string): Promise<string> {
+  if (DEMO || ref.startsWith('data:')) return ref;
+  const { data, error } = await supabase!.storage.from('boletos').createSignedUrl(ref, 300, { download: 'boleto-aspra-ms.pdf' });
+  if (error) throw error;
+  return data.signedUrl;
+}
+
 /** Abre um arquivo do bucket privado por link temporário (10 min). */
 export async function linkDocumento(ref: string): Promise<string> {
   if (DEMO || ref.startsWith('data:') || ref.startsWith('http')) return ref;
   const { data, error } = await supabase!.storage.from('documentos').createSignedUrl(ref, 600);
   if (error) throw error;
   return data.signedUrl;
+}
+
+/** Só as linhas de uma coluna com certo valor (ex.: um mês, um associado), sem trazer a tabela inteira. */
+export function useFiltrado<T>(t: Tabela, coluna: string, valor: string | undefined) {
+  const [rows, setRows] = useState<T[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    let vivo = true;
+    const ler = async () => {
+      if (!valor) return;
+      try {
+        let r: T[] = [];
+        if (DEMO) r = demoRead<Row>(t).filter((x) => x[coluna] === valor) as unknown as T[];
+        else for (let de = 0; ; de += 1000) {
+          const { data, error: e } = await supabase!.from(t).select('*').eq(coluna, valor).order('criado_em', { ascending: false }).order('id').range(de, de + 999);
+          if (e) throw e;
+          r.push(...((data ?? []) as T[]));
+          if (!data || data.length < 1000) break;
+        }
+        if (vivo) { setRows(structuredClone(r)); setError(undefined); }
+      } catch (e) { if (vivo) setError(String((e as Error)?.message ?? e)); }
+      finally { if (vivo) setLoading(false); }
+    };
+    setRows([]); setLoading(true);
+    void ler();
+    const fn = (mudou: string) => { if (mudou === t || mudou === '*') void ler(); };
+    listeners.add(fn);
+    return () => { vivo = false; listeners.delete(fn); };
+  }, [t, coluna, valor]);
+  return { rows, loading, error };
 }
 
 /** Lê uma tabela e acompanha alterações feitas em qualquer tela. */

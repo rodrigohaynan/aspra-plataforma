@@ -37,3 +37,10 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Não existe senha inicial comum. O painel gera um código individual (`src/crm/CodigoAcesso.tsx` + função `gerenciar-acesso`) e a pessoa cria a senha em `PrimeiroAcesso.tsx` (função `ativar-associado`).
 - Quem não tem o módulo Associados lê só `associados_contato()` (sem CPF). Tabela nova: RLS por setor e nada para `anon`.
 - Simulação (`?simular=`) só no desenvolvimento e nas prévias do Netlify (`VITE_SIMULACAO`), com nomes fictícios.
+
+## Mensalidades, jurídico, notícias e Fale conosco (dez/2026)
+- Regras no servidor: `supabase/migrations/20261222110000_entrega_associado_e_diretoria.sql`. No navegador, `src/lib/atendimento.ts` repete a regra só para a simulação.
+- Notícia só vai ao site com a aprovação do Presidente **e** da Comunicação (pessoas diferentes; o administrador não passa por cima). Mudar o conteúdo pede nova aprovação. "Ocultar" não exclui.
+- Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
+- O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá, nunca para o painel dos advogados.
+- O número de sócio é gerado no banco e não muda depois.

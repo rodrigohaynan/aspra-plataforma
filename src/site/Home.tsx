@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, LogIn, UserPlus, Users } from 'lucide-react';
-import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
+import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { CarteiraGirando } from './CarteiraGirando';
 import { Modal } from '../components/ui';
+import { artePadraoParceiro } from '../lib/parceirosArtes';
 import { href } from '../lib/router';
 import { usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
@@ -55,6 +56,8 @@ export function Home() {
         {fotoPronta && <small className="hero-foto-legenda">Imagem ilustrativa</small>}
       </section>
 
+      <DestaqueWellhub p={parceiros.find((p) => p.ativo && /wellhub/i.test(p.nome))} />
+
       <section className="secao">
         <div className="cont">
           <div className="secao-titulo">
@@ -84,7 +87,7 @@ export function Home() {
             </div>
           </div>
           <div className="cartoes servicos-grade">
-            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={JURIDICO_URL} />
+            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={href('/associado?ir=juridico')} />
             <Servico ic={<BadgePercent />} t="Clube de vantagens" d="Descontos em academias, escolas, lazer e serviços. É só mostrar a carteirinha digital." link={href('/parceiros')} />
             <Servico ic={<Landmark />} t="Representação" d="A diretoria leva as demandas dos praças ao Comando, ao Governo e à Assembleia Legislativa." link={href('/noticias')} />
             <Servico ic={<CalendarDays />} t="Eventos e sede" d="Arraiaspra, confraternizações, sorteios e a sede da associação aberta aos associados e famílias." link={href('/agenda')} />
@@ -166,6 +169,26 @@ export function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Destaque do convênio Wellhub: o texto vem do cadastro do parceiro; some se ele for ocultado no painel. */
+function DestaqueWellhub({ p }: { p?: Parceiro }) {
+  const [semArte, setSemArte] = useState(false);
+  if (!p) return null;
+  const arte = artePadraoParceiro(p.nome);
+  return (
+    <section className="destaque-wellhub" aria-label={'Parceiro em destaque: ' + p.nome}>
+      <a className="cont" href={href('/parceiros/' + encodeURIComponent(p.id))}>
+        {arte && !semArte ? <img src={arte} alt={p.nome} onError={() => setSemArte(true)} /> : <strong className="destaque-wellhub-nome">{p.nome}</strong>}
+        <span className="destaque-wellhub-texto">
+          <small>Parceiro em destaque</small>
+          <b>{p.desconto || 'Benefício para associados'}</b>
+          {p.descricao && <span>{p.descricao.split(/\n/)[0]}</span>}
+        </span>
+        <span className="btn destaque-wellhub-btn">Quero aproveitar <ArrowRight size={16} /></span>
+      </a>
+    </section>
   );
 }
 

@@ -144,13 +144,19 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
         )}
       </div>
       <p className="muted peq-txt">A aprovação no sistema não substitui as assinaturas exigidas pelo Estatuto.</p>
-      {edit && <DespesaForm key={edit.id || 'nova'} u={u} inicial={edit} fornecedores={fornecedores} onClose={() => setEdit(null)} />}
+      {edit && <DespesaForm key={edit.id || 'nova-' + (edit.descricao ?? '')} u={u} inicial={edit} fornecedores={fornecedores} lancadas={despesas} onRepetir={(d) => setEdit(copiaDespesa(d))} onClose={() => setEdit(null)} />}
       {acao && <AcaoForm u={u} acao={acao} onClose={() => setAcao(null)} />}
     </>
   );
 }
 
-function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
+/** Novo lançamento com os dados de um anterior: valor e datas ficam para conferir. */
+const copiaDespesa = (d: Despesa): Partial<Despesa> => ({
+  tipo: d.tipo, descricao: d.descricao, categoria: d.categoria, grupo: d.grupo, fornecedor_id: d.fornecedor_id, valor: d.valor, forma_pagamento: d.forma_pagamento,
+  setor_solicitante: d.setor_solicitante, justificativa: d.justificativa, competencia: todayIso().slice(0, 7), status: 'aguardando',
+});
+
+function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }: { lancadas: Despesa[]; onRepetir: (d: Despesa) => void; u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
   const [f, setF] = useState<Partial<Despesa>>({ ...inicial, competencia: (inicial.competencia || todayIso()).slice(0, 7) });
   const [repetir, setRepetir] = useState(1);
   const [novoForn, setNovoForn] = useState(false);
@@ -160,6 +166,9 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
   const nova = !f.id;
   const editavel = lancaDespesa(u) && (aprova || nova || f.status === 'aguardando' || f.status === 'recusada');
   const up = (v: Partial<Despesa>) => setF((x) => ({ ...x, ...v }));
+  // descrições já lançadas, sem repetir, da mais recente para a mais antiga
+  const anteriores = [...new Map([...lancadas].sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em))).map((d) => [d.descricao.trim().toLowerCase(), d])).values()].reverse();
+  const igual = nova && f.descricao ? anteriores.find((d) => d.descricao.trim().toLowerCase() === f.descricao!.trim().toLowerCase()) : undefined;
   const ativos = fornecedores.filter((x) => x.ativo || x.id === f.fornecedor_id).sort((a, b) => a.nome.localeCompare(b.nome));
   const salvar = async (status?: StatusDespesa) => {
     if (busy || !editavel) return;
@@ -195,6 +204,7 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
     <Modal titulo={nova ? 'Lançar despesa' : f.tipo === 'compra' ? 'Compra' : 'Despesa'} onClose={() => !busy && onClose()} largo base={<>
       {!nova && editavel && f.status !== 'paga' && f.status !== 'cancelada' && <button className="btn perigo" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => confirm('Cancelar esta despesa?') && salvar('cancelada')}>Cancelar despesa</button>}
       {!nova && aprova && f.status === 'cancelada' && <button className="btn" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => salvar('aguardando')}><Undo2 size={15} /> Reabrir</button>}
+      {!nova && lancaDespesa(u) && <button className="btn" disabled={busy} onClick={() => onRepetir(inicial as Despesa)}>Repetir pedido</button>}
       <button className="btn" onClick={onClose} disabled={busy}>Fechar</button>
       {editavel && f.status === 'recusada' && <button className="btn primario" disabled={busy} onClick={() => salvar('aguardando')}>Corrigir e reenviar</button>}
       {editavel && f.status !== 'recusada' && <button className="btn primario" disabled={busy} onClick={() => salvar()}>{busy ? 'Salvando…' : nova ? (aprova ? 'Lançar' : 'Enviar para aprovação') : 'Salvar'}</button>}
@@ -216,7 +226,9 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
           <button type="button" className={f.tipo !== 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'despesa' })}>Despesa / conta</button>
           <button type="button" className={f.tipo === 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'compra' })}>Pedido de compra</button>
         </div>
-        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : 'Ex.: Energia elétrica da sede'} onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : 'Ex.: Energia elétrica da sede'} list="despesas-anteriores" onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        {nova && <datalist id="despesas-anteriores">{anteriores.slice(0, 100).map((d) => <option key={d.id} value={d.descricao}>{fmtMoney(Number(d.valor))}</option>)}</datalist>}
+        {igual && f.valor == null && <button type="button" className="btn peq" style={{ justifySelf: 'start' }} onClick={() => up(copiaDespesa(igual))}>Usar os dados do último lançamento ({fmtMoney(Number(igual.valor))})</button>}
         <div className="grade g2">
           <Campo label="Categoria">
             <select value={f.categoria} onChange={(e) => up({ categoria: e.target.value, grupo: grupoDaCategoria(e.target.value) })}>

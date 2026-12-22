@@ -167,11 +167,14 @@ export const PADRAO_SETOR: Record<SetorId, Padrao> = {
   eventos: { painel: 'ver', agenda: 'editar', noticias: 'editar', parceiros: 'ver', mensagens: 'editar' },
   mulheres: { painel: 'ver', agenda: 'editar', noticias: 'editar', mensagens: 'ver' },
   conselho_fiscal: { painel: 'ver', associados: 'ver', agenda: 'ver', oficios: 'ver', parceiros: 'ver' },
-  comunicacao: {}, fass: {}, conselho_consultivo: {}, regionais: {}, conselho_recursos: {},
+  comunicacao: { noticias: 'editar' },
+  fass: {}, conselho_consultivo: {}, regionais: {}, conselho_recursos: {},
 };
 
 export function nivel(u: UsuarioEquipe, m: ModuloId): Nivel {
   if (u.admin) return 'editar';
+  // aprova notícias pela Comunicação, mesmo quando é uma pasta adicional
+  if (m === 'noticias' && u.setores_adicionais?.includes('comunicacao')) return 'editar';
   return u.permissoes?.[m] ?? PADRAO_SETOR[u.setor]?.[m] ?? 'nenhum';
 }
 export const podeVer = (u: UsuarioEquipe, m: ModuloId) => nivel(u, m) !== 'nenhum';

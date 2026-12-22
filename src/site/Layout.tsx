@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, IdCard, Instagram, Facebook, Lock, Mail, MapPin, Menu, MessageCircle, Clock, Scale, Users } from 'lucide-react';
-import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
+import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { href } from '../lib/router';
 import { SIMULACAO } from '../lib/preview';
 import { useAnimacoesSite } from './animacoes';
@@ -82,13 +82,13 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
                       <small>Secretaria, financeiro e diretoria</small>
                     </span>
                   </a>
-                  <a href={JURIDICO_URL} target="_blank" rel="noreferrer">
+                  <a href={href('/associado?ir=juridico')}>
                     <span className="ic">
                       <Scale size={19} />
                     </span>
                     <span>
                       <b>Jurídico</b>
-                      <small>Advogadas da associação</small>
+                      <small>Peça atendimento na sua área</small>
                     </span>
                   </a>
                 </div>
@@ -120,7 +120,7 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
               <h4>Serviços</h4>
               <a href={href('/filiacao')}>Associe-se</a>
               <a href={href('/associado')}>Área do Associado</a>
-              <a href={JURIDICO_URL} target="_blank" rel="noreferrer">Jurídico</a>
+              <a href={href('/associado?ir=juridico')}>Jurídico</a>
               <a href={href('/painel')}>Acesso da equipe</a>
             </nav>
             <div className="rodape-atendimento">
