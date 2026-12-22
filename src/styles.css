@@ -1384,7 +1384,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .desp-filtro { margin-bottom: 12px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .desp-filtro button { white-space: nowrap; }
 .desp-bloco { padding: 6px 16px; }
-.desp-lista { display: grid; }
+.desp-lista { display: grid; grid-template-columns: minmax(0, 1fr); }
 .desp-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
 .desp-item:last-child { border-bottom: 0; }
 .desp-item.st-aguardando { box-shadow: inset 3px 0 0 #d9a514; padding-left: 10px; }
@@ -1451,7 +1451,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .desp-bloco { padding: 2px 12px; }
   .desp-item { flex-wrap: wrap; gap: 8px; }
   .desp-linha1 b { font-size: 14px; }
-  .desp-acoes { width: 100%; }
+  .desp-acoes { width: 100%; flex-wrap: wrap; }
   .desp-acoes .btn { flex: 1; justify-content: center; }
   .grade.g3.desp-g3 { grid-template-columns: 1fr 1fr; }
   .grade.g3.desp-g3 > :last-child { grid-column: 1 / -1; }
@@ -1994,3 +1994,10 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rodape .rodape-grid h4 { font-size: var(--m-texto) !important; }
   .rodape :is(.rodape-links a, .rodape-contatos, .slogan, .base) { font-size: var(--m-legenda) !important; }
 }
+
+/* ---------- pedidos dos diretores, sugestões de mídia e materiais do FASS ---------- */
+.sm-foto { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; display: block; }
+.fass-achados { display: grid; margin-top: 6px; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+.fass-achados button { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-bottom: 1px solid var(--linha); padding: 10px 12px; cursor: pointer; }
+.fass-achados button:last-child { border-bottom: 0; }
+.fass-achados button:hover, .fass-achados button:focus-visible { background: var(--verde-claro); }

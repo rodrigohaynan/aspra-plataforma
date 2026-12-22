@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, ExternalLink, Eye, EyeOff, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { campoParaIso, isoParaCampo, compressImage, errMsg, fmtDate, fmtTime, nowIso, slugify } from '../lib/format';
 import { aprovarNoticia, mudouNoticia, podeAprovarNoticia, salvarNoticia, type PapelNoticia } from '../lib/atendimento';
+import type { SugestaoMidia } from '../lib/pedidos';
 import { atualizar, DEMO, miniatura, remove, uploadImagem, useTable } from '../lib/store';
 import { CATEGORIAS_NOTICIA, type Noticia, type UsuarioEquipe } from '../lib/types';
 import { linkNoticia } from '../site/Noticias';
@@ -12,9 +13,13 @@ import { BRASAO } from '../lib/config';
 
 const localInput = (iso?: string) => isoParaCampo(iso || new Date().toISOString());
 
-export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean }) {
+export function NoticiasAdmin({ u, nova, sugestao }: { u: UsuarioEquipe; nova?: boolean; sugestao?: string }) {
   const { rows, loading } = useTable<Noticia>('noticias');
   const [edit, setEdit] = useState<Partial<Noticia> | null>(nova ? { categoria: 'Institucional', } : null);
+  // "Criar notícia" a partir da sugestão de um diretor: abre o editor já preenchido
+  const { rows: sugestoes } = useTable<SugestaoMidia>('sugestoes_midia', !!sugestao);
+  const origem = sugestoes.find((s) => s.id === sugestao);
+  useEffect(() => { if (origem) setEdit({ categoria: 'Institucional', titulo: origem.titulo, corpo: origem.texto, imagem: origem.imagem ?? undefined }); }, [origem?.id]);
   const [q, setQ] = useState('');
   const pode = podeEditar(u, 'noticias');
   const lista = rows

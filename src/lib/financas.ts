@@ -29,13 +29,13 @@ export const enviaContabil = (u: UsuarioEquipe) => u.admin || u.setor === 'finan
 export const aprovaDespesa = (u: UsuarioEquipe) => u.admin || u.setor === 'financeiro';
 /** Quem dá ou nega o aval. */
 export const daAval = (u: UsuarioEquipe) => u.admin || u.setor === 'presidencia';
-/** Despesa aprovada que exige aval pela regra de valor. */
-export const precisaAval = (d: { valor: number; aval_status?: string | null }) => d.aval_status == null && cfg.aval_acima != null && Number(d.valor) > Number(cfg.aval_acima);
+/** Despesa que exige aval: acima do limite, ou reembolso do próprio Financeiro. */
+export const precisaAval = (d: Despesa, u: UsuarioEquipe) => d.aval_status == null && ((cfg.aval_acima != null && Number(d.valor) > Number(cfg.aval_acima)) || (d.tipo === 'reembolso' && d.solicitante_id === u.id && !daAval(u)));
 
 export type StatusDespesa = 'aguardando' | 'aprovada' | 'recusada' | 'paga' | 'cancelada';
 export interface Despesa {
   id: string;
-  tipo: 'despesa' | 'compra';
+  tipo: 'despesa' | 'compra' | 'reembolso';
   descricao: string;
   grupo: string;
   categoria: string;
@@ -61,6 +61,11 @@ export interface Despesa {
   aval_por?: string | null;
   aval_em?: string | null;
   aval_obs?: string | null;
+  /** Preenchido quando o pedido veio de um diretor. */
+  solicitante_id?: string | null;
+  comprovante?: string | null;
+  chave_pix?: string | null;
+  gasto_em?: string | null;
   criado_em: string;
 }
 export type TipoFornecedor = 'fornecedor' | 'prestador' | 'funcionario' | 'orgao';

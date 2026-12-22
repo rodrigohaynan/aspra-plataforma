@@ -5,7 +5,7 @@ import { Bell, Cake, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash
 import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { compressImage, errMsg, fmtDate, fmtTime, isBirthdayToday, maskPhone, todayIso, waLink } from '../lib/format';
-import { remove, save, uploadImagem, useTable } from '../lib/store';
+import { atualizar, remove, save, uploadImagem, useTable } from '../lib/store';
 import type { Associado, Aviso, EnvioMensagem, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
@@ -56,7 +56,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
 
   const marcarPago = async (a: Associado) => {
     if (!confirm(`Confirmar que ${a.nome_guerra || a.nome} pagou? A situação volta para Ativo e ele sai da lista de cobrança.`)) return;
-    try { await save('associados', { id: a.id, situacao: 'ativo' }, u.nome); flash('Pagamento registrado: associado ativo.'); } catch (e) { flash(errMsg(e), true); }
+    try { await atualizar('associados', a.id, { situacao: 'ativo' }); flash('Pagamento registrado: associado ativo.'); } catch (e) { flash(errMsg(e), true); }
   };
 
   const Linha = ({ a, tipo }: { a: Associado; tipo: Modelo['tipo'] }) => {

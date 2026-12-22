@@ -1,5 +1,5 @@
 import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
-import { Gavel, AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet, UserCheck } from 'lucide-react';
+import { Accessibility, HandCoins, Lightbulb, Gavel, AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet, UserCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
 import { podeEditar, podeVer } from '../lib/auth';
@@ -7,6 +7,7 @@ import { aprovaDespesa, daAval, lancaDespesa, veFinancas, type Despesa } from '.
 import { href } from '../lib/router';
 import { useTable } from '../lib/store';
 import { atendeJuridico, noticiasParaAprovar, situacaoContato, type PedidoJuridico } from '../lib/atendimento';
+import { cautelaVencida, cuidaFass, cuidaSugestoesMidia, eDiretor, type Cautela, type SugestaoMidia } from '../lib/pedidos';
 import type { Associado, ContatoSite, EnvioMensagem, Evento, Filiacao, Noticia, UsuarioEquipe } from '../lib/types';
 import { ultimoEnvio } from './Comunicacao';
 
@@ -19,7 +20,9 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes', podeVer(u, 'filiacoes'));
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
-  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
+  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u) || eDiretor(u));
+  const { rows: sugMidia } = useTable<SugestaoMidia>('sugestoes_midia', cuidaSugestoesMidia(u));
+  const { rows: cautelas } = useTable<Cautela>('fass_cautelas', cuidaFass(u));
   const aprovaMidia = u.admin || ['presidencia', 'secretaria'].includes(u.setor);
   const { rows: midias } = useTable<{ status: string }>('aprovacoes_midia', aprovaMidia);
   const { rows: eventos } = useTable<Evento>('eventos', podeVer(u, 'agenda'));
@@ -53,6 +56,9 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   if (aprovaDespesa(u)) cards.push({ ic: <Receipt size={20} />, n: despAprovar.length, titulo: 'Despesas para aprovar', link: '/painel/despesas', alerta: despAprovar.length > 0 });
   if (aprovaDespesa(u)) cards.push({ ic: <AlertCircle size={20} />, n: despVencidas.length, titulo: 'Contas vencendo ou vencidas', link: '/painel/despesas', alerta: despVencidas.length > 0 });
   if (despCorrigir.length) cards.push({ ic: <Receipt size={20} />, n: despCorrigir.length, titulo: 'Despesas recusadas para corrigir', link: '/painel/despesas', alerta: true });
+  { const n = despesas.filter((d) => d.solicitante_id === u.id && d.status === 'recusada').length; if (n) cards.push({ ic: <HandCoins size={20} />, n, titulo: 'Pedidos seus recusados para corrigir', link: '/painel/meus-pedidos', alerta: true }); }
+  { const n = sugMidia.filter((s) => s.status === 'nova').length; if (n) cards.push({ ic: <Lightbulb size={20} />, n, titulo: 'Sugestões de mídia novas', link: '/painel/sugestoes-midia', alerta: true }); }
+  if (cuidaFass(u)) { const n = cautelas.filter(cautelaVencida).length; cards.push({ ic: <Accessibility size={20} />, n, titulo: 'Materiais com devolução vencida', link: '/painel/materiais-fass', alerta: n > 0 }); }
 
   const dataExtenso = new Date(hoje + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   if (!cards.length && !agenda.length && !niver.length) return null;

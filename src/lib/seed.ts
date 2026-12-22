@@ -464,7 +464,12 @@ export function seed(): Record<string, unknown[]> {
     financeiro_lancamentos: lancamentosFinanceiros(),
     financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
-    despesas: despesas(),
+    despesas: [
+      ...despesas(),
+      { id: 'pd0', tipo: 'compra', descricao: '20 garrafões de água mineral', categoria: 'Limpeza e copa', grupo: 'Administrativas', valor: 240, competencia: dataFrente(-40).slice(0, 7) + '-01', setor_solicitante: 'secretaria', justificativa: 'Consumo da sede (exemplo).', status: 'paga', solicitado_por: 'Secretaria (exemplo)', pago_em: dataFrente(-38), criado_em: diasAtras(40) },
+      { id: 'pd1', tipo: 'compra', descricao: 'Bolas de futebol para o torneio', categoria: 'Eventos e confraternizações', grupo: 'Atividades associativas', valor: 360, competencia: todayIso().slice(0, 7) + '-01', setor_solicitante: 'eventos', justificativa: 'Torneio entre as unidades (exemplo).', status: 'recusada', motivo_recusa: 'Falta o orçamento.', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(2) },
+      { id: 'pd2', tipo: 'reembolso', descricao: 'Combustível da visita às unidades', categoria: 'Combustível e transporte', grupo: 'Administrativas', valor: 180, competencia: todayIso().slice(0, 7) + '-01', gasto_em: todayIso(), chave_pix: 'exemplo@simulacao.invalid', comprovante: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Recibo de exemplo da simulação.'), setor_solicitante: 'eventos', justificativa: 'Visita às unidades (exemplo).', forma_pagamento: 'Pix', status: 'aguardando', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(1) },
+    ],
     financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
     auditoria: [],
     mensalidades: mensalidades(),
@@ -479,6 +484,19 @@ export function seed(): Record<string, unknown[]> {
       { id: 'sg2', associado_id: 'a7', tipo: 'sugestao', texto: 'Seria bom ter um torneio de futebol entre as unidades.', lida: false, criado_em: diasAtras(1) },
     ],
     contatos_historico: [],
+    sugestoes_midia: [
+      { id: 'sm1', autor_id: 'sim-eventos', autor_nome: 'Diretor de Eventos (exemplo)', tipo: 'noticia', titulo: 'Torneio de futebol entre as unidades', texto: 'Divulgar as inscrições do torneio. Texto de exemplo da simulação.', link: '', status: 'nova', criado_em: diasAtras(1) },
+      { id: 'sm2', autor_id: 'sim-mulheres', autor_nome: 'Diretora de Mulheres (exemplo)', tipo: 'alteracao', titulo: 'Trocar a foto da campanha', texto: 'A foto atual é do ano passado. Texto de exemplo da simulação.', link: '', status: 'atendida', resposta: 'Foto trocada.', respondido_por: 'Comunicação (exemplo)', criado_em: diasAtras(6) },
+    ],
+    fass_materiais: [
+      { id: 'fm1', nome: 'Cadeira de rodas', codigo: 'FASS-01', quantidade: 3, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm2', nome: 'Par de muletas', codigo: 'FASS-02', quantidade: 5, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm3', nome: 'Bota ortopédica', codigo: '', quantidade: 1, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+    ],
+    fass_cautelas: [
+      { id: 'fc1', material_id: 'fm1', quantidade: 1, associado_id: 'a3', associado_nome: NOMES[2][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-40), devolver_ate: dataFrente(-10), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(40) },
+      { id: 'fc2', material_id: 'fm3', quantidade: 1, associado_id: 'a7', associado_nome: NOMES[6][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-5), devolver_ate: dataFrente(25), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(5) },
+    ],
   };
 }
 

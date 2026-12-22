@@ -49,3 +49,11 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
 - O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá (exceção: o botão do carrossel abre o WhatsApp, a pedido, até o Rodrigo liberar a troca), nunca para o painel dos advogados.
 - O número de sócio é gerado no banco e não muda depois.
+
+## Pedidos dos diretores, sugestões de mídia e FASS (dez/2026)
+- Regras no servidor: `supabase/migrations/20261223090000_pedidos_dos_diretores.sql` (aplicar depois das `20261222*`). No navegador, `src/lib/pedidos.ts`.
+- Pedido de despesa e reembolso (`src/crm/MeusPedidos.tsx`) são linhas de `despesas` com `solicitante_id`: o Financeiro aprova na mesma fila. Reembolso exige recibo (bucket privado `comprovantes`) e, por ora, é só para diretores. Reembolso do próprio Financeiro precisa do aval do Presidente.
+- A busca de produtos (`produtos_ja_lancados`) devolve só nome e categoria de compras: diretor não vê valores nem salários.
+- Sugestões (`src/crm/SugestoesMidia.tsx`): Comunicação, Presidência e Secretaria respondem; "Criar notícia" abre o editor preenchido e segue a aprovação dupla.
+- Materiais ortopédicos (`src/crm/Cautelas.tsx`): só o FASS e o administrador leem. O estoque é conferido no banco. Não guardar dado de saúde.
+- Para mudar só alguns campos de uma linha, usar `atualizar`, nunca `save` (o upsert falha no banco real quando falta campo obrigatório).

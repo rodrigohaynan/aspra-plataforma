@@ -20,6 +20,10 @@ import { AprovacoesMidia, Implantacao, veAprovacoes, veImplantacao } from './crm
 import { Mensalidades } from './crm/Mensalidades';
 import { TimeJuridico } from './crm/TimeJuridico';
 import { atendeJuridico, editaAdvogados, veSugestoes } from './lib/atendimento';
+import { Cautelas } from './crm/Cautelas';
+import { MeusPedidos } from './crm/MeusPedidos';
+import { SugestoesMidia } from './crm/SugestoesMidia';
+import { cuidaFass, cuidaSugestoesMidia, eDiretor } from './lib/pedidos';
 import { Tramites } from './crm/Tramites';
 import { Aniversarios } from './crm/Aniversarios';
 import { veAniversarios } from './lib/aniversarios';
@@ -106,7 +110,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
   const modulo = MODULO_POR_ROTA[rota] ?? 'painel';
   return (
     <CrmLayout u={u} path={path} real={alvo ? sessao.usuario : undefined}>
-      {rota === 'contatos' ? <Contatos key={u.id} u={u}/> : rota === 'mensalidades' ? (veFinancas(u) ? <Mensalidades key={u.id} u={u}/> : <SemAcesso/>) : rota === 'atendimentos' ? (atendeJuridico(u) ? <PedidosJuridico key={u.id}/> : <SemAcesso/>) : rota === 'time-juridico' ? (editaAdvogados(u) ? <TimeJuridico key={u.id} u={u}/> : <SemAcesso/>) : rota === 'sugestoes' ? (veSugestoes(u) ? <SugestoesAdmin key={u.id}/> : <SemAcesso/>) : rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'implantacao' ? (veImplantacao(u) ? <Implantacao key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aniversarios' ? (veAniversarios(u) ? <Aniversarios key={u.id} u={u}/> : <SemAcesso/>) : rota === 'tramites' ? (veTramites(u) ? <Tramites key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aprovacoes' ? (veAprovacoes(u) ? <AprovacoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
+      {rota === 'contatos' ? <Contatos key={u.id} u={u}/> : rota === 'mensalidades' ? (veFinancas(u) ? <Mensalidades key={u.id} u={u}/> : <SemAcesso/>) : rota === 'atendimentos' ? (atendeJuridico(u) ? <PedidosJuridico key={u.id}/> : <SemAcesso/>) : rota === 'time-juridico' ? (editaAdvogados(u) ? <TimeJuridico key={u.id} u={u}/> : <SemAcesso/>) : rota === 'sugestoes' ? (veSugestoes(u) ? <SugestoesAdmin key={u.id}/> : <SemAcesso/>) : rota === 'meus-pedidos' ? (eDiretor(u) ? <MeusPedidos key={u.id} u={u}/> : <SemAcesso/>) : rota === 'sugestoes-midia' ? (eDiretor(u) || cuidaSugestoesMidia(u) ? <SugestoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'materiais-fass' ? (cuidaFass(u) ? <Cautelas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'minha-agenda' ? <AgendaSetorial key={u.id} u={u}/> : rota === 'financeiro' ? (veFinancas(u) ? <Financeiro u={u}/> : <SemAcesso/>) : rota === 'despesas' ? (veFinancas(u) ? <Despesas key={u.id} u={u}/> : <SemAcesso/>) : rota === 'implantacao' ? (veImplantacao(u) ? <Implantacao key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aniversarios' ? (veAniversarios(u) ? <Aniversarios key={u.id} u={u}/> : <SemAcesso/>) : rota === 'tramites' ? (veTramites(u) ? <Tramites key={u.id} u={u}/> : <SemAcesso/>) : rota === 'aprovacoes' ? (veAprovacoes(u) ? <AprovacoesMidia key={u.id} u={u}/> : <SemAcesso/>) : rota === 'mulheres' ? (u.admin || u.setor==='mulheres' ? <RolMulheres key={u.id} u={u}/> : <SemAcesso/>) : rota === 'pastas' || (!rota && !u.admin) ? <Pastas key={u.id + ':' + u.setor} u={u} /> : podeVer(u, modulo) ? <Tela rota={rota} u={u} query={query} /> : <SemAcesso />}
     </CrmLayout>
   );
 }
@@ -126,7 +130,7 @@ function Tela({ rota, u, query }: { rota: string; u: UsuarioEquipe; query: URLSe
     case 'agenda':
       return <Agenda u={u} />;
     case 'noticias':
-      return <NoticiasAdmin u={u} nova={query.get('nova') === '1'} />;
+      return <NoticiasAdmin u={u} nova={query.get('nova') === '1'} sugestao={query.get('sugestao') ?? undefined} />;
     case 'parceiros':
       return <ParceirosAdmin u={u} />;
     case 'usuarios':

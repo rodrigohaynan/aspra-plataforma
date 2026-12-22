@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Archive, ExternalLink, FileSpreadsheet, FileText, Image as ImageIcon, Send, Upload } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, todayIso } from '../lib/format';
-import { DEMO, linkContabil, save, uploadContabil, useTable } from '../lib/store';
+import { atualizar, DEMO, linkContabil, save, uploadContabil, useTable } from '../lib/store';
 import { enviaContabil } from '../lib/financas';
 import type { UsuarioEquipe } from '../lib/types';
 
@@ -58,7 +58,7 @@ export function RelatoriosContabeis({ u }: { u: UsuarioEquipe }) {
   };
   const arquivar = async (r: RelatorioContabil) => {
     if (!confirm(r.ativo === false ? 'Voltar este relatório para a lista?' : 'Arquivar este relatório? Ele continua guardado e pode ser visto em "Mostrar arquivados".')) return;
-    try { await save('financeiro_relatorios', { id: r.id, ativo: r.ativo === false }, u.nome); } catch (e) { flash(errMsg(e), true); }
+    try { await atualizar('financeiro_relatorios', r.id, { ativo: r.ativo === false }); } catch (e) { flash(errMsg(e), true); }
   };
 
   return (

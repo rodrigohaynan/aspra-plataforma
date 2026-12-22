@@ -23,7 +23,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet } from 'lucide-react';
+  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeEditar, podeVer, sair } from '../lib/auth';
@@ -32,6 +32,7 @@ import { veAprovacoes, veImplantacao, type ItemImpl } from './Implantacao';
 import { aprovaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
 import { atendeJuridico, editaAdvogados, noticiasParaAprovar, situacaoContato, veSugestoes, type PedidoJuridico, type Sugestao } from '../lib/atendimento';
+import { cautelaVencida, cuidaFass, cuidaSugestoesMidia, eDiretor, type Cautela, type SugestaoMidia } from '../lib/pedidos';
 import { DEMO, resetDemo, useTable } from '../lib/store';
 import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type Noticia, type UsuarioEquipe } from '../lib/types';
 
@@ -64,7 +65,12 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
   const { rows: sugestoes } = useTable<Sugestao>('sugestoes', veSugestoes(u));
   const pendJur = pedidosJur.filter((p) => p.status === 'solicitado').length;
   const pendSug = sugestoes.filter((s) => !s.lida).length;
-  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
+  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u) || eDiretor(u));
+  const pendMeus = despesas.filter((d) => d.solicitante_id === u.id && d.status === 'recusada').length;
+  const { rows: sugMidia } = useTable<SugestaoMidia>('sugestoes_midia', cuidaSugestoesMidia(u));
+  const pendSugMidia = sugMidia.filter((s) => s.status === 'nova').length;
+  const { rows: cautelas } = useTable<Cautela>('fass_cautelas', cuidaFass(u));
+  const pendFass = cautelas.filter(cautelaVencida).length;
   const { rows: midias } = useTable<ItemImpl>('aprovacoes_midia', u.admin || ['presidencia', 'secretaria'].includes(u.setor));
   const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
   const pendTram = tramites.filter((t) => minhaVez(t, u)).length;
@@ -93,6 +99,9 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           </a>
           {u.admin&&!real&&!SIMULACAO&&opcoesVer.length>0&&<label className="ver-como-menu"><Eye size={16}/><select aria-label="Ver o sistema como" value="" onChange={(e)=>{if(e.target.value){definirVerComo(e.target.value);setAberta(false);}}}><option value="">Ver o sistema como…</option>{opcoesVer.map((x)=><option key={x.id} value={x.id}>{x.nome.split(' ').slice(0,2).join(' ')} · {x.cargo || x.setor}</option>)}</select></label>}
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
+          {eDiretor(u)&&<a href={href('/painel/meus-pedidos')} className={path==='/painel/meus-pedidos'?'ativo':''}><HandCoins size={18}/> Meus pedidos ao Financeiro{!!pendMeus&&<span className="badge">{pendMeus}</span>}</a>}
+          {(eDiretor(u)||cuidaSugestoesMidia(u))&&<a href={href('/painel/sugestoes-midia')} className={path==='/painel/sugestoes-midia'?'ativo':''}><Lightbulb size={18}/> Sugestões de mídia{!!pendSugMidia&&<span className="badge">{pendSugMidia}</span>}</a>}
+          {cuidaFass(u)&&<a href={href('/painel/materiais-fass')} className={path==='/painel/materiais-fass'?'ativo':''}><Accessibility size={18}/> Materiais ortopédicos{!!pendFass&&<span className="badge">{pendFass}</span>}</a>}
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
           {veFinancas(u)&&<a href={href('/painel/mensalidades')} className={path==='/painel/mensalidades'?'ativo':''}><Wallet size={18}/> Mensalidades</a>}
