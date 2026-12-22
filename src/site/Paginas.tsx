@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Accessibility, BedDouble, BadgePercent, ChevronRight, Clock, Copy, Gavel, HeartHandshake, Landmark, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Target, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
 import { ORG, SITE_URL } from '../lib/config';
-import { arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
+import { arteComLogoNoAlto, arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, usePublico } from '../lib/store';
@@ -54,7 +54,7 @@ export function ParceiroCard({ p, abrirInicial = false }: { p: Parceiro; abrirIn
         }
       }}>
         <span className="parceiro-logo">
-          {logo ? <img src={logo} alt="" loading="lazy" className={arte ? (arteEhLogo(arte) ? 'arte-parceiro arte-logo' : 'arte-parceiro') : undefined} style={arte ? (arteEhLogo(arte) ? { backgroundColor: fundoLogo(arte) } : undefined) : enquadramentoParceiro(p)} onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
+          {logo ? <img src={logo} alt="" loading="lazy" className={arte ? (arteEhLogo(arte) ? 'arte-parceiro arte-logo' : 'arte-parceiro') : undefined} style={arte ? (arteEhLogo(arte) ? { backgroundColor: fundoLogo(arte) } : arteComLogoNoAlto(arte) ? { objectPosition: 'center top' } : undefined) : enquadramentoParceiro(p)} onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
         </span>
         <span className="corpo parceiro-card-corpo">
           {p.categoria && <span className="tag verde">{p.categoria}</span>}
