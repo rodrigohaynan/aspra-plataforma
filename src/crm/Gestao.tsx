@@ -1,3 +1,4 @@
+import { BotaoAvisar } from '../components/AvisosCelular';
 import { baixarOficioDocx, linhasCorpo } from '../lib/oficioDocx';
 import { aplicarTratamento, detectarGenero, generoDoOficio } from '../lib/tratamento';
 import { useState } from 'react';
@@ -254,6 +255,7 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
       base={pode && (
         <>
           {f.id && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={async () => { if (confirm('Excluir parceiro?')) { await remove('parceiros', f.id!, u.nome); onClose(); } }}><Trash2 size={15} /> Excluir</button>}
+          {p.id && p.ativo && <BotaoAvisar tipo="parceiro" id={p.id} nome={p.nome ?? ''} />}
           <button className="btn" onClick={onClose}>Cancelar</button>
           <button className="btn primario" disabled={busy || carregandoLogo} onClick={salvar}>{busy ? "Salvando…" : "Salvar"}</button>
         </>

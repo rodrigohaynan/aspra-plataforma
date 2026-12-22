@@ -2001,3 +2001,5 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .fass-achados button { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-bottom: 1px solid var(--linha); padding: 10px 12px; cursor: pointer; }
 .fass-achados button:last-child { border-bottom: 0; }
 .fass-achados button:hover, .fass-achados button:focus-visible { background: var(--verde-claro); }
+.ligar-avisos { margin-top: 12px; }
+.ligar-avisos p { margin: 0; }

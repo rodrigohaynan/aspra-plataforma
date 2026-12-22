@@ -57,3 +57,9 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Sugestões (`src/crm/SugestoesMidia.tsx`): Comunicação, Presidência e Secretaria respondem; "Criar notícia" abre o editor preenchido e segue a aprovação dupla.
 - Materiais ortopédicos (`src/crm/Cautelas.tsx`): só o FASS e o administrador leem. O estoque é conferido no banco. Não guardar dado de saúde.
 - Para mudar só alguns campos de uma linha, usar `atualizar`, nunca `save` (o upsert falha no banco real quando falta campo obrigatório).
+
+## Avisos no celular (dez/2026)
+- Web Push gratuito, sem serviço de terceiros: `src/lib/avisosCelular.ts`, `src/components/AvisosCelular.tsx`, fim de `public/sw.js`, função `avisar-celular` e migração `20261223100000_avisos_no_celular.sql`.
+- A pessoa liga na Área do Associado. No iPhone só funciona com o app na Tela de Início (iOS 16.4 ou mais novo).
+- O envio é sempre manual, pelo botão "Avisar no celular" da parceria ou do evento salvo; o texto sai do cadastro e cada item é avisado no máximo uma vez por dia.
+- O par de chaves é criado no banco no primeiro uso. Não trocar: quem já ligou os avisos deixaria de receber.
