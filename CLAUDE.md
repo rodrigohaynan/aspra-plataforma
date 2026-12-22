@@ -14,7 +14,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
-- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (Wellhub, Jurídico, Notícias, nesta ordem).
+- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (Wellhub, Jurídico, Notícias, nesta ordem). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; as silhuetas de exemplo só aparecem nas prévias. Nunca inventar nome ou OAB.
 - Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
 
 ## Imagens dos parceiros

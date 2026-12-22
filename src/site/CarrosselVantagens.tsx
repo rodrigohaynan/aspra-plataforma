@@ -1,25 +1,49 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Gavel, Megaphone } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Gavel, Megaphone, UserRound } from 'lucide-react';
 import { artePadraoParceiro } from '../lib/parceirosArtes';
+import { ADVOGADOS_NO_SITE, ordenarAdvogados, type Advogado } from '../lib/atendimento';
+import { fmtDate } from '../lib/format';
+import { TEM_SIMULACAO } from '../lib/preview';
 import { href } from '../lib/router';
-import { miniatura } from '../lib/store';
+import { miniatura, useTable } from '../lib/store';
 import type { Noticia, Parceiro } from '../lib/types';
 
 const TEMPO = 6500;
 
-type Slide = { id: string; imagem?: string; icone: ReactNode; chamada: string; titulo: string; texto: string; botao: string; link: string };
+type Slide = { id: string; figura?: ReactNode; lado?: ReactNode; chamada: string; titulo: string; texto: string; botao: string; link: string };
 
-/** Principais vantagens em cartões grandes: Wellhub, Jurídico e Notícias. O texto do Wellhub vem do cadastro; ele só sai se for ocultado no painel. */
-export function CarrosselVantagens({ parceiros, noticia }: { parceiros: Parceiro[]; noticia?: Noticia }) {
+/** Só nas prévias, enquanto ninguém foi cadastrado: mostra onde entram as fotos. Em produção o cartão fica com o ícone. */
+const LUGARES: Advogado[] = TEM_SIMULACAO ? [1, 2, 3].map((n) => ({ id: 'lugar' + n, nome: 'Nome do advogado(a)', oab: 'OAB/MS', area: '', ordem: n, ativo: true, criado_em: '' })) : [];
+
+/** Principais vantagens em cartões grandes: Wellhub, Jurídico e Notícias. O texto do Wellhub vem do cadastro (só sai se for ocultado no painel) e os advogados, de "Time jurídico no site". */
+export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceiro[]; noticias: Noticia[] }) {
+  const { rows: advogados, loading } = useTable<Advogado>('advogados');
+  const ativos = ordenarAdvogados(advogados.filter((a) => a.ativo)).slice(0, ADVOGADOS_NO_SITE);
+  const time = ativos.length || loading ? ativos : LUGARES;
+  const ultimas = noticias.slice(0, 3);
   const wellhub = parceiros.filter((p) => /wellhub/i.test(p.nome));
   const p = wellhub.find((x) => x.ativo);
   const slides: Slide[] = [
     ...(p || !wellhub.length ? [{
-      id: 'wellhub', imagem: artePadraoParceiro('Wellhub'), icone: <b>Wellhub</b>, chamada: 'Wellhub · Parceiro em destaque', titulo: p?.desconto || 'Benefício para associados',
+      id: 'wellhub', figura: <Figura imagem={artePadraoParceiro('Wellhub')} icone={<b>Wellhub</b>} />, chamada: 'Wellhub · Parceiro em destaque', titulo: p?.desconto || 'Benefício para associados',
       texto: p?.descricao?.split('\n')[0] ?? '', botao: 'Quero aproveitar', link: p ? '/parceiros/' + encodeURIComponent(p.id) : '/parceiros',
     }] : []),
-    { id: 'juridico', icone: <Gavel aria-hidden="true" />, chamada: 'Jurídico', titulo: 'Assessoria jurídica para você', texto: 'Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo.', botao: 'Falar com o Jurídico', link: '/associado?ir=juridico' },
-    { id: 'noticias', imagem: miniatura(noticia?.imagem), icone: <Megaphone aria-hidden="true" />, chamada: 'Notícias', titulo: 'Fique por dentro', texto: noticia ? 'Última notícia: ' + noticia.titulo : 'Tudo o que a ASPRA-MS está fazendo por você.', botao: 'Ver notícias', link: '/noticias' },
+    {
+      id: 'juridico', chamada: 'Jurídico', titulo: 'Conheça nosso time jurídico', texto: 'Defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo.', botao: 'Falar com o Jurídico', link: '/associado?ir=juridico',
+      ...(time.length ? {
+        lado: <ul className={'vantagem-time n' + time.length}>{time.map((a) => (
+          <li key={a.id}><FotoAdvogado src={miniatura(a.foto ?? undefined)} /><span><b>{a.nome}</b>{(a.oab || a.area) && <small>{[a.oab, a.area].filter(Boolean).join(' · ')}</small>}</span></li>
+        ))}</ul>,
+      } : { figura: <Figura icone={<Gavel aria-hidden="true" />} /> }),
+    },
+    {
+      id: 'noticias', chamada: 'Notícias', titulo: 'Últimas da ASPRA-MS', texto: 'O que a associação está fazendo por você.', botao: 'Ver todas', link: '/noticias',
+      ...(ultimas.length ? {
+        lado: <ul className="vantagem-noticias">{ultimas.map((n) => (
+          <li key={n.id}><a href={href('/noticias/' + encodeURIComponent(n.slug))}><Figura imagem={miniatura(n.imagem)} icone={<Megaphone aria-hidden="true" />} /><span><small>{fmtDate(n.publicada_em)}</small><b>{n.titulo}</b></span></a></li>
+        ))}</ul>,
+      } : { figura: <Figura icone={<Megaphone aria-hidden="true" />} /> }),
+    },
   ];
   const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
@@ -47,14 +71,15 @@ export function CarrosselVantagens({ parceiros, noticia }: { parceiros: Parceiro
       <div className="vantagens-janela">
         <div className="vantagens-trilho" ref={trilho} onTouchStart={() => setParado(true)} onScroll={(e) => setAtual(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
           {slides.map((s, i) => (
-            <article key={s.id} className={'vantagem ' + s.id} aria-label={`${i + 1} de ${total}: ${s.chamada}`} inert={i !== atual}>
-              <Figura key={s.imagem} imagem={s.imagem} icone={s.icone} />
+            <article key={s.id} className={'vantagem ' + s.id + (s.lado ? ' com-lado' : '')} aria-label={`${i + 1} de ${total}: ${s.chamada}`} inert={i !== atual}>
+              {s.figura}
               <div className="vantagem-texto">
                 <small>{s.chamada}</small>
                 <h2>{s.titulo}</h2>
                 {s.texto && <p>{s.texto}</p>}
               </div>
               <a className="btn grande" href={href(s.link)}>{s.botao} <ArrowRight size={18} /></a>
+              {s.lado}
             </article>
           ))}
         </div>
@@ -71,4 +96,9 @@ export function CarrosselVantagens({ parceiros, noticia }: { parceiros: Parceiro
 function Figura({ imagem, icone }: { imagem?: string; icone: ReactNode }) {
   const [falhou, setFalhou] = useState(false);
   return <span className="vantagem-figura">{imagem && !falhou ? <img src={imagem} alt="" loading="lazy" decoding="async" onError={() => setFalhou(true)} /> : icone}</span>;
+}
+
+export function FotoAdvogado({ src }: { src?: string }) {
+  const [falhou, setFalhou] = useState('');
+  return src && falhou !== src ? <img className="adv-foto" src={src} alt="" loading="lazy" decoding="async" onError={() => setFalhou(src)} /> : <span className="adv-foto vazia"><UserRound aria-hidden="true" /></span>;
 }

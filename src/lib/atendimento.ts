@@ -62,6 +62,12 @@ export const STATUS_JURIDICO: Record<PedidoJuridico['status'], [string, string]>
 };
 /** Só o setor Jurídico (e o administrador) lê os pedidos dos associados. */
 export const atendeJuridico = (u: UsuarioEquipe) => u.admin || tem(u, 'juridico');
+
+/** Time jurídico no carrossel da página inicial: dados de divulgação, cadastrados no painel. */
+export interface Advogado { id: string; nome: string; oab: string; area: string; foto?: string | null; ordem: number; ativo: boolean; criado_em: string }
+export const ADVOGADOS_NO_SITE = 4;
+export const editaAdvogados = (u: UsuarioEquipe) => atendeJuridico(u) || tem(u, 'comunicacao');
+export const ordenarAdvogados = (l: Advogado[]) => [...l].sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome));
 /** O envio do associado não pode ser um upsert: ele não tem permissão de alterar. */
 export async function enviarDoAssociado(t: 'juridico_pedidos' | 'sugestoes', a: Associado, dados: Record<string, unknown>) {
   if (DEMO) { await save(t, { ...dados, associado_id: a.id, ...(t === 'juridico_pedidos' ? { status: 'solicitado' } : { lida: false }), criado_em: nowIso() }); return; }

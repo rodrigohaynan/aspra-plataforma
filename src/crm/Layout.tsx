@@ -31,7 +31,7 @@ import { href } from '../lib/router';
 import { veAprovacoes, veImplantacao, type ItemImpl } from './Implantacao';
 import { aprovaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
-import { atendeJuridico, noticiasParaAprovar, situacaoContato, veSugestoes, type PedidoJuridico, type Sugestao } from '../lib/atendimento';
+import { atendeJuridico, editaAdvogados, noticiasParaAprovar, situacaoContato, veSugestoes, type PedidoJuridico, type Sugestao } from '../lib/atendimento';
 import { DEMO, resetDemo, useTable } from '../lib/store';
 import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type Noticia, type UsuarioEquipe } from '../lib/types';
 
@@ -97,6 +97,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
           {veFinancas(u)&&<a href={href('/painel/mensalidades')} className={path==='/painel/mensalidades'?'ativo':''}><Wallet size={18}/> Mensalidades</a>}
           {atendeJuridico(u)&&<a href={href('/painel/atendimentos')} className={path==='/painel/atendimentos'?'ativo':''}><Gavel size={18}/> Atendimentos jurídicos{!!pendJur&&<span className="badge">{pendJur}</span>}</a>}
+          {editaAdvogados(u)&&<a href={href('/painel/time-juridico')} className={path==='/painel/time-juridico'?'ativo':''}><Gavel size={18}/> Time jurídico no site</a>}
           {veSugestoes(u)&&<a href={href('/painel/sugestoes')} className={path==='/painel/sugestoes'?'ativo':''}><MessageSquareHeart size={18}/> Sugestões e elogios{!!pendSug&&<span className="badge">{pendSug}</span>}</a>}
           {veAniversarios(u)&&<a href={href('/painel/aniversarios')} className={path==='/painel/aniversarios'?'ativo':''}><Cake size={18}/> Aniversários</a>}
           {veTramites(u)&&<a href={href('/painel/tramites')} className={path==='/painel/tramites'?'ativo':''}><UserCheck size={18}/> Inclusões e desfiliações{!!pendTram&&<span className="badge">{pendTram}</span>}</a>}

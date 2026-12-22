@@ -73,7 +73,7 @@ export function Home() {
             ))}
           </div>
           {!noticias.length && <p className="muted">As notícias da ASPRA-MS aparecem aqui assim que forem publicadas pelo painel.</p>}
-          <CarrosselVantagens parceiros={parceiros} noticia={noticias[0]} />
+          <CarrosselVantagens parceiros={parceiros} noticias={noticias} />
         </div>
       </section>
 

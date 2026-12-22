@@ -473,6 +473,7 @@ export function seed(): Record<string, unknown[]> {
       { id: 'jp1', associado_id: 'a2', assunto: 'Orientação sobre sindicância', descricao: 'Texto de exemplo da simulação.', preferencia: 'Terça à tarde', status: 'agendado', agendado_para: diasFrente(3, 14), atendente: 'Advogada (exemplo)', resposta: 'Leve os documentos que você recebeu.', criado_em: diasAtras(4) },
       { id: 'jp2', associado_id: 'a4', assunto: 'Recurso de concurso interno', descricao: 'Texto de exemplo da simulação.', preferencia: '', status: 'solicitado', criado_em: diasAtras(1) },
     ],
+    advogados: [1, 2, 3].map((n) => ({ id: 'adv' + n, nome: `Advogado(a) ${n} (exemplo)`, oab: 'OAB/MS 00000', area: 'Área de atuação', ordem: n, ativo: true, criado_em: diasAtras(30) })),
     sugestoes: [
       { id: 'sg1', associado_id: 'a2', tipo: 'elogio', texto: 'Atendimento muito bom da secretaria.', lida: true, resposta: 'Obrigado pelo carinho!', respondido_por: 'Presidente (exemplo)', criado_em: diasAtras(6) },
       { id: 'sg2', associado_id: 'a7', tipo: 'sugestao', texto: 'Seria bom ter um torneio de futebol entre as unidades.', lida: false, criado_em: diasAtras(1) },

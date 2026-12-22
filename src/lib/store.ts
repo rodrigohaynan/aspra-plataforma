@@ -74,6 +74,7 @@ export type Tabela =
   | 'mensalidades'
   | 'pagamento_config'
   | 'juridico_pedidos'
+  | 'advogados'
   | 'sugestoes'
   | 'contatos_historico';
 

@@ -1746,7 +1746,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagem.juridico { background: linear-gradient(110deg, var(--verde-900), var(--verde)); }
 .vantagem.noticias { background: linear-gradient(110deg, #f3c331, #ffe07a); color: #0b2a17; }
 .vantagem-figura { width: 148px; height: 148px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
-.vantagem.noticias .vantagem-figura { width: 220px; background: rgba(11, 42, 23, .1); }
 .vantagem-figura img { width: 100%; height: 100%; object-fit: cover; }
 .vantagem-figura svg { width: 68px; height: 68px; stroke-width: 1.6; }
 .vantagem-figura b { font-size: 24px; font-weight: 900; }
@@ -1756,6 +1755,31 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagem .btn { background: #fff; border-color: #fff; color: var(--verde-escuro); }
 .vantagem.wellhub .btn { color: #a81a3d; }
 .vantagem.noticias .btn { background: var(--verde-900); border-color: var(--verde-900); color: #fff; }
+@media (min-width: 901px) { .vantagem.wellhub .vantagem-figura { width: 204px; height: 204px; } }
+.vantagem.com-lado { grid-template: "texto lado" auto "botao lado" auto / minmax(0, 1fr) auto; align-content: center; gap: 18px 36px; }
+.com-lado .vantagem-texto { grid-area: texto; align-self: end; }
+.com-lado > .btn { grid-area: botao; justify-self: start; align-self: start; }
+.com-lado > ul { grid-area: lado; list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; }
+.vantagem-time li { width: 150px; border-radius: 14px; overflow: hidden; background: #fff; color: var(--verde-900); display: flex; flex-direction: column; border-bottom: 4px solid #f3c331; }
+.adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e3ebe6; }
+.adv-foto.vazia { display: grid; place-items: end center; color: #9db3a6; }
+.adv-foto.vazia svg { width: 74%; height: auto; stroke-width: 1.2; }
+.vantagem-time li > span:last-child { padding: 9px 8px 10px; text-align: center; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.vantagem-time b { font-size: 13.5px; line-height: 1.2; }
+.vantagem-time small { font-size: 11.5px; line-height: 1.3; color: var(--cinza); }
+.vantagem-noticias li { width: 186px; }
+.vantagem-noticias a { height: 100%; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; color: #0b2a17; text-decoration: none; }
+.vantagem-noticias a > span:last-child { padding: 10px 12px 12px; display: grid; gap: 3px; align-content: start; }
+.vantagem-noticias small { font-size: 11.5px; color: var(--cinza); }
+.vantagem-noticias b { font-size: 13.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vantagem-noticias .vantagem-figura { width: 100%; height: 108px; border-radius: 0; background: var(--verde-900); color: #f3c331; }
+.vantagem-noticias .vantagem-figura svg { width: 38px; height: 38px; }
+.adv-linha { justify-content: flex-start !important; }
+.adv-linha > .aa-lista-lado { margin-left: auto; }
+.adv-linha > span:nth-child(2) { display: grid; flex: 1 1 0; min-width: 130px; }
+.adv-mini { flex: 0 0 48px !important; border-radius: 8px; overflow: hidden; }
+.adv-foto-campo { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.adv-previa { flex: 0 0 120px; border-radius: 12px; overflow: hidden; }
 .vantagens-pontos { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
 .vantagens-pontos button { border: 0; background: none; padding: 9px 5px; cursor: pointer; }
 .vantagens-pontos button::before { content: ''; display: block; width: 10px; height: 10px; border-radius: 99px; background: #b9c7bf; }
@@ -1763,20 +1787,42 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 @media (max-width: 900px) {
   .vantagem { grid-template-columns: auto minmax(0, 1fr); gap: 16px 20px; padding: 26px 36px; align-content: center; }
   .vantagem .btn { grid-column: 1 / -1; justify-content: center; }
-  .vantagem-figura, .vantagem.noticias .vantagem-figura { width: 104px; height: 104px; }
+  .vantagem-figura { width: 104px; height: 104px; }
   .vantagem-texto h2 { font-size: 25px; }
+  .vantagem.com-lado { grid-template: "texto" auto "lado" auto "botao" auto / minmax(0, 1fr); }
+  .com-lado > .btn { justify-self: stretch; }
+  .vantagem-time { justify-content: center; }
+  .vantagem-noticias li { flex: 1 1 0; width: auto; min-width: 0; }
 }
 @media (max-width: 640px) {
   .vantagens { margin-top: 20px; }
   .vantagens-janela .carrossel-seta { display: none; }
   .vantagens-trilho, .vantagem { border-radius: 16px; }
   .vantagem { padding: 18px 16px; gap: 14px; }
-  .vantagem-figura, .vantagem.noticias .vantagem-figura { width: 84px; height: 84px; border-radius: 14px; }
+  .vantagem-figura { width: 84px; height: 84px; border-radius: 14px; }
   .vantagem-figura svg { width: 42px; height: 42px; }
   .vantagem-figura b { font-size: 16px; }
   .vantagem-texto small { font-size: 12px; }
   .vantagem-texto h2 { font-size: 20px; margin: 2px 0 4px; }
   .vantagem-texto p { font-size: 13px; line-height: 1.4; }
+  .vantagem.wellhub { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .vantagem.wellhub .vantagem-figura { width: 128px; height: 128px; }
+  .vantagem.wellhub .btn { justify-self: stretch; }
+  .com-lado > ul { gap: 8px; }
+  .vantagem-time li { flex: 1 1 0; width: auto; max-width: 150px; min-width: 0; border-radius: 10px; }
+  .vantagem-time li > span:last-child { padding: 7px 4px 8px; }
+  .vantagem-time b { font-size: 11.5px; }
+  .vantagem-time small { font-size: 10.5px; }
+  .com-lado > .vantagem-time.n4 { display: grid; grid-template-columns: 1fr 1fr; }
+  .vantagem-time.n4 li { max-width: none; flex-direction: row; align-items: center; border-bottom-width: 3px; }
+  .vantagem-time.n4 .adv-foto { width: 58px; flex: none; }
+  .vantagem-time.n4 li > span:last-child { text-align: left; padding: 4px 6px; }
+  .com-lado > .vantagem-noticias { flex-direction: column; }
+  .vantagem-noticias li:nth-child(3) { display: none; }
+  .vantagem-noticias a { flex-direction: row; align-items: center; border-radius: 10px; }
+  .vantagem-noticias .vantagem-figura { width: 92px; height: 76px; flex: none; }
+  .vantagem-noticias a > span:last-child { padding: 6px 10px; }
+  .vantagem-noticias b { font-size: 12.5px; -webkit-line-clamp: 2; }
 }
 /* textos longos justificados; no celular ficam à esquerda, sem buracos entre as palavras */
 @media (min-width: 641px) {
