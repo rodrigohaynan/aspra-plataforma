@@ -286,9 +286,9 @@ function modelos(): Modelo[] {
 function usuarios(): UsuarioEquipe[] {
   const c = diasAtras(100);
   return [
-    { id: 'u1', nome: 'Ferreira', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
-    { id: 'u2', nome: 'Subtenente Neves', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
-    { id: 'u3', nome: 'Rodrigo Haynan Passos Amaral', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
+    { id: 'u1', nome: 'Presidente (exemplo)', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
+    { id: 'u2', nome: 'Vice-presidente (exemplo)', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
+    { id: 'u3', nome: 'Jurídico (exemplo)', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
     { id: 'u4', nome: 'Secretaria ASPRA', cpf: cpfFicticio(4), cargo: 'Secretária', setor: 'secretaria', admin: false, ativo: true, criado_em: c },
     { id: 'u5', nome: 'Tesouraria ASPRA', cpf: cpfFicticio(5), cargo: 'Diretor Financeiro', setor: 'financeiro', admin: false, ativo: true, criado_em: c },
     { id: 'u6', nome: 'Conselho Fiscal', cpf: cpfFicticio(6), cargo: 'Conselheiro', setor: 'conselho_fiscal', admin: false, ativo: true, criado_em: c },

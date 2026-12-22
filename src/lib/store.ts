@@ -18,7 +18,7 @@ export const DEMO = !configured;
 
 // Modo "Ver como" (admin vendo como outro usuário): toda escrita no banco, arquivos e funções é bloqueada.
 if (supabase) {
-  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha']);
+  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha', 'associados_contato', 'rol_mulheres', 'rol_mulheres_contatos', 'rol_mulheres_triagem']);
   const deFrom = supabase.from.bind(supabase);
   (supabase as unknown as { from: unknown }).from = (t: string) => {
     const q = deFrom(t) as unknown as Record<string, unknown>;
@@ -135,6 +135,12 @@ export async function list<T>(t: Tabela): Promise<T[]> {
   return structuredClone(await dados) as T[];
 }
 
+let soContatos = false;
+/** Perfis sem o módulo Associados recebem do servidor só nome, telefone e aniversário (associados_contato). */
+export function usarContatos(v: boolean) {
+  if (v !== soContatos) { soContatos = v; cache.delete('associados'); }
+}
+
 async function listRemoto<T>(t: Tabela): Promise<T[]> {
   const col = ORDER[t] ?? 'criado_em';
   const asc = t === 'associados' || t === 'parceiros' || t === 'eventos';
@@ -149,6 +155,17 @@ async function listRemoto<T>(t: Tabela): Promise<T[]> {
     if (error) throw error;
     all.push(...((data ?? []) as T[]));
     if (!data || data.length < 1000) break;
+  }
+  if (t === 'associados' && soContatos) {
+    // a consulta acima traz só o próprio cadastro da pessoa, que vale mais que a versão resumida
+    const meus = new Set((all as Row[]).map((r) => r.id));
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase!.rpc('associados_contato').range(from, from + 999);
+      if (error) throw error;
+      const lote = (data ?? []) as Row[];
+      all.push(...(lote.filter((r) => !meus.has(r.id)) as unknown as T[]));
+      if (lote.length < 1000) break;
+    }
   }
   return all;
 }

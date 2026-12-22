@@ -32,3 +32,8 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Inclusão, desfiliação e leitura de ficha
 - Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
 - "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).
+
+## Acesso e segurança
+- Não existe senha inicial comum. O painel gera um código individual (`src/crm/CodigoAcesso.tsx` + função `gerenciar-acesso`) e a pessoa cria a senha em `PrimeiroAcesso.tsx` (função `ativar-associado`).
+- Quem não tem o módulo Associados lê só `associados_contato()` (sem CPF). Tabela nova: RLS por setor e nada para `anon`.
+- Simulação (`?simular=`) só no desenvolvimento e nas prévias do Netlify (`VITE_SIMULACAO`), com nomes fictícios.

@@ -1,7 +1,7 @@
 // Login único por CPF e senha. O sistema descobre sozinho se a pessoa é da equipe
 // (e de qual setor) ou associado.
 import { useEffect, useState } from 'react';
-import { DEMO, list, supabase } from './store';
+import { DEMO, list, supabase, usarContatos } from './store';
 import { onlyDigits } from './format';
 import { PERFIL_TESTE,SIMULACAO,SIMULA_ASSOCIADO } from './preview';
 import type { Associado, ModuloId, Nivel, SetorId, UsuarioEquipe } from './types';
@@ -10,9 +10,6 @@ export type Sessao = (
   | { tipo: 'equipe'; usuario: UsuarioEquipe }
   | { tipo: 'associado'; associado: Associado }
 ) & { trocarSenha?: boolean };
-
-/** Senha inicial dada pela administração. Quem entra com ela é obrigado a criar a própria senha. */
-export const SENHA_INICIAL = 'aspra123';
 
 /** Senha das contas de exemplo do modo demonstração. */
 export const SENHA_DEMO = 'aspra2026';
@@ -47,7 +44,10 @@ async function carregarConta(): Promise<Sessao | null> {
   if (!data.session) return null;
   const { data: conta, error } = await supabase!.rpc('minha_conta');
   if (error || !conta) return null;
-  return { ...(conta as Sessao), trocarSenha: data.session.user.user_metadata?.trocar_senha === true };
+  const eu = conta as Sessao;
+  // Sem o módulo Associados, as telas de mensagens e aniversários usam só os dados de contato.
+  usarContatos(eu.tipo === 'equipe' && !podeVer(eu.usuario, 'associados') && !podeEditar(eu.usuario, 'importar') && !podeEditar(eu.usuario, 'filiacoes') && (podeVer(eu.usuario, 'mensagens') || [eu.usuario.setor, ...(eu.usuario.setores_adicionais ?? [])].includes('comunicacao')));
+  return { ...eu, trocarSenha: data.session.user.user_metadata?.trocar_senha === true };
 }
 
 export async function entrar(cpf: string, senha: string): Promise<Sessao> {
@@ -70,16 +70,29 @@ export async function entrar(cpf: string, senha: string): Promise<Sessao> {
   }
   const { error } = await supabase!.auth.signInWithPassword({ email: emailDeLogin(d), password: senha });
   if (error) throw new Error('CPF ou senha incorretos.');
-  const inicial = senha === SENHA_INICIAL;
-  if (inicial) await supabase!.auth.updateUser({ data: { trocar_senha: true } });
-  const c = await carregarConta();
-  const s = c && inicial ? { ...c, trocarSenha: true } : c;
+  const s = await carregarConta();
   if (!s) {
     await supabase!.auth.signOut();
     throw new Error('Seu acesso ainda não foi liberado. Fale com a secretaria.');
   }
   set(s);
   return s;
+}
+
+/** Gera o código individual de acesso (aparece uma vez só). Quem usa cria a própria senha em "Primeiro acesso". */
+export async function gerarCodigoAcesso(alvo: { usuario_equipe_id: string } | { associado_id: string }): Promise<string> {
+  const { data, error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'gerar_codigo', ...alvo } });
+  if (error || !data?.codigo) throw new Error(await erroFuncao(error, 'Não foi possível gerar o código.'));
+  return data.codigo as string;
+}
+
+/** Mensagem devolvida por uma Edge Function (o supabase-js só entrega a resposta crua). */
+export async function erroFuncao(error: unknown, padrao: string) {
+  try {
+    const j = await (error as { context?: Response }).context?.json();
+    if (typeof j?.error === 'string') return j.error as string;
+  } catch { /* resposta sem JSON */ }
+  return padrao;
 }
 
 /** Depois de criar a senha pessoal, libera a entrada. */

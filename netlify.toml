@@ -8,6 +8,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Simulação (?simular=...) só nas prévias, nunca no site publicado.
+[context.deploy-preview.environment]
+  VITE_SIMULACAO = "1"
+[context.branch-deploy.environment]
+  VITE_SIMULACAO = "1"
+
 [[headers]]
   for = "/*"
   [headers.values]
