@@ -15,7 +15,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
 - Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (1 Wellhub, 2 Jurídico em azul claro, cor do uniforme; o slide de Notícias foi removido a pedido). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; as silhuetas de exemplo só aparecem nas prévias. Nunca inventar nome ou OAB.
-- Carteirinha girando: `src/site/CarteiraGirando.tsx` mostra as imagens `public/brand/carteirinha-exemplo-*.webp` (modelo da diretoria, sem dados de associado). A carteirinha real continua em `src/lib/cartao.ts` e só muda com aprovação do Rodrigo.
+- Carteirinha girando: `src/site/CarteiraGirando.tsx` mostra as imagens `public/brand/carteirinha-exemplo-*.webp` (modelo da diretoria, sem dados de associado). A carteirinha real usa o mesmo modelo em `src/lib/cartao.ts`: fundo em `public/brand/cartao-*.webp` e os dados desenhados por cima. O modelo foi aprovado pelo Rodrigo; mudar só com nova aprovação.
 
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
