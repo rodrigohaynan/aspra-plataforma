@@ -1756,25 +1756,20 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .wh-texto li svg { width: 28px; height: 28px; }
 .vantagem .btn.btn { grid-area: wbotao; position: relative; z-index: 1; justify-self: center; width: 100%; max-width: 520px; justify-content: center; }
 .vantagem.wellhub .btn { background: #d42e58; border-color: #d42e58; color: #fff; }
-.vantagem.juridico { background: linear-gradient(100deg, #a9dcf8, #6cc1ee 60%); color: #0a2742; }
-.vantagem.juridico .btn { max-width: 440px; background: linear-gradient(180deg, #ffe07a, #f0b92d); border-color: #d9a520; color: #0a2742; }
-.vantagem.juridico .wh-texto h2 { font-size: 34px; font-weight: 900; line-height: 1.1; letter-spacing: -.6px; }
-.vantagem.juridico .wh-texto p { margin: -4px 0 4px; font-size: 19px; font-weight: 700; }
-.vantagem.juridico .wh-texto ul { max-width: 440px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.vantagem.juridico .wh-texto li + li { border-left-color: rgba(10, 39, 66, .25); }
-.vantagem.juridico .wh-texto li span { background: #0a2742; color: #ffd75e; }
-.jur-arte { position: absolute; inset: 0 0 0 auto; width: 50%; display: grid; place-items: center; padding: 14px 24px 14px 190px; }
-.jur-arte:has(.vantagem-time) { width: 54%; padding: 14px 18px 14px 160px; }
-.jur-divisas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.jur-balanca { position: relative; height: 100%; max-width: 100%; max-height: 300px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
-.bal-braco { transform-origin: 150px 46px; }
-.bal-prato.esq { transform-origin: 58px 56px; }
-.bal-prato.dir { transform-origin: 242px 56px; }
-@media (prefers-reduced-motion: no-preference) {
-  .bal-braco { animation: balanca 5s ease-in-out infinite alternate; }
-  .bal-prato { animation: balanca 5s ease-in-out infinite alternate-reverse; }
-  @keyframes balanca { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-}
+.vantagem.juridico { min-height: 380px; padding: 36px 0 36px 52px; background: #032a14; align-content: center; gap: 24px 0; }
+.vantagem.juridico .btn.btn { justify-self: start; width: auto; background: #f5c22b; border-color: #f5c22b; color: #04200f; }
+.jur-fundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jur-lado { position: absolute; inset: 0 1.5% 0 auto; width: 37%; display: grid; align-items: end; }
+.jur-lado > img { width: 100%; height: auto; display: block; }
+.jur-lado .vantagem-time { align-self: center; }
+.jur-texto { grid-area: wtexto; position: relative; z-index: 1; width: 86%; }
+.jur-texto small { font-size: 16px; font-weight: 700; color: #f5c22b; }
+.jur-texto h2 { margin: 8px 0 12px; max-width: 8.5em; font-size: 46px; font-weight: 800; line-height: 1.08; letter-spacing: -.5px; }
+.jur-texto p { margin: 0 0 18px; max-width: 27em; font-size: 17px; line-height: 1.5; color: #cfe0d5; }
+.jur-texto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.jur-texto li { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 700; }
+.jur-texto li svg { width: 21px; height: 21px; color: #f5c22b; }
+@media (max-width: 1160px) { .jur-texto h2 { font-size: 38px; } .jur-texto ul { gap: 8px 14px; } .jur-texto li { font-size: 14px; } }
 .vantagem-time { position: relative; list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 12px; width: 100%; }
 .vantagem-time li { flex: 0 1 170px; min-width: 0; border-radius: 14px; overflow: hidden; background: #fff; color: #0a2742; display: flex; flex-direction: column; border-bottom: 4px solid #1f86c4; box-shadow: 0 6px 18px rgba(10, 39, 66, .16); }
 .adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e6f0f7; }
@@ -1801,16 +1796,17 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 /* celular, app instalado e tablet: cartão baixo e na horizontal, os dois com a mesma altura */
 @media (max-width: 900px) {
   .vantagem { height: 220px; min-height: 0; padding: 22px 28px; }
-  .vantagem .botao-largo, .wh-texto ul { display: none; }
+  .vantagem .botao-largo, .wh-texto ul, .jur-texto ul { display: none; }
   .vantagem .botao-curto { display: inline; }
   .vantagem.wellhub, .vantagem.juridico { grid-template: "wtexto wfoto" auto "wbotao wfoto" auto / minmax(0, 1fr) 46%; align-content: center; gap: 14px 0; padding: 22px 0 22px 28px; }
   .wh-texto { justify-items: start; text-align: left; }
   .wh-logo { width: 190px; }
   .wh-texto h2 { font-size: 20px; }
   .vantagem .btn.btn { justify-self: start; width: auto; }
-  .vantagem.juridico .wh-texto h2 { font-size: 24px; }
-  .vantagem.juridico .wh-texto p { margin: 0; font-size: 16px; }
-  .jur-arte, .jur-arte:has(.vantagem-time) { width: 50%; padding: 12px 16px 12px 118px; }
+  .vantagem.juridico { min-height: 0; padding-left: 28px; gap: 12px 0; }
+  .jur-texto small { font-size: 14px; }
+  .jur-texto h2 { margin: 4px 0 6px; font-size: 25px; }
+  .jur-texto p { margin: 0; font-size: 14px; line-height: 1.4; }
   .wh-foto > img:first-child { object-position: 55% center; }
   .wh-brasao { width: 60px; top: 12px; right: 14px; }
   /* fotos dos advogados: só o retrato (o nome fica na versão larga e no leitor de tela) */
@@ -1827,12 +1823,13 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem .btn.grande { padding: 7px 12px; font-size: 12px; border-radius: 8px; min-height: 0; gap: 5px; }
   .vantagem .btn svg { width: 14px; height: 14px; }
   .vantagem.wellhub, .vantagem.juridico { padding: 14px 0 14px 16px; gap: 10px 0; }
-  .jur-arte, .jur-arte:has(.vantagem-time) { width: 54%; padding: 10px 6px 10px 72px; }
-  .jur-divisas { left: -16px; width: calc(100% + 16px); }
   .vantagem-time { gap: 5px; }
   .vantagem-time:is(.n2, .n3, .n4) { display: grid; grid-template-columns: repeat(2, minmax(0, 54px)); }
   .vantagem-time li { border-radius: 9px; }
   .vantagem-time.n1 li { flex: 0 1 100px; }
+  .jur-fundo { left: 5%; }
+  .jur-lado { width: 40%; right: 1%; }
+  .jur-texto p { display: none; }
   .wh-texto { gap: 7px; }
   .wh-logo { width: 122px; }
   .wh-texto h2 { font-size: 13.5px; }
@@ -1886,7 +1883,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .site .pagina-topo h1 { font-size: var(--m-pagina); line-height: 1.2; }
   .site .pagina-topo p { font-size: var(--m-texto); line-height: 1.5; }
   .site .secao .secao-titulo.secao-titulo { flex-wrap: nowrap; align-items: end; gap: 12px; margin-bottom: 12px; }
-  .site .secao .secao-titulo.secao-titulo h2, .site .aspra-intro h2, .site .carteira-texto h2, .site .painel-form h2, .site .vantagem.juridico .wh-texto h2 { font-size: var(--m-secao) !important; font-weight: 900; line-height: 1.2; letter-spacing: -0.3px; }
+  .site .secao .secao-titulo.secao-titulo h2, .site .aspra-intro h2, .site .carteira-texto h2, .site .painel-form h2, .site .vantagem .jur-texto h2 { font-size: var(--m-secao) !important; font-weight: 900; line-height: 1.2; letter-spacing: -0.3px; }
   .site .aspra-intro h2, .site .carteira-texto h2 { margin: 2px 0 8px; }
   .site .bloco h3, .site .faixa-cta.faixa-cta h2, .site .vantagem .wh-texto h2 { font-size: var(--m-cartao); font-weight: 800; line-height: 1.25; }
   .site .aspra-intro p, .site .carteira-texto p, .site .faixa-cta.faixa-cta p, .site .bloco p, .site .aspra-compromisso p, .site .vazio { font-size: var(--m-texto); line-height: 1.5; }
@@ -1976,8 +1973,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .site .secao .faixa-cta.faixa-cta { display: grid; justify-items: start; gap: 12px !important; padding: 16px !important; border-radius: var(--m-canto); }
 
   /* carrossel de vantagens */
+  .site .jur-texto small { font-size: var(--m-legenda); }
   .site .vantagens-trilho, .site .vantagem { border-radius: var(--m-canto); }
-  .site .vantagem.juridico .wh-texto p { font-size: var(--m-texto); line-height: 1.3; }
   .site .carteira-layout { gap: 16px; }
   .site .carteira-face { box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
 

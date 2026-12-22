@@ -14,7 +14,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
-- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (1 Wellhub, 2 Jurídico em azul claro, cor do uniforme, com as divisas da carteirinha e botão dourado; o slide de Notícias foi removido a pedido). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; sem foto cadastrada, aparece a balança dourada (sem silhuetas nem banco de imagens). No celular o carrossel é baixo e horizontal, na altura da notícia principal. Nunca inventar nome ou OAB.
+- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (1 Wellhub, 2 Jurídico conforme a arte enviada pelo Rodrigo em 22/12: verde-escuro, divisas e o punho com a balança do brasão em `public/brand/juridico-punho.svg`; o slide de Notícias foi removido a pedido). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; sem foto cadastrada, aparece o punho (não usar silhuetas nem foto de gente que não seja da equipe). No celular o carrossel é baixo e horizontal, na altura da notícia principal. Nunca inventar nome ou OAB.
 - Carteirinha girando: `src/site/CarteiraGirando.tsx` mostra as imagens `public/brand/carteirinha-exemplo-*.webp` (modelo da diretoria, sem dados de associado). A carteirinha real usa o mesmo modelo em `src/lib/cartao.ts`: fundo em `public/brand/cartao-*.webp` e os dados desenhados por cima. O modelo foi aprovado pelo Rodrigo; mudar só com nova aprovação.
 
 ## Escala única no celular (site público)
@@ -47,5 +47,5 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Regras no servidor: `supabase/migrations/20261222110000_entrega_associado_e_diretoria.sql`. No navegador, `src/lib/atendimento.ts` repete a regra só para a simulação.
 - Notícia só vai ao site com a aprovação do Presidente **e** da Comunicação (pessoas diferentes; o administrador não passa por cima). Mudar o conteúdo pede nova aprovação. "Ocultar" não exclui.
 - Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
-- O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá, nunca para o painel dos advogados.
+- O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá (exceção: o botão do carrossel abre o WhatsApp, a pedido, até o Rodrigo liberar a troca), nunca para o painel dos advogados.
 - O número de sócio é gerado no banco e não muda depois.
