@@ -103,7 +103,7 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
           </button>
         </div>
       </header>
-      <main>{children}</main>
+      <main className="site">{children}</main>
       <footer className="rodape">
         <div className="cont">
           <div className="rodape-grid">

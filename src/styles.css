@@ -1741,7 +1741,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagens-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
 .vantagens-trilho::-webkit-scrollbar { display: none; }
 .vantagem { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 212px; padding: 32px 56px; border-radius: 22px; color: #fff; }
-.vantagem.wellhub { position: relative; overflow: hidden; grid-template: "wtexto wfoto" 1fr "wbotao wfoto" auto / minmax(0, 1fr) 48%; gap: 16px 0; padding: 24px 0 24px 44px; background: #0a1c30; }
+.vantagem.wellhub, .vantagem.juridico { position: relative; overflow: hidden; grid-template: "wtexto wfoto" 1fr "wbotao wfoto" auto / minmax(0, 1fr) 48%; gap: 16px 0; padding: 24px 0 24px 44px; background: #0a1c30; }
 .wh-foto { position: absolute; inset: 0 0 0 auto; width: 53%; }
 .wh-foto > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%); mask-image: linear-gradient(90deg, transparent, #000 28%); }
 .wh-brasao { position: absolute; top: 14px; right: 18px; width: 84px; }
@@ -1754,26 +1754,37 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .wh-texto li + li { border-left: 1px solid rgba(255, 255, 255, .22); }
 .wh-texto li span { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; background: #e8436a; }
 .wh-texto li svg { width: 28px; height: 28px; }
-.vantagem.wellhub .btn { grid-area: wbotao; position: relative; z-index: 1; justify-self: center; width: 100%; max-width: 520px; justify-content: center; background: #d42e58; border-color: #d42e58; color: #fff; }
-.vantagem.juridico { background: linear-gradient(110deg, #6cc1ee, #c4e7fa); color: #0a2742; }
-.vantagem.juridico .btn { background: #0a2742; border-color: #0a2742; color: #fff; }
-.vantagem-figura { width: 148px; height: 148px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
-.vantagem-figura img { width: 100%; height: 100%; object-fit: cover; }
-.vantagem-figura svg { width: 68px; height: 68px; stroke-width: 1.6; }
-.vantagem-figura b { font-size: 24px; font-weight: 900; }
-.vantagem-texto small { font-size: 14px; font-weight: 700; }
-.vantagem-texto h2 { font-size: 32px; font-weight: 900; line-height: 1.15; margin: 4px 0 8px; }
-.vantagem-texto p { margin: 0; font-size: 16px; line-height: 1.5; max-width: 60ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.vantagem .btn { background: #fff; border-color: #fff; color: var(--verde-escuro); }
-.vantagem.com-lado { grid-template: "texto lado" auto "botao lado" auto / minmax(0, 1fr) auto; align-content: center; gap: 18px 36px; }
-.com-lado .vantagem-texto { grid-area: texto; align-self: end; }
-.com-lado > .btn { grid-area: botao; justify-self: start; align-self: start; }
-.com-lado > ul { grid-area: lado; list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; }
-.vantagem-time li { width: 150px; border-radius: 14px; overflow: hidden; background: #fff; color: #0a2742; display: flex; flex-direction: column; border-bottom: 4px solid #1f86c4; box-shadow: 0 6px 18px rgba(10, 39, 66, .16); }
+.vantagem .btn.btn { grid-area: wbotao; position: relative; z-index: 1; justify-self: center; width: 100%; max-width: 520px; justify-content: center; }
+.vantagem.wellhub .btn { background: #d42e58; border-color: #d42e58; color: #fff; }
+.vantagem.juridico { background: linear-gradient(100deg, #a9dcf8, #6cc1ee 60%); color: #0a2742; }
+.vantagem.juridico .btn { max-width: 440px; background: linear-gradient(180deg, #ffe07a, #f0b92d); border-color: #d9a520; color: #0a2742; }
+.vantagem.juridico .wh-texto h2 { font-size: 34px; font-weight: 900; line-height: 1.1; letter-spacing: -.6px; }
+.vantagem.juridico .wh-texto p { margin: -4px 0 4px; font-size: 19px; font-weight: 700; }
+.vantagem.juridico .wh-texto ul { max-width: 440px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vantagem.juridico .wh-texto li + li { border-left-color: rgba(10, 39, 66, .25); }
+.vantagem.juridico .wh-texto li span { background: #0a2742; color: #ffd75e; }
+.jur-arte { position: absolute; inset: 0 0 0 auto; width: 50%; display: grid; place-items: center; padding: 14px 24px 14px 190px; }
+.jur-arte:has(.vantagem-time) { width: 54%; padding: 14px 18px 14px 160px; }
+.jur-divisas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jur-balanca { position: relative; height: 100%; max-width: 100%; max-height: 300px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
+.bal-braco { transform-origin: 150px 46px; }
+.bal-prato.esq { transform-origin: 58px 56px; }
+.bal-prato.dir { transform-origin: 242px 56px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bal-braco { animation: balanca 5s ease-in-out infinite alternate; }
+  .bal-prato { animation: balanca 5s ease-in-out infinite alternate-reverse; }
+  @keyframes balanca { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+}
+.vantagem-time { position: relative; list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 12px; width: 100%; }
+.vantagem-time li { flex: 0 1 170px; min-width: 0; border-radius: 14px; overflow: hidden; background: #fff; color: #0a2742; display: flex; flex-direction: column; border-bottom: 4px solid #1f86c4; box-shadow: 0 6px 18px rgba(10, 39, 66, .16); }
 .adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e6f0f7; }
 .adv-foto.vazia { display: grid; place-items: end center; color: #93b3c9; }
 .adv-foto.vazia svg { width: 74%; height: auto; stroke-width: 1.2; }
 .vantagem-time li > span:last-child { padding: 9px 8px 10px; text-align: center; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.vantagem-time.n4 { gap: 8px; }
+.vantagem-time.n4 li > span:last-child { padding-inline: 4px; }
+.vantagem-time.n4 b { font-size: 12px; }
+@media (max-width: 1200px) { .vantagem-time:is(.n3, .n4) li > span:last-child { display: none; } }
 .vantagem-time b { font-size: 13.5px; line-height: 1.2; }
 .vantagem-time small { font-size: 11.5px; line-height: 1.3; color: var(--cinza); }
 .adv-linha { justify-content: flex-start !important; }
@@ -1786,48 +1797,49 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagens-pontos button { border: 0; background: none; padding: 12px 6px; cursor: pointer; }
 .vantagens-pontos button::before { content: ''; display: block; width: 12px; height: 12px; border-radius: 99px; background: #b9c7bf; }
 .vantagens-pontos button.ativo::before { width: 34px; background: var(--verde); }
+.botao-curto { display: none; }
+/* celular, app instalado e tablet: cartão baixo e na horizontal, os dois com a mesma altura */
 @media (max-width: 900px) {
-  .vantagem { grid-template-columns: auto minmax(0, 1fr); gap: 16px 20px; padding: 26px 36px; align-content: center; }
-  .vantagem .btn { grid-column: 1 / -1; justify-content: center; }
-  .vantagem-figura { width: 104px; height: 104px; }
-  .vantagem-texto h2 { font-size: 25px; }
-  .vantagem.wellhub { grid-template: "wfoto" 1fr "wtexto" auto "wbotao" auto / minmax(0, 1fr); padding: 0 36px 26px; gap: 14px; }
-  .wh-foto { grid-area: wfoto; position: relative; inset: auto; width: auto; margin: 0 -36px; min-height: 210px; }
-  .wh-foto > img:first-child { position: absolute; inset: 0; object-position: center 20%; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
-  .wh-brasao { width: 104px; right: auto; left: 20px; }
-  .vantagem.com-lado { grid-template: "texto" auto "lado" auto "botao" auto / minmax(0, 1fr); }
-  .com-lado > .btn { justify-self: stretch; }
-  .vantagem-time { justify-content: center; }
+  .vantagem { height: 220px; min-height: 0; padding: 22px 28px; }
+  .vantagem .botao-largo, .wh-texto ul { display: none; }
+  .vantagem .botao-curto { display: inline; }
+  .vantagem.wellhub, .vantagem.juridico { grid-template: "wtexto wfoto" auto "wbotao wfoto" auto / minmax(0, 1fr) 46%; align-content: center; gap: 14px 0; padding: 22px 0 22px 28px; }
+  .wh-texto { justify-items: start; text-align: left; }
+  .wh-logo { width: 190px; }
+  .wh-texto h2 { font-size: 20px; }
+  .vantagem .btn.btn { justify-self: start; width: auto; }
+  .vantagem.juridico .wh-texto h2 { font-size: 24px; }
+  .vantagem.juridico .wh-texto p { margin: 0; font-size: 16px; }
+  .jur-arte, .jur-arte:has(.vantagem-time) { width: 50%; padding: 12px 16px 12px 118px; }
+  .wh-foto > img:first-child { object-position: 55% center; }
+  .wh-brasao { width: 60px; top: 12px; right: 14px; }
+  /* fotos dos advogados: só o retrato (o nome fica na versão larga e no leitor de tela) */
+  .vantagem-time { gap: 8px; flex-wrap: wrap; }
+  .vantagem-time li { flex: 0 0 84px; border-radius: 12px; border-bottom-width: 3px; }
+  .vantagem-time.n1 li { flex-basis: 140px; }
+  .vantagem-time li > span:last-child { display: none; }
+  .vantagem-time .adv-foto { aspect-ratio: 1; }
 }
 @media (max-width: 640px) {
-  .vantagens { margin-top: 20px; }
-  .vantagens-trilho, .vantagem { border-radius: 16px; }
-  .vantagem { padding: 18px 16px; gap: 14px; }
-  .vantagem-figura { width: 84px; height: 84px; border-radius: 14px; }
-  .vantagem-figura svg { width: 42px; height: 42px; }
-  .vantagem-figura b { font-size: 16px; }
-  .vantagem-texto small { font-size: 12px; }
-  .vantagem-texto h2 { font-size: 20px; margin: 2px 0 4px; }
-  .vantagem-texto p { font-size: 13px; line-height: 1.4; }
-  .vantagem.wellhub { padding: 0 16px 18px; gap: 10px; }
-  .wh-foto { margin: 0 -16px; min-height: 168px; }
-  .wh-brasao { width: 66px; top: 12px; left: 12px; }
-  .wh-texto { gap: 9px; }
-  .wh-logo { width: 176px; }
-  .wh-texto h2 { font-size: 15px; }
-  .wh-texto li { font-size: 11px; padding: 0 3px; gap: 4px; }
-  .wh-texto li span { width: 38px; height: 38px; border-radius: 9px; }
-  .wh-texto li svg { width: 23px; height: 23px; }
-  .vantagem.wellhub .btn { font-size: 14px; padding-inline: 10px; }
-  .com-lado > ul { gap: 8px; }
-  .vantagem-time li { flex: 1 1 0; width: auto; max-width: 150px; min-width: 0; border-radius: 10px; }
-  .vantagem-time li > span:last-child { padding: 7px 4px 8px; }
-  .vantagem-time b { font-size: 11.5px; }
-  .vantagem-time small { font-size: 10.5px; }
-  .com-lado > .vantagem-time.n4 { display: grid; grid-template-columns: 1fr 1fr; }
-  .vantagem-time.n4 li { max-width: none; flex-direction: row; align-items: center; border-bottom-width: 3px; }
-  .vantagem-time.n4 .adv-foto { width: 58px; flex: none; }
-  .vantagem-time.n4 li > span:last-child { text-align: left; padding: 4px 6px; }
+  .vantagens { margin-top: 16px; }
+  .vantagens-trilho, .vantagem { border-radius: 14px; }
+  .vantagem { height: 180px; padding: 14px 16px; }
+  .vantagem .btn.grande { padding: 7px 12px; font-size: 12px; border-radius: 8px; min-height: 0; gap: 5px; }
+  .vantagem .btn svg { width: 14px; height: 14px; }
+  .vantagem.wellhub, .vantagem.juridico { padding: 14px 0 14px 16px; gap: 10px 0; }
+  .jur-arte, .jur-arte:has(.vantagem-time) { width: 54%; padding: 10px 6px 10px 72px; }
+  .vantagem-time { gap: 5px; }
+  .vantagem-time:is(.n2, .n3, .n4) { display: grid; grid-template-columns: repeat(2, minmax(0, 54px)); }
+  .vantagem-time li { border-radius: 9px; }
+  .vantagem-time.n1 li { flex: 0 1 100px; }
+  .wh-texto { gap: 7px; }
+  .wh-logo { width: 122px; }
+  .wh-texto h2 { font-size: 13.5px; }
+  .wh-brasao { width: 38px; top: 9px; right: 9px; }
+  .vantagens-pontos { margin-top: 4px; }
+  .vantagens-pontos button { padding: 8px 5px; }
+  .vantagens-pontos button::before { width: 8px; height: 8px; }
+  .vantagens-pontos button.ativo::before { width: 22px; }
 }
 /* textos longos justificados; no celular ficam à esquerda, sem buracos entre as palavras */
 @media (min-width: 641px) {
@@ -1859,3 +1871,128 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .noticia-aprov { display: grid; margin-top: 4px; color: var(--cinza); min-width: 170px; }
 @media (max-width: 1000px) { .aa-servicos { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .tabela-noticias tr:has(.noticia-aprov) { grid-template-areas: "img tit tit" "img cat cat" "img sit sit" "img dat ac"; } }
+
+/* ===================== Escala única do site público no celular =====================
+   Vale só para as páginas públicas (main.site e rodapé). A Área do Associado (app) e o painel não usam estas regras.
+   Tamanho novo de letra, botão, canto ou espaço no celular: usar as variáveis, sem número solto. */
+@media (max-width: 640px) {
+  .site, .rodape { --m-pagina: 20px; --m-secao: 18px; --m-cartao: 15px; --m-texto: 14px; --m-legenda: 12px; --m-canto: 14px; --m-espaco: 10px; --m-bloco: 24px; }
+  .site .secao.secao { padding-block: var(--m-bloco); }
+  .site .secao .cont > * + .vantagens { margin-top: 18px; }
+
+  /* letras */
+  .site .kicker { font-size: var(--m-legenda) !important; letter-spacing: 1.2px; line-height: 1.3; }
+  .site .pagina-topo h1 { font-size: var(--m-pagina); line-height: 1.2; }
+  .site .pagina-topo p { font-size: var(--m-texto); line-height: 1.5; }
+  .site .secao .secao-titulo.secao-titulo { flex-wrap: nowrap; align-items: end; gap: 12px; margin-bottom: 12px; }
+  .site .secao .secao-titulo.secao-titulo h2, .site .aspra-intro h2, .site .carteira-texto h2, .site .painel-form h2, .site .vantagem.juridico .wh-texto h2 { font-size: var(--m-secao) !important; font-weight: 900; line-height: 1.2; letter-spacing: -0.3px; }
+  .site .aspra-intro h2, .site .carteira-texto h2 { margin: 2px 0 8px; }
+  .site .bloco h3, .site .faixa-cta.faixa-cta h2, .site .vantagem .wh-texto h2 { font-size: var(--m-cartao); font-weight: 800; line-height: 1.25; }
+  .site .aspra-intro p, .site .carteira-texto p, .site .faixa-cta.faixa-cta p, .site .bloco p, .site .aspra-compromisso p, .site .vazio { font-size: var(--m-texto); line-height: 1.5; }
+  .site .carteira-texto p { margin: 0 0 10px; }
+  .site .hero-checks.hero-checks { font-size: var(--m-legenda); }
+  .site .hero-checks.escuro { font-size: var(--m-texto); gap: 4px; margin: 0 0 14px; }
+  .site .tag, .site .carteira-palco small, .site .carrossel-dica, .site .secao .peq-txt, .site .data { font-size: var(--m-legenda) !important; }
+
+  /* botões: um tamanho para a ação principal, outro para "ver todos" */
+  .site .btn.btn:not(.link):not(.peq) { width: auto; min-height: 40px; padding: 9px 16px; font-size: var(--m-texto); border-radius: 10px; }
+  .site .btn.btn:not(.link):not(.peq) svg { width: 16px; height: 16px; }
+  .site .secao-titulo .btn.btn:not(.link):not(.peq) { min-height: 34px; padding: 6px 12px; font-size: var(--m-legenda); flex-shrink: 0; }
+  .site .secao-titulo .botao-largo { display: none; }
+  .site .secao-titulo .botao-curto { display: inline; }
+  .site .contato-layout .btn.btn.primario.grande:not(.link) { width: 100%; }
+
+  /* abertura */
+  .site .hero-inicio .selo { font-size: var(--m-legenda); }
+  .site .hero-inicio h1 { font-size: 24px; line-height: 1.12; }
+  .site .hero-inicio p { font-size: var(--m-texto); }
+
+  /* notícias: a mesma lista na página inicial e na página de notícias */
+  .site .mini-noticias.mini-noticias > .cartao:first-child h3 { font-size: var(--m-secao); font-weight: 800; }
+  .site .mini-noticias.mini-noticias > .cartao:not(:first-child), .site .destaque + .cartoes > .cartao { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border: 0; border-top: 1px solid #eef2ef; border-radius: 0; box-shadow: none; transform: none; }
+  .site .mini-noticias.mini-noticias > .cartao:not(:first-child) h3, .site .destaque + .cartoes > .cartao h3 { font-size: var(--m-cartao); font-weight: 800; line-height: 1.25; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .site .mini-noticias.mini-noticias > .cartao:not(:first-child) p, .site .destaque + .cartoes > .cartao p { display: none; }
+  .site .destaque + .cartoes { display: block; margin-top: var(--m-espaco); background: #fff; border: 1px solid #edf1ee; border-radius: var(--m-canto); box-shadow: var(--sombra); overflow: hidden; }
+  .site .destaque + .cartoes > .cartao:first-child { border-top: 0; }
+  .site .destaque + .cartoes > .cartao .capa { aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; }
+  .site .destaque + .cartoes > .cartao .capa .tag { display: none; }
+  .site .destaque + .cartoes > .cartao .corpo { padding: 0; gap: 2px; }
+  .site .destaque { border-radius: var(--m-canto); }
+  .site .destaque .capa { aspect-ratio: 16 / 9; min-height: 0; height: auto; }
+  .site .destaque .corpo { padding: 14px; gap: 6px; }
+  .site .destaque h3 { font-size: var(--m-secao); font-weight: 800; line-height: 1.22; }
+  .site .destaque p { font-size: var(--m-texto); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* cartão com ícone: um só formato (ícone à esquerda, título e texto) em todas as páginas */
+  .site .servicos-grade.servicos-grade, .site .beneficios-grade, .site .contato-canais, .site .aspra-pilares, .site .aspra-atuacao-grade { grid-template-columns: minmax(0, 1fr) !important; gap: var(--m-espaco) !important; }
+  .site .servico.servico, .site .aspra-pilar, .site .aspra-eixo { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; align-items: start; align-content: center; justify-items: start; text-align: left; padding: 12px 14px; border-radius: var(--m-canto); }
+  .site .servico.servico > *, .site .aspra-pilar > *, .site .aspra-eixo > *, .site .aspra-pilar::after, .site .aspra-eixo::after { grid-column: 2; }
+  .site .servico.servico > .ic, .site .aspra-pilar > .aspra-icone, .site .aspra-eixo > .aspra-icone { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; margin: 0; }
+  .site .servico.servico > .ic svg, .site .aspra-pilar > .aspra-icone svg, .site .aspra-eixo > .aspra-icone svg { width: 20px; height: 20px; }
+  .site .servico.servico h3, .site .aspra-pilar h3, .site .aspra-eixo h3 { font-size: var(--m-cartao); font-weight: 800; line-height: 1.25; margin: 0; }
+  .site .servico.servico p, .site .aspra-pilar p, .site .aspra-eixo p { font-size: var(--m-texto); line-height: 1.4; }
+  .site .servicos-grade .servico p, .site .aspra-pilar:not(.aberto) p, .site .aspra-eixo:not(.aberto) p { -webkit-line-clamp: 2; }
+  .site .servico.servico .btn.link { font-size: var(--m-texto); padding: 4px 0 0; justify-content: flex-start; }
+  .site .toque-abre.toque-abre::after { font-size: var(--m-legenda) !important; }
+
+  /* A ASPRA */
+  .site .bloco, .site .aspra-compromisso, .site .aspra-registro { border-radius: var(--m-canto); padding: 12px 14px; }
+  .site .aspra-compromisso, .site .aspra-governanca { margin-top: var(--m-espaco); }
+  .site .aspra-registro strong { font-size: var(--m-texto); }
+  .site .aspra-registro span { font-size: var(--m-legenda); }
+  .site .aspra-historia { display: block; }
+  .site .aspra-marco { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 6px 0 0; }
+  .site .aspra-marco > strong { font-size: var(--m-cartao); line-height: 1.4; }
+  .site .aspra-marco b { font-size: var(--m-texto); line-height: 1.5; }
+  .site .composicao-grade { grid-template-columns: minmax(0, 1fr) !important; gap: var(--m-espaco) !important; }
+  .site .composicao-pessoas.composicao-pessoas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .site .composicao-cargo { font-size: var(--m-legenda); }
+  .site .composicao-pessoas strong { font-size: var(--m-texto); line-height: 1.3; }
+
+  /* parceiros: o mesmo cartão no carrossel da página inicial e na página de parceiros */
+  .site .carrossel-seta, .site .dica-setas { display: none; }
+  .site .carrossel-trilho { gap: var(--m-espaco); }
+  .site .carrossel-item { flex-basis: 165px; width: 165px; }
+  .site .parceiro-card.parceiro-card { border-radius: var(--m-canto); }
+  .site .parceiro-card.parceiro-card .parceiro-logo { height: auto !important; flex: 0 0 auto !important; aspect-ratio: 8 / 7; padding: 0; background: #fff; border-bottom: 1px solid #eef2ef; }
+  .site .parceiro-card.parceiro-card .parceiro-logo > span { font-size: var(--m-cartao); padding: 8px; }
+  .site .parceiro-card.parceiro-card .parceiro-card-corpo { padding: 10px 12px; gap: 5px; }
+  .site .parceiro-card.parceiro-card .parceiro-card-nome { font-size: var(--m-cartao); line-height: 1.25; }
+  .site .parceiro-card.parceiro-card :is(.parceiro-card-desconto, .parceiro-card-cidade, .parceiro-card-cta) { font-size: var(--m-legenda); line-height: 1.35; }
+  .site .filtro { font-size: var(--m-texto); padding: 7px 14px; }
+
+  /* agenda */
+  .site .mini-agenda.mini-agenda { grid-template-columns: minmax(0, 1fr); gap: var(--m-espaco); }
+  .site .evento-item.evento-item { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--m-canto); }
+  .site .evento-item .evento-data { padding: 6px 0; border-radius: 10px; }
+  .site .evento-item .evento-data > div { display: block; text-align: center; }
+  .site .evento-item .evento-data br { display: inline; }
+  .site .evento-item .evento-data b { font-size: var(--m-secao); }
+  .site .evento-item .evento-data small { font-size: var(--m-legenda); }
+  .site .evento-item h3 { font-size: var(--m-cartao) !important; }
+
+  /* faixa de chamada */
+  .site .secao .faixa-cta.faixa-cta { display: grid; justify-items: start; gap: 12px !important; padding: 16px !important; border-radius: var(--m-canto); }
+
+  /* carrossel de vantagens */
+  .site .vantagens-trilho, .site .vantagem { border-radius: var(--m-canto); }
+  .site .vantagem.juridico .wh-texto p { font-size: var(--m-texto); line-height: 1.3; }
+  .site .carteira-layout { gap: 16px; }
+  .site .carteira-face { box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+
+  /* formulários */
+  .site .painel-form.painel-form { padding: 16px; border-radius: var(--m-canto); }
+  .site .campo { font-size: var(--m-texto); }
+  .site .campo small, .site .passo, .site .passos { font-size: var(--m-legenda); }
+
+  .site .passos { gap: 2px; }
+  .site .passo { letter-spacing: -.6px; overflow-wrap: normal; padding-inline: 0; min-width: 0; }
+
+  /* notícia aberta */
+  .site .artigo h1 { font-size: var(--m-pagina); line-height: 1.22; }
+  .site .artigo .lead, .site .artigo .texto { font-size: var(--m-cartao); line-height: 1.6; }
+
+  /* rodapé */
+  .rodape .rodape-grid h4 { font-size: var(--m-texto) !important; }
+  .rodape :is(.rodape-links a, .rodape-contatos, .slogan, .base) { font-size: var(--m-legenda) !important; }
+}

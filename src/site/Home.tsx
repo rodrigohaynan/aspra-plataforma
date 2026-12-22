@@ -123,7 +123,7 @@ export function Home() {
               <h2>Descontos para você e sua família</h2>
             </div>
             <a className="btn" href={href('/parceiros')}>
-              Todos os parceiros <ArrowRight size={16} />
+              <span className="botao-largo">Todos os parceiros</span><span className="botao-curto">Ver todos</span> <ArrowRight size={16} />
             </a>
           </div>
           <CarrosselParceiros parceiros={parceiros.filter((p) => p.ativo)} />
@@ -139,7 +139,7 @@ export function Home() {
                 <h2>Próximos eventos</h2>
               </div>
               <a className="btn" href={href('/agenda')}>
-                Agenda completa <ArrowRight size={16} />
+                <span className="botao-largo">Agenda completa</span><span className="botao-curto">Ver agenda</span> <ArrowRight size={16} />
               </a>
             </div>
             <div className="grade g3 mini-agenda">
@@ -261,7 +261,7 @@ export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
         </div>
       </div>
       <button type="button" className="carrossel-seta dir" aria-label="Próximo parceiro" onClick={() => andar(1)}><ChevronRight size={20} /></button>
-      <p className="carrossel-dica">Arraste para o lado ou use as setas</p>
+      <p className="carrossel-dica">Arraste para o lado<span className="dica-setas"> ou use as setas</span></p>
     </div>
   );
 }

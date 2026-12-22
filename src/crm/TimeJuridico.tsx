@@ -15,7 +15,7 @@ export function TimeJuridico({ u }: { u: UsuarioEquipe }) {
   const lista = ordenarAdvogados(rows);
   return (
     <>
-      <Barra titulo="Time jurídico no site" sub={`Os ${ADVOGADOS_NO_SITE} primeiros marcados para aparecer ficam no carrossel da página inicial.`}>
+      <Barra titulo="Time jurídico no site" sub={`Os ${ADVOGADOS_NO_SITE} primeiros marcados para aparecer, com foto, ficam no carrossel da página inicial.`}>
         <button className="btn primario" onClick={() => setEdit({ ordem: lista.length + 1, ativo: true })}><Plus size={16} /> Novo advogado</button>
       </Barra>
       <div className="bloco">
