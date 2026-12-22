@@ -63,3 +63,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - A pessoa liga na Área do Associado. No iPhone só funciona com o app na Tela de Início (iOS 16.4 ou mais novo).
 - O envio é sempre manual, pelo botão "Avisar no celular" da parceria ou do evento salvo; o texto sai do cadastro e cada item é avisado no máximo uma vez por dia.
 - O par de chaves é criado no banco no primeiro uso. Não trocar: quem já ligou os avisos deixaria de receber.
+
+## Diário Oficial (dez/2026)
+- `src/crm/DiarioOficial.tsx` + `src/lib/diarioOficial.ts`: a pessoa escolhe o PDF do dia e o navegador procura os associados pelo nome e confere a matrícula. Nada é enviado nem guardado; vê quem tem o módulo Associados.
+- A leitura automática diária não foi feita: o site do Diário Oficial ainda não foi testado. A função gratuita do Supabase (2 s de CPU) provavelmente não dá conta do PDF.

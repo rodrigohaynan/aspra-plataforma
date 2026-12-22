@@ -2003,3 +2003,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .fass-achados button:hover, .fass-achados button:focus-visible { background: var(--verde-claro); }
 .ligar-avisos { margin-top: 12px; }
 .ligar-avisos p { margin: 0; }
+.do-trecho { color: var(--cinza); }
+.do-trecho mark { background: #fff0b8; color: #1a1a1a; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+.btn.desabilitado { opacity: 0.6; pointer-events: none; }

@@ -23,7 +23,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility } from 'lucide-react';
+  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeEditar, podeVer, sair } from '../lib/auth';
@@ -109,6 +109,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           {editaAdvogados(u)&&<a href={href('/painel/time-juridico')} className={path==='/painel/time-juridico'?'ativo':''}><Gavel size={18}/> Time jurídico no site</a>}
           {veSugestoes(u)&&<a href={href('/painel/sugestoes')} className={path==='/painel/sugestoes'?'ativo':''}><MessageSquareHeart size={18}/> Sugestões e elogios{!!pendSug&&<span className="badge">{pendSug}</span>}</a>}
           {veAniversarios(u)&&<a href={href('/painel/aniversarios')} className={path==='/painel/aniversarios'?'ativo':''}><Cake size={18}/> Aniversários</a>}
+          {podeVer(u,'associados')&&<a href={href('/painel/diario-oficial')} className={path==='/painel/diario-oficial'?'ativo':''}><Newspaper size={18}/> Diário Oficial</a>}
           {veTramites(u)&&<a href={href('/painel/tramites')} className={path==='/painel/tramites'?'ativo':''}><UserCheck size={18}/> Inclusões e desfiliações{!!pendTram&&<span className="badge">{pendTram}</span>}</a>}
           {veAprovacoes(u)&&<a href={href('/painel/aprovacoes')} className={path==='/painel/aprovacoes'?'ativo':''}><ShieldCheck size={18}/> Aprovação de mídia{!!pendMidia&&<span className="badge">{pendMidia}</span>}</a>}
           {veImplantacao(u)&&<a href={href('/painel/implantacao')} className={path==='/painel/implantacao'?'ativo':''}><Sparkles size={18}/> Futuras implantações</a>}
