@@ -1904,6 +1904,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .site .hero-inicio .selo { font-size: var(--m-legenda); }
   .site .hero-inicio h1 { font-size: 24px; line-height: 1.12; }
   .site .hero-inicio p { font-size: var(--m-texto); }
+  .site .hero-inicio .linha .btn.btn.grande:not(.link):not(.peq) { flex: 0 1 auto; min-width: 0; padding-inline: 11px; gap: 6px; white-space: nowrap; }
+  .site .hero-inicio .linha { flex-wrap: wrap; }
 
   /* notícias: a mesma lista na página inicial e na página de notícias */
   .site .mini-noticias.mini-noticias > .cartao:first-child h3 { font-size: var(--m-secao); font-weight: 800; }
@@ -1994,3 +1996,4 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .rodape .rodape-grid h4 { font-size: var(--m-texto) !important; }
   .rodape :is(.rodape-links a, .rodape-contatos, .slogan, .base) { font-size: var(--m-legenda) !important; }
 }
+@media (max-width: 380px) { .site .hero-inicio .linha .btn svg { display: none; } }
