@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Bike, Dumbbell, HeartPulse, Gavel, Megaphone, UserRound, Waves } from 'lucide-react';
+import { ArrowRight, Bike, Dumbbell, HeartPulse, Gavel, UserRound, Waves } from 'lucide-react';
 import { BRASAO_GRANDE } from '../lib/config';
 import { ADVOGADOS_NO_SITE, ordenarAdvogados, type Advogado } from '../lib/atendimento';
-import { fmtDate } from '../lib/format';
 import { TEM_SIMULACAO } from '../lib/preview';
 import { href } from '../lib/router';
 import { miniatura, useTable } from '../lib/store';
-import type { Noticia, Parceiro } from '../lib/types';
+import type { Parceiro } from '../lib/types';
 
 const TEMPO = 4000;
 
@@ -15,12 +14,11 @@ type Slide = { id: string; figura?: ReactNode; lado?: ReactNode; corpo?: ReactNo
 /** Só nas prévias, enquanto ninguém foi cadastrado: mostra onde entram as fotos. Em produção o cartão fica com o ícone. */
 const LUGARES: Advogado[] = TEM_SIMULACAO ? [1, 2, 3].map((n) => ({ id: 'lugar' + n, nome: 'Nome do advogado(a)', oab: 'OAB/MS', area: '', ordem: n, ativo: true, criado_em: '' })) : [];
 
-/** Principais vantagens em cartões grandes: Wellhub, Jurídico e Notícias. O do Wellhub segue a arte enviada pela diretoria e só sai se o parceiro for ocultado no painel; os advogados vêm de "Time jurídico no site". */
-export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceiro[]; noticias: Noticia[] }) {
+/** Principais vantagens em cartões grandes: Wellhub e Jurídico. O do Wellhub segue a arte enviada pela diretoria e só sai se o parceiro for ocultado no painel; os advogados vêm de "Time jurídico no site". */
+export function CarrosselVantagens({ parceiros }: { parceiros: Parceiro[] }) {
   const { rows: advogados, loading } = useTable<Advogado>('advogados');
   const ativos = ordenarAdvogados(advogados.filter((a) => a.ativo)).slice(0, ADVOGADOS_NO_SITE);
   const time = ativos.length || loading ? ativos : LUGARES;
-  const ultimas = noticias.slice(0, 3);
   const wellhub = parceiros.filter((p) => /wellhub/i.test(p.nome));
   const p = wellhub.find((x) => x.ativo);
   const slides: Slide[] = [
@@ -34,14 +32,6 @@ id: 'wellhub', chamada: 'Wellhub', titulo: '', texto: '', botao: 'Exercite sua s
           <li key={a.id}><FotoAdvogado src={miniatura(a.foto ?? undefined)} /><span><b>{a.nome}</b>{(a.oab || a.area) && <small>{[a.oab, a.area].filter(Boolean).join(' · ')}</small>}</span></li>
         ))}</ul>,
       } : { figura: <Figura icone={<Gavel aria-hidden="true" />} /> }),
-    },
-    {
-      id: 'noticias', chamada: 'Notícias', titulo: 'Últimas da ASPRA-MS', texto: 'O que a associação está fazendo por você.', botao: 'Ver todas', link: '/noticias',
-      ...(ultimas.length ? {
-        lado: <ul className="vantagem-noticias">{ultimas.map((n) => (
-          <li key={n.id}><a href={href('/noticias/' + encodeURIComponent(n.slug))}><Figura imagem={miniatura(n.imagem)} icone={<Megaphone aria-hidden="true" />} /><span><small>{fmtDate(n.publicada_em)}</small><b>{n.titulo}</b></span></a></li>
-        ))}</ul>,
-      } : { figura: <Figura icone={<Megaphone aria-hidden="true" />} /> }),
     },
   ];
   const trilho = useRef<HTMLDivElement>(null);

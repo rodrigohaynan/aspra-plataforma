@@ -1755,8 +1755,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .wh-texto li span { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; background: #e8436a; }
 .wh-texto li svg { width: 28px; height: 28px; }
 .vantagem.wellhub .btn { grid-area: wbotao; justify-self: center; width: 100%; max-width: 520px; justify-content: center; background: #d42e58; border-color: #d42e58; color: #fff; }
-.vantagem.juridico { background: linear-gradient(110deg, var(--verde-900), var(--verde)); }
-.vantagem.noticias { background: linear-gradient(110deg, #f3c331, #ffe07a); color: #0b2a17; }
+.vantagem.juridico { background: linear-gradient(110deg, #6cc1ee, #c4e7fa); color: #0a2742; }
+.vantagem.juridico .btn { background: #0a2742; border-color: #0a2742; color: #fff; }
 .vantagem-figura { width: 148px; height: 148px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
 .vantagem-figura img { width: 100%; height: 100%; object-fit: cover; }
 .vantagem-figura svg { width: 68px; height: 68px; stroke-width: 1.6; }
@@ -1765,25 +1765,17 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagem-texto h2 { font-size: 32px; font-weight: 900; line-height: 1.15; margin: 4px 0 8px; }
 .vantagem-texto p { margin: 0; font-size: 16px; line-height: 1.5; max-width: 60ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .vantagem .btn { background: #fff; border-color: #fff; color: var(--verde-escuro); }
-.vantagem.noticias .btn { background: var(--verde-900); border-color: var(--verde-900); color: #fff; }
 .vantagem.com-lado { grid-template: "texto lado" auto "botao lado" auto / minmax(0, 1fr) auto; align-content: center; gap: 18px 36px; }
 .com-lado .vantagem-texto { grid-area: texto; align-self: end; }
 .com-lado > .btn { grid-area: botao; justify-self: start; align-self: start; }
 .com-lado > ul { grid-area: lado; list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; }
-.vantagem-time li { width: 150px; border-radius: 14px; overflow: hidden; background: #fff; color: var(--verde-900); display: flex; flex-direction: column; border-bottom: 4px solid #f3c331; }
-.adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e3ebe6; }
-.adv-foto.vazia { display: grid; place-items: end center; color: #9db3a6; }
+.vantagem-time li { width: 150px; border-radius: 14px; overflow: hidden; background: #fff; color: #0a2742; display: flex; flex-direction: column; border-bottom: 4px solid #1f86c4; box-shadow: 0 6px 18px rgba(10, 39, 66, .16); }
+.adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e6f0f7; }
+.adv-foto.vazia { display: grid; place-items: end center; color: #93b3c9; }
 .adv-foto.vazia svg { width: 74%; height: auto; stroke-width: 1.2; }
 .vantagem-time li > span:last-child { padding: 9px 8px 10px; text-align: center; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .vantagem-time b { font-size: 13.5px; line-height: 1.2; }
 .vantagem-time small { font-size: 11.5px; line-height: 1.3; color: var(--cinza); }
-.vantagem-noticias li { width: 186px; }
-.vantagem-noticias a { height: 100%; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; color: #0b2a17; text-decoration: none; }
-.vantagem-noticias a > span:last-child { padding: 10px 12px 12px; display: grid; gap: 3px; align-content: start; }
-.vantagem-noticias small { font-size: 11.5px; color: var(--cinza); }
-.vantagem-noticias b { font-size: 13.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.vantagem-noticias .vantagem-figura { width: 100%; height: 108px; border-radius: 0; background: var(--verde-900); color: #f3c331; }
-.vantagem-noticias .vantagem-figura svg { width: 38px; height: 38px; }
 .adv-linha { justify-content: flex-start !important; }
 .adv-linha > .aa-lista-lado { margin-left: auto; }
 .adv-linha > span:nth-child(2) { display: grid; flex: 1 1 0; min-width: 130px; }
@@ -1806,7 +1798,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem.com-lado { grid-template: "texto" auto "lado" auto "botao" auto / minmax(0, 1fr); }
   .com-lado > .btn { justify-self: stretch; }
   .vantagem-time { justify-content: center; }
-  .vantagem-noticias li { flex: 1 1 0; width: auto; min-width: 0; }
 }
 @media (max-width: 640px) {
   .vantagens { margin-top: 20px; }
@@ -1837,12 +1828,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem-time.n4 li { max-width: none; flex-direction: row; align-items: center; border-bottom-width: 3px; }
   .vantagem-time.n4 .adv-foto { width: 58px; flex: none; }
   .vantagem-time.n4 li > span:last-child { text-align: left; padding: 4px 6px; }
-  .com-lado > .vantagem-noticias { flex-direction: column; }
-  .vantagem-noticias li:nth-child(3) { display: none; }
-  .vantagem-noticias a { flex-direction: row; align-items: center; border-radius: 10px; }
-  .vantagem-noticias .vantagem-figura { width: 92px; height: 76px; flex: none; }
-  .vantagem-noticias a > span:last-child { padding: 6px 10px; }
-  .vantagem-noticias b { font-size: 12.5px; -webkit-line-clamp: 2; }
 }
 /* textos longos justificados; no celular ficam à esquerda, sem buracos entre as palavras */
 @media (min-width: 641px) {
