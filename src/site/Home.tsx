@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, LogIn, UserPlus, Users } from 'lucide-react';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
+import { CarrosselVantagens } from './CarrosselVantagens';
 import { CarteiraGirando } from './CarteiraGirando';
 import { Modal } from '../components/ui';
-import { artePadraoParceiro } from '../lib/parceirosArtes';
 import { href } from '../lib/router';
 import { usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
@@ -16,7 +16,6 @@ export function Home() {
   const { noticias } = usePublicadas();
   const { rows: parceiros } = usePublico<Parceiro>('parceiros');
   const { rows: eventos } = usePublico<Evento>('eventos');
-  const wellhub = parceiros.filter((p) => /wellhub/i.test(p.nome));
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -74,10 +73,9 @@ export function Home() {
             ))}
           </div>
           {!noticias.length && <p className="muted">As notícias da ASPRA-MS aparecem aqui assim que forem publicadas pelo painel.</p>}
+          <CarrosselVantagens parceiros={parceiros} noticia={noticias[0]} />
         </div>
       </section>
-
-      {(!wellhub.length || wellhub.some((p) => p.ativo)) && <DestaqueWellhub p={wellhub.find((p) => p.ativo)} />}
 
       <section className="secao clara">
         <div className="cont">
@@ -170,25 +168,6 @@ export function Home() {
         </div>
       </section>
     </>
-  );
-}
-
-/** Destaque do convênio Wellhub. O texto vem do cadastro; se a leitura falhar, fica um texto simples. Some só se o parceiro for ocultado no painel. */
-function DestaqueWellhub({ p }: { p?: Parceiro }) {
-  const [semArte, setSemArte] = useState(false);
-  const nome = p?.nome ?? 'Wellhub';
-  return (
-    <section className="destaque-wellhub" aria-label={'Parceiro em destaque: ' + nome}>
-      <a className="cont" href={href(p ? '/parceiros/' + encodeURIComponent(p.id) : '/parceiros')}>
-        {!semArte ? <img src={artePadraoParceiro('Wellhub')} alt={nome} onError={() => setSemArte(true)} /> : <strong className="destaque-wellhub-nome">{nome}</strong>}
-        <span className="destaque-wellhub-texto">
-          <small>Parceiro em destaque</small>
-          <b>{p?.desconto || 'Benefício para associados'}</b>
-          {p?.descricao && <span>{p.descricao.split(/\n/)[0]}</span>}
-        </span>
-        <span className="btn destaque-wellhub-btn">Quero aproveitar <ArrowRight size={16} /></span>
-      </a>
-    </section>
   );
 }
 
