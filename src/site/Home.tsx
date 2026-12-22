@@ -23,7 +23,7 @@ export function Home() {
   return (
     <>
       <section className={'hero hero-inicio' + (fotoPronta ? ' hero-com-foto' : '')}>
-        <img className="hero-foto" src="/brand/aspra-hero.webp" alt="" aria-hidden="true" fetchPriority="high" onLoad={() => setFotoPronta(true)} onError={() => setFotoPronta(false)} />
+        <img className="hero-foto" src="/brand/aspra-hero-sem-brasao.webp" alt="" aria-hidden="true" fetchPriority="high" onLoad={() => setFotoPronta(true)} onError={() => setFotoPronta(false)} />
         <div className="hero-mascara" aria-hidden="true" />
         <div className="cont">
           <div>
