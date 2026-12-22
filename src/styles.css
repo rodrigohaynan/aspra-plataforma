@@ -1741,7 +1741,20 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagens-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
 .vantagens-trilho::-webkit-scrollbar { display: none; }
 .vantagem { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 212px; padding: 32px 56px; border-radius: 22px; color: #fff; }
-.vantagem.wellhub { background: linear-gradient(110deg, #b81f45, #e3355c); }
+.vantagem.wellhub { position: relative; overflow: hidden; grid-template: "wfoto wtexto" 1fr "wfoto wbotao" auto / 47% minmax(0, 1fr); gap: 16px 28px; padding: 24px 44px 24px 0; background: #0a1c30; }
+.wh-foto { position: absolute; inset: 0 auto 0 0; width: 48%; }
+.wh-foto > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.wh-brasao { position: absolute; top: 9%; left: 6%; width: 25%; }
+.wh-brasao { height: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+.wh-texto { grid-area: wtexto; display: grid; justify-items: center; gap: 12px; text-align: center; min-width: 0; }
+.wh-logo { width: min(300px, 80%); height: auto; }
+.wh-texto h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.25; max-width: 24em; text-wrap: balance; }
+.wh-texto ul { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wh-texto li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.wh-texto li + li { border-left: 1px solid rgba(255, 255, 255, .22); }
+.wh-texto li span { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; background: #e8436a; }
+.wh-texto li svg { width: 28px; height: 28px; }
+.vantagem.wellhub .btn { grid-area: wbotao; justify-self: center; width: 100%; max-width: 520px; justify-content: center; background: #d42e58; border-color: #d42e58; color: #fff; }
 .vantagem.juridico { background: linear-gradient(110deg, var(--verde-900), var(--verde)); }
 .vantagem.noticias { background: linear-gradient(110deg, #f3c331, #ffe07a); color: #0b2a17; }
 .vantagem-figura { width: 148px; height: 148px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
@@ -1752,9 +1765,7 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .vantagem-texto h2 { font-size: 32px; font-weight: 900; line-height: 1.15; margin: 4px 0 8px; }
 .vantagem-texto p { margin: 0; font-size: 16px; line-height: 1.5; max-width: 60ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .vantagem .btn { background: #fff; border-color: #fff; color: var(--verde-escuro); }
-.vantagem.wellhub .btn { color: #a81a3d; }
 .vantagem.noticias .btn { background: var(--verde-900); border-color: var(--verde-900); color: #fff; }
-@media (min-width: 901px) { .vantagem.wellhub .vantagem-figura { width: 204px; height: 204px; } }
 .vantagem.com-lado { grid-template: "texto lado" auto "botao lado" auto / minmax(0, 1fr) auto; align-content: center; gap: 18px 36px; }
 .com-lado .vantagem-texto { grid-area: texto; align-self: end; }
 .com-lado > .btn { grid-area: botao; justify-self: start; align-self: start; }
@@ -1788,6 +1799,10 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem .btn { grid-column: 1 / -1; justify-content: center; }
   .vantagem-figura { width: 104px; height: 104px; }
   .vantagem-texto h2 { font-size: 25px; }
+  .vantagem.wellhub { grid-template: "wfoto" 1fr "wtexto" auto "wbotao" auto / minmax(0, 1fr); padding: 0 36px 26px; gap: 14px; }
+  .wh-foto { grid-area: wfoto; position: relative; inset: auto; width: auto; margin: 0 -36px; min-height: 210px; }
+  .wh-foto > img:first-child { position: absolute; inset: 0; object-position: 40% 12%; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+  .wh-brasao { width: 128px; }
   .vantagem.com-lado { grid-template: "texto" auto "lado" auto "botao" auto / minmax(0, 1fr); }
   .com-lado > .btn { justify-self: stretch; }
   .vantagem-time { justify-content: center; }
@@ -1803,9 +1818,16 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem-texto small { font-size: 12px; }
   .vantagem-texto h2 { font-size: 20px; margin: 2px 0 4px; }
   .vantagem-texto p { font-size: 13px; line-height: 1.4; }
-  .vantagem.wellhub { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-  .vantagem.wellhub .vantagem-figura { width: 128px; height: 128px; }
-  .vantagem.wellhub .btn { justify-self: stretch; }
+  .vantagem.wellhub { padding: 0 16px 18px; gap: 10px; }
+  .wh-foto { margin: 0 -16px; min-height: 168px; }
+  .wh-brasao { width: 78px; top: 8%; left: 4%; }
+  .wh-texto { gap: 9px; }
+  .wh-logo { width: 176px; }
+  .wh-texto h2 { font-size: 15px; }
+  .wh-texto li { font-size: 11px; padding: 0 3px; gap: 4px; }
+  .wh-texto li span { width: 38px; height: 38px; border-radius: 9px; }
+  .wh-texto li svg { width: 23px; height: 23px; }
+  .vantagem.wellhub .btn { font-size: 14px; padding-inline: 10px; }
   .com-lado > ul { gap: 8px; }
   .vantagem-time li { flex: 1 1 0; width: auto; max-width: 150px; min-width: 0; border-radius: 10px; }
   .vantagem-time li > span:last-child { padding: 7px 4px 8px; }

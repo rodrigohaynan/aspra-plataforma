@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Gavel, Megaphone, UserRound } from 'lucide-react';
-import { artePadraoParceiro } from '../lib/parceirosArtes';
+import { ArrowRight, Bike, Dumbbell, HeartPulse, Gavel, Megaphone, UserRound, Waves } from 'lucide-react';
+import { BRASAO_GRANDE } from '../lib/config';
 import { ADVOGADOS_NO_SITE, ordenarAdvogados, type Advogado } from '../lib/atendimento';
 import { fmtDate } from '../lib/format';
 import { TEM_SIMULACAO } from '../lib/preview';
@@ -10,12 +10,12 @@ import type { Noticia, Parceiro } from '../lib/types';
 
 const TEMPO = 4000;
 
-type Slide = { id: string; figura?: ReactNode; lado?: ReactNode; chamada: string; titulo: string; texto: string; botao: string; link: string };
+type Slide = { id: string; figura?: ReactNode; lado?: ReactNode; corpo?: ReactNode; chamada: string; titulo: string; texto: string; botao: string; link: string };
 
 /** Só nas prévias, enquanto ninguém foi cadastrado: mostra onde entram as fotos. Em produção o cartão fica com o ícone. */
 const LUGARES: Advogado[] = TEM_SIMULACAO ? [1, 2, 3].map((n) => ({ id: 'lugar' + n, nome: 'Nome do advogado(a)', oab: 'OAB/MS', area: '', ordem: n, ativo: true, criado_em: '' })) : [];
 
-/** Principais vantagens em cartões grandes: Wellhub, Jurídico e Notícias. O texto do Wellhub vem do cadastro (só sai se for ocultado no painel) e os advogados, de "Time jurídico no site". */
+/** Principais vantagens em cartões grandes: Wellhub, Jurídico e Notícias. O do Wellhub segue a arte enviada pela diretoria e só sai se o parceiro for ocultado no painel; os advogados vêm de "Time jurídico no site". */
 export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceiro[]; noticias: Noticia[] }) {
   const { rows: advogados, loading } = useTable<Advogado>('advogados');
   const ativos = ordenarAdvogados(advogados.filter((a) => a.ativo)).slice(0, ADVOGADOS_NO_SITE);
@@ -25,8 +25,7 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
   const p = wellhub.find((x) => x.ativo);
   const slides: Slide[] = [
     ...(p || !wellhub.length ? [{
-      id: 'wellhub', figura: <Figura imagem={artePadraoParceiro('Wellhub')} icone={<b>Wellhub</b>} />, chamada: 'Wellhub · Parceiro em destaque', titulo: p?.desconto || 'Benefício para associados',
-      texto: p?.descricao?.split('\n')[0] ?? '', botao: 'Quero aproveitar', link: p ? '/parceiros/' + encodeURIComponent(p.id) : '/parceiros',
+id: 'wellhub', chamada: 'Wellhub', titulo: '', texto: '', botao: 'Exercite sua saúde com o Wellhub!', link: p ? '/parceiros/' + encodeURIComponent(p.id) : '/parceiros', corpo: <Wellhub />,
     }] : []),
     {
       id: 'juridico', chamada: 'Jurídico', titulo: 'Conheça nosso time jurídico', texto: 'Defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo.', botao: 'Falar com o Jurídico', link: '/associado?ir=juridico',
@@ -72,12 +71,14 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
         <div className="vantagens-trilho" ref={trilho} onTouchStart={() => setParado(true)} onScroll={(e) => setAtual(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
           {slides.map((s, i) => (
             <article key={s.id} className={'vantagem ' + s.id + (s.lado ? ' com-lado' : '')} aria-label={`${i + 1} de ${total}: ${s.chamada}`} inert={i !== atual}>
-              {s.figura}
-              <div className="vantagem-texto">
-                <small>{s.chamada}</small>
-                <h2>{s.titulo}</h2>
-                {s.texto && <p>{s.texto}</p>}
-              </div>
+              {s.corpo ?? <>
+                {s.figura}
+                <div className="vantagem-texto">
+                  <small>{s.chamada}</small>
+                  <h2>{s.titulo}</h2>
+                  {s.texto && <p>{s.texto}</p>}
+                </div>
+              </>}
               <a className="btn grande" href={href(s.link)}>{s.botao} <ArrowRight size={18} /></a>
               {s.lado}
             </article>
@@ -88,6 +89,24 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
         {slides.map((s, i) => <button key={s.id} type="button" className={i === atual ? 'ativo' : ''} aria-label={'Mostrar: ' + s.chamada} aria-current={i === atual} onClick={() => escolher(i)} />)}
       </div>
     </div>
+  );
+}
+
+function Wellhub() {
+  return (
+    <>
+      <div className="wh-foto"><img src="/brand/wellhub-foto.webp" alt="" loading="lazy" decoding="async" /><img className="wh-brasao" src={BRASAO_GRANDE} alt="" loading="lazy" decoding="async" /></div>
+      <div className="wh-texto">
+        <img className="wh-logo" src="/brand/wellhub-logo.webp" alt="Wellhub" loading="lazy" decoding="async" />
+        <h2>Bem-estar e qualidade de vida para o associado ASPRA-MS</h2>
+        <ul>
+          <li><span><Dumbbell aria-hidden="true" /></span>Academias</li>
+          <li><span><HeartPulse aria-hidden="true" /></span>Atividades de bem-estar</li>
+          <li><span><Waves aria-hidden="true" /></span>Natação</li>
+          <li><span><Bike aria-hidden="true" /></span>e muito mais</li>
+        </ul>
+      </div>
+    </>
   );
 }
 
