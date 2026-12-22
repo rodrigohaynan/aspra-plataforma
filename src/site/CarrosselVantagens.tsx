@@ -135,7 +135,7 @@ function Balanca() {
         {prato(242, 'dir')}
       </g>
       <circle cx="150" cy="46" r="14" fill="url(#jur-ouro)" /><circle cx="150" cy="46" r="6" fill="#0b3a66" />
-      <path d="M150 8l7 16h-14z" fill="#ffe08a" />
+      <path d="M150 6l8 30h-16z" fill="#ffe08a" />
     </svg>
   );
 }
