@@ -2006,3 +2006,60 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .do-trecho { color: var(--cinza); }
 .do-trecho mark { background: #fff0b8; color: #1a1a1a; font-weight: 700; border-radius: 3px; padding: 0 2px; }
 .btn.desabilitado { opacity: 0.6; pointer-events: none; }
+
+/* ===================== Despesas mensais e caixa futuro ===================== */
+.desp-kpi.sem-clique { cursor: default; }
+.desp-kpi b span { font: inherit; color: inherit; }
+.desp-kpi b span.caixa-neg { color: #b42323; }
+.mensal-comuns { padding: 12px 16px; margin-bottom: 12px; }
+.mensal-comuns > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mensal-lancar { display: grid; gap: 10px; }
+.mensal-lancar fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border: 1px solid var(--linha); border-radius: 12px; padding: 6px 12px 12px; margin: 0; min-width: 0; }
+.mensal-lancar legend { font-weight: 800; font-size: 14px; padding: 0 6px; }
+.caixa-aviso { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 11px 14px; border-left: 4px solid var(--ouro-escuro); }
+.caixa-aviso .desp-valor { font-size: inherit; }
+.caixa-aviso svg { flex-shrink: 0; color: var(--ouro-escuro); margin-top: 1px; }
+.caixa-aviso.critico { border-left-color: var(--vermelho); }
+.caixa-aviso.critico svg { color: var(--vermelho); }
+.caixa-neg { color: #b42323; }
+.caixa-pos { color: var(--verde); }
+.caixa-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.caixa-titulo h2 { margin: 0; }
+.caixa-legenda { display: flex; gap: 14px; font-size: 13px; color: var(--cinza); }
+.caixa-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.caixa-legenda i { width: 11px; height: 11px; border-radius: 3px; }
+i.entra { background: #0d7a3c; }
+i.sai { background: #e39a3b; }
+.caixa-grafico { display: grid; gap: 4px; margin: 14px 0 10px; }
+.caixa-col { position: relative; display: grid; gap: 6px; padding: 6px 2px; background: none; border: 0; border-radius: 10px; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.caixa-col:hover, .caixa-col.ativo { background: #f3f7f4; }
+.caixa-barras { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 1px solid var(--linha); }
+.caixa-barras i { width: min(24px, 40%); min-height: 1px; border-radius: 4px 4px 0 0; }
+.caixa-col small { font-size: 12px; color: var(--cinza); white-space: nowrap; }
+.caixa-dica { display: none; position: absolute; z-index: 5; bottom: calc(100% - 24px); left: 50%; transform: translateX(-50%); background: var(--verde-900); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; text-align: left; white-space: nowrap; pointer-events: none; }
+.caixa-col:first-child .caixa-dica { left: 0; transform: none; }
+.caixa-col:last-child .caixa-dica { left: auto; right: 0; transform: none; }
+@media (hover: hover) { .caixa-col:hover .caixa-dica { display: grid; gap: 2px; } }
+.caixa-col:focus-visible .caixa-dica { display: grid; gap: 2px; }
+.caixa-tabela { width: 100%; min-width: 0; }
+.caixa-tabela .num { text-align: right; white-space: nowrap; }
+.caixa-mes { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.caixa-detalhe > td { background: #f8faf8; }
+.caixa-detalhe ul { list-style: none; margin: 0; padding: 0; }
+.caixa-detalhe li { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--linha); }
+.caixa-detalhe li:last-child { border-bottom: 0; }
+.caixa-detalhe li > span:nth-child(2) { display: grid; }
+.caixa-detalhe li > b { white-space: nowrap; }
+.caixa-como { margin-top: 14px; font-size: 14px; }
+.caixa-como summary { cursor: pointer; font-weight: 700; }
+.caixa-como li { margin: 6px 0; }
+@media (max-width: 640px) {
+  .mensal-lancar fieldset { grid-template-columns: 1fr 1fr; }
+  .mensal-lancar fieldset > :last-child { grid-column: 1 / -1; }
+  .caixa-barras { height: 110px; }
+  .caixa-col small { font-size: 10px; }
+  .caixa-tabela .so-desk-cel { display: none; }
+  .caixa-tabela th, .caixa-tabela td { padding: 8px 3px; font-size: 11.5px; }
+  .caixa-detalhe li { grid-template-columns: 1fr auto; }
+  .caixa-detalhe li > span:first-child { grid-column: 1 / -1; color: var(--cinza); margin-bottom: -8px; }
+}

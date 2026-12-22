@@ -23,7 +23,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper } from 'lucide-react';
+  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper, TrendingUp } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeEditar, podeVer, sair } from '../lib/auth';
@@ -103,7 +103,8 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           {(eDiretor(u)||cuidaSugestoesMidia(u))&&<a href={href('/painel/sugestoes-midia')} className={path==='/painel/sugestoes-midia'?'ativo':''}><Lightbulb size={18}/> Sugestões de mídia{!!pendSugMidia&&<span className="badge">{pendSugMidia}</span>}</a>}
           {cuidaFass(u)&&<a href={href('/painel/materiais-fass')} className={path==='/painel/materiais-fass'?'ativo':''}><Accessibility size={18}/> Materiais ortopédicos{!!pendFass&&<span className="badge">{pendFass}</span>}</a>}
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
-          {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
+          {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'||path==='/painel/despesas-mensais'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
+          {veFinancas(u)&&<a href={href('/painel/caixa-futuro')} className={path==='/painel/caixa-futuro'?'ativo':''}><TrendingUp size={18}/> Caixa futuro</a>}
           {veFinancas(u)&&<a href={href('/painel/mensalidades')} className={path==='/painel/mensalidades'?'ativo':''}><Wallet size={18}/> Mensalidades</a>}
           {atendeJuridico(u)&&<a href={href('/painel/atendimentos')} className={path==='/painel/atendimentos'?'ativo':''}><Gavel size={18}/> Atendimentos jurídicos{!!pendJur&&<span className="badge">{pendJur}</span>}</a>}
           {editaAdvogados(u)&&<a href={href('/painel/time-juridico')} className={path==='/painel/time-juridico'?'ativo':''}><Gavel size={18}/> Time jurídico no site</a>}

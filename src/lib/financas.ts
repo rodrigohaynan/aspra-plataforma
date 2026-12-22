@@ -63,6 +63,8 @@ export interface Despesa {
   aval_obs?: string | null;
   /** Preenchido quando o pedido veio de um diretor. */
   solicitante_id?: string | null;
+  /** Conta mensal que deu origem ao lançamento. */
+  mensal_id?: string | null;
   comprovante?: string | null;
   chave_pix?: string | null;
   gasto_em?: string | null;

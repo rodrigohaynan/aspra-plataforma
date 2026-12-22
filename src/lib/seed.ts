@@ -430,6 +430,23 @@ function despesas() {
   return lista;
 }
 
+/** Contas mensais fictícias. As descrições iguais às de despesas() já aparecem como lançadas; limpeza e sistema ficam para lançar. */
+function despesasMensais() {
+  const inicio = new Date(new Date().getFullYear(), new Date().getMonth() - 2, 1, 12).toLocaleDateString('sv-SE');
+  const c = (id: string, descricao: string, grupo: string, categoria: string, fornecedor_id: string | null, valor: number, dia_vencimento: number, variavel = false) => ({ id, descricao, grupo, categoria, fornecedor_id, valor, variavel, dia_vencimento, vence_mes_seguinte: false, forma_pagamento: 'Pix', inicio, fim: null, ativo: true, criado_por: 'Secretaria (exemplo)', criado_em: diasAtras(60) });
+  return [
+    c('dm1', 'Salário · auxiliar administrativa', 'Pessoal', 'Salários', 'f5', 2350, 5),
+    c('dm2', 'Salário · serviços gerais', 'Pessoal', 'Salários', 'f6', 1850, 5),
+    c('dm3', 'Encargos sobre a folha (INSS e FGTS)', 'Pessoal', 'Encargos (INSS, FGTS, IRRF)', null, 1290, 20, true),
+    c('dm4', 'Energia elétrica da sede', 'Ocupação da sede', 'Energia elétrica', 'f1', 780, 12, true),
+    c('dm5', 'Água e esgoto da sede', 'Ocupação da sede', 'Água e esgoto', 'f2', 210, 15, true),
+    c('dm6', 'Internet e telefone', 'Ocupação da sede', 'Telefone e internet', 'f7', 189.9, 10),
+    c('dm7', 'Honorários contábeis', 'Serviços de terceiros', 'Contabilidade', 'f4', 1500, 10),
+    c('dm8', 'Insumos de limpeza e copa', 'Administrativas', 'Limpeza e copa', null, 350, 28, true),
+    c('dm9', 'Licença do sistema de escritório', 'Administrativas', 'Sistemas e softwares', null, 120, 30),
+  ];
+}
+
 /** Mensalidades fictícias: três meses para todos, com situações variadas. */
 function mensalidades() {
   const mes = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - n, 1, 12).toLocaleDateString('sv-SE').slice(0, 7); };
@@ -471,6 +488,8 @@ export function seed(): Record<string, unknown[]> {
       { id: 'pd2', tipo: 'reembolso', descricao: 'Combustível da visita às unidades', categoria: 'Combustível e transporte', grupo: 'Administrativas', valor: 180, competencia: todayIso().slice(0, 7) + '-01', gasto_em: todayIso(), chave_pix: 'exemplo@simulacao.invalid', comprovante: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Recibo de exemplo da simulação.'), setor_solicitante: 'eventos', justificativa: 'Visita às unidades (exemplo).', forma_pagamento: 'Pix', status: 'aguardando', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(1) },
     ],
     financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
+    despesas_mensais: despesasMensais(),
+    caixa_config: [{ id: 1, saldo: 18500, saldo_em: dataFrente(-1), receita_mensal: 28000, receita_dia: 10, reserva: 10000, atualizado_por: 'Diretor Financeiro (exemplo)', atualizado_em: diasAtras(1) }],
     auditoria: [],
     mensalidades: mensalidades(),
     pagamento_config: [{ id: 1, pix_chave: 'exemplo@simulacao.invalid', pix_titular: 'Chave de exemplo (simulação)', instrucao: '' }],

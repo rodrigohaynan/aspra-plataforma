@@ -1,40 +1,53 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, Undo2, X } from 'lucide-react';
+import { CalendarClock, Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, TrendingUp, Undo2, X } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, fmtMoney, maskPhone, todayIso } from '../lib/format';
 import { atualizar, save, useTable } from '../lib/store';
 import { ORG } from '../lib/config';
+import { href } from '../lib/router';
 import { SETORES, type UsuarioEquipe } from '../lib/types';
 import {
   FORMAS_PAGAMENTO, PLANO_DESPESAS, STATUS_DESPESA, TIPOS_FORNECEDOR, aprovaDespesa, cadastraFornecedor, daAval, grupoDaCategoria, lancaDespesa, precisaAval,
   type Despesa, type Fornecedor, type StatusDespesa, type TipoFornecedor,
 } from '../lib/financas';
 import { VerComprovante } from './Comprovante';
+import { faltaLancar, mesMais, type DespesaMensal } from '../lib/caixa';
+import { CaixaFuturo } from './CaixaFuturo';
+import { DespesasMensais } from './DespesasMensais';
 import { Barra } from './Layout';
 
-type Aba = 'despesas' | 'fornecedores' | 'relatorio';
+export type AbaDespesas = 'despesas' | 'mensais' | 'caixa' | 'fornecedores' | 'relatorio';
 const mesLabel = (m: string) => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 const somaValor = (l: Despesa[]) => l.reduce((a, d) => a + Number(d.valor || 0), 0);
-const mesMais = (m: string, n: number) => { const [a, b] = m.split('-').map(Number); const d = new Date(a, b - 1 + n, 1); return d.toLocaleDateString('sv-SE').slice(0, 7); };
 const valida = (d: Despesa) => d.status !== 'cancelada' && d.status !== 'recusada';
 
-export function Despesas({ u }: { u: UsuarioEquipe }) {
-  const [aba, setAba] = useState<Aba>('despesas');
+export function Despesas({ u, aba }: { u: UsuarioEquipe; aba: AbaDespesas }) {
+  // a aba fica no endereço, para o menu e os atalhos abrirem direto nela
+  const setAba = (a: AbaDespesas) => { window.location.hash = href(a === 'caixa' ? '/painel/caixa-futuro' : a === 'mensais' ? '/painel/despesas-mensais' : a === 'despesas' ? '/painel/despesas' : '/painel/despesas?aba=' + a); };
   const { rows: despesas, loading, error } = useTable<Despesa>('despesas');
   const { rows: fornecedores } = useTable<Fornecedor>('fornecedores');
+  // no celular as abas rolam de lado: deixa a atual à vista
+  const abas = useRef<HTMLDivElement>(null);
+  useEffect(() => { const c = abas.current; const b = c?.querySelector<HTMLElement>('.ativo'); if (c && b) c.scrollLeft = b.offsetLeft - c.offsetLeft - 12; }, [aba]);
   const porId = useMemo(() => new Map(fornecedores.map((f) => [f.id, f])), [fornecedores]);
   const pendentes = despesas.filter((d) => d.status === 'aguardando');
+  const { rows: mensais } = useTable<DespesaMensal>('despesas_mensais');
+  const faltam = lancaDespesa(u) && !loading ? faltaLancar(mensais, todayIso().slice(0, 7), despesas).length : 0;
   return (
     <>
       <Barra titulo="Despesas e compras" sub="A Secretaria lança, os diretores pedem e o Financeiro aprova e paga. A Diretoria e o Conselho Fiscal acompanham." />
-      <div className="seg desp-abas">
+      <div className="seg desp-abas" ref={abas}>
         <button className={aba === 'despesas' ? 'ativo' : ''} onClick={() => setAba('despesas')}><Receipt size={15} /> Despesas{pendentes.length > 0 && <b className="btn-contador">{pendentes.length}</b>}</button>
+        <button className={aba === 'mensais' ? 'ativo' : ''} onClick={() => setAba('mensais')}><CalendarClock size={15} /> Despesas mensais{faltam > 0 && <b className="btn-contador">{faltam}</b>}</button>
+        <button className={aba === 'caixa' ? 'ativo' : ''} onClick={() => setAba('caixa')}><TrendingUp size={15} /> Caixa futuro</button>
         <button className={aba === 'fornecedores' ? 'ativo' : ''} onClick={() => setAba('fornecedores')}><Store size={15} /> Fornecedores</button>
         <button className={aba === 'relatorio' ? 'ativo' : ''} onClick={() => setAba('relatorio')}><FileText size={15} /> Relatório</button>
       </div>
       {error && <p className="erro" role="alert">Não foi possível carregar as despesas. {error}</p>}
       {aba === 'despesas' && <ListaDespesas u={u} despesas={despesas} loading={loading} fornecedores={fornecedores} porId={porId} />}
+      {aba === 'mensais' && <DespesasMensais u={u} despesas={despesas} carregando={loading} fornecedores={fornecedores} />}
+      {aba === 'caixa' && <CaixaFuturo u={u} despesas={despesas} carregando={loading} />}
       {aba === 'fornecedores' && <ListaFornecedores u={u} fornecedores={fornecedores} despesas={despesas} />}
       {aba === 'relatorio' && <Relatorio u={u} despesas={despesas} porId={porId} />}
     </>
@@ -269,7 +282,7 @@ function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }:
         </div>
         <Campo label={f.tipo === 'compra' ? 'Justificativa da compra *' : 'Observação'}><textarea rows={2} maxLength={1000} value={f.justificativa || ''} onChange={(e) => up({ justificativa: e.target.value })} /></Campo>
         {nova && (
-          <Campo label="Repetir nos próximos meses" dica="Para contas fixas como salários, aluguel e internet. Cada mês vai para aprovação.">
+          <Campo label="Repetir nos próximos meses" dica="Para parcelas com fim certo. Contas de todo mês, como água, luz e salários, ficam melhor em Despesas mensais.">
             <select value={repetir} onChange={(e) => setRepetir(Number(e.target.value))}>{[1, 2, 3, 6, 12].map((n) => <option key={n} value={n}>{n === 1 ? 'Somente este mês' : `${n} meses (inclui este)`}</option>)}</select>
           </Campo>
         )}

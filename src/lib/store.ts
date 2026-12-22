@@ -79,7 +79,9 @@ export type Tabela =
   | 'contatos_historico'
   | 'sugestoes_midia'
   | 'fass_materiais'
-  | 'fass_cautelas';
+  | 'fass_cautelas'
+  | 'despesas_mensais'
+  | 'caixa_config';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -133,6 +135,7 @@ const ORDER: Partial<Record<Tabela, string>> = {
   parceiros: 'nome',
   oficios: 'numero',
   pagamento_config: 'id',
+  caixa_config: 'id',
 };
 
 export async function list<T>(t: Tabela): Promise<T[]> {
