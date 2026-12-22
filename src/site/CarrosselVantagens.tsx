@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Gavel, Megaphone, UserRound } from 'lucide-react';
+import { ArrowRight, Gavel, Megaphone, UserRound } from 'lucide-react';
 import { artePadraoParceiro } from '../lib/parceirosArtes';
 import { ADVOGADOS_NO_SITE, ordenarAdvogados, type Advogado } from '../lib/atendimento';
 import { fmtDate } from '../lib/format';
@@ -8,7 +8,7 @@ import { href } from '../lib/router';
 import { miniatura, useTable } from '../lib/store';
 import type { Noticia, Parceiro } from '../lib/types';
 
-const TEMPO = 6500;
+const TEMPO = 4000;
 
 type Slide = { id: string; figura?: ReactNode; lado?: ReactNode; chamada: string; titulo: string; texto: string; botao: string; link: string };
 
@@ -47,7 +47,7 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
   ];
   const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(0);
-  const [parado, setParado] = useState(false); // a pessoa mexeu: não passa mais sozinho
+  const [parado, setParado] = useState(false); // a pessoa mexeu: espera mais antes de voltar a passar sozinho
   const [sobre, setSobre] = useState(false);
   const total = slides.length;
 
@@ -60,8 +60,8 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
   const escolher = (i: number) => { setParado(true); ir(i); };
 
   useEffect(() => {
-    if (parado || sobre || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setTimeout(() => ir(atual + 1), TEMPO);
+    if (sobre || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(() => { setParado(false); ir(atual + 1); }, parado ? TEMPO * 3 : TEMPO);
     return () => clearTimeout(t);
   });
 
@@ -83,8 +83,6 @@ export function CarrosselVantagens({ parceiros, noticias }: { parceiros: Parceir
             </article>
           ))}
         </div>
-        <button type="button" className="carrossel-seta esq" aria-label="Vantagem anterior" onClick={() => escolher(atual - 1)}><ChevronLeft size={20} /></button>
-        <button type="button" className="carrossel-seta dir" aria-label="Próxima vantagem" onClick={() => escolher(atual + 1)}><ChevronRight size={20} /></button>
       </div>
       <div className="vantagens-pontos">
         {slides.map((s, i) => <button key={s.id} type="button" className={i === atual ? 'ativo' : ''} aria-label={'Mostrar: ' + s.chamada} aria-current={i === atual} onClick={() => escolher(i)} />)}

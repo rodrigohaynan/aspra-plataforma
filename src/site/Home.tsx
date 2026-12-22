@@ -29,7 +29,7 @@ export function Home() {
           <div>
             <span className="selo">Filiação 100% online · em 5 minutos</span>
             <h1>
-              Força, união e <span className="ouro-texto">justiça</span> para quem protege Mato Grosso do Sul.
+              União e <span className="ouro-texto">justiça</span> para quem protege Mato Grosso do Sul.
             </h1>
             <p>
               A ASPRA-MS representa os praças da Polícia Militar e do Corpo de Bombeiros Militar com assessoria jurídica,

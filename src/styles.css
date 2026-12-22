@@ -1738,7 +1738,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 /* ===================== Entrega: carrossel de vantagens, textos e serviços do associado ===================== */
 .vantagens { margin-top: 44px; }
 .vantagens-janela { position: relative; }
-.vantagens-janela .carrossel-seta { top: calc(50% - 22px); }
 .vantagens-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
 .vantagens-trilho::-webkit-scrollbar { display: none; }
 .vantagem { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 212px; padding: 32px 56px; border-radius: 22px; color: #fff; }
@@ -1781,9 +1780,9 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .adv-foto-campo { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
 .adv-previa { flex: 0 0 120px; border-radius: 12px; overflow: hidden; }
 .vantagens-pontos { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
-.vantagens-pontos button { border: 0; background: none; padding: 9px 5px; cursor: pointer; }
-.vantagens-pontos button::before { content: ''; display: block; width: 10px; height: 10px; border-radius: 99px; background: #b9c7bf; }
-.vantagens-pontos button.ativo::before { width: 28px; background: var(--verde); }
+.vantagens-pontos button { border: 0; background: none; padding: 12px 6px; cursor: pointer; }
+.vantagens-pontos button::before { content: ''; display: block; width: 12px; height: 12px; border-radius: 99px; background: #b9c7bf; }
+.vantagens-pontos button.ativo::before { width: 34px; background: var(--verde); }
 @media (max-width: 900px) {
   .vantagem { grid-template-columns: auto minmax(0, 1fr); gap: 16px 20px; padding: 26px 36px; align-content: center; }
   .vantagem .btn { grid-column: 1 / -1; justify-content: center; }
@@ -1796,7 +1795,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 }
 @media (max-width: 640px) {
   .vantagens { margin-top: 20px; }
-  .vantagens-janela .carrossel-seta { display: none; }
   .vantagens-trilho, .vantagem { border-radius: 16px; }
   .vantagem { padding: 18px 16px; gap: 14px; }
   .vantagem-figura { width: 84px; height: 84px; border-radius: 14px; }
