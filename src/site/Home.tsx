@@ -16,6 +16,7 @@ export function Home() {
   const { noticias } = usePublicadas();
   const { rows: parceiros } = usePublico<Parceiro>('parceiros');
   const { rows: eventos } = usePublico<Evento>('eventos');
+  const wellhub = parceiros.filter((p) => /wellhub/i.test(p.nome));
   const proximos = eventos
     .filter((e) => e.publico && new Date(e.inicio) >= new Date(new Date().toDateString()))
     .sort((a, b) => a.inicio.localeCompare(b.inicio))
@@ -56,8 +57,6 @@ export function Home() {
         {fotoPronta && <small className="hero-foto-legenda">Imagem ilustrativa</small>}
       </section>
 
-      <DestaqueWellhub p={parceiros.find((p) => p.ativo && /wellhub/i.test(p.nome))} />
-
       <section className="secao">
         <div className="cont">
           <div className="secao-titulo">
@@ -77,6 +76,8 @@ export function Home() {
           {!noticias.length && <p className="muted">As notícias da ASPRA-MS aparecem aqui assim que forem publicadas pelo painel.</p>}
         </div>
       </section>
+
+      {(!wellhub.length || wellhub.some((p) => p.ativo)) && <DestaqueWellhub p={wellhub.find((p) => p.ativo)} />}
 
       <section className="secao clara">
         <div className="cont">
@@ -172,19 +173,18 @@ export function Home() {
   );
 }
 
-/** Destaque do convênio Wellhub: o texto vem do cadastro do parceiro; some se ele for ocultado no painel. */
+/** Destaque do convênio Wellhub. O texto vem do cadastro; se a leitura falhar, fica um texto simples. Some só se o parceiro for ocultado no painel. */
 function DestaqueWellhub({ p }: { p?: Parceiro }) {
   const [semArte, setSemArte] = useState(false);
-  if (!p) return null;
-  const arte = artePadraoParceiro(p.nome);
+  const nome = p?.nome ?? 'Wellhub';
   return (
-    <section className="destaque-wellhub" aria-label={'Parceiro em destaque: ' + p.nome}>
-      <a className="cont" href={href('/parceiros/' + encodeURIComponent(p.id))}>
-        {arte && !semArte ? <img src={arte} alt={p.nome} onError={() => setSemArte(true)} /> : <strong className="destaque-wellhub-nome">{p.nome}</strong>}
+    <section className="destaque-wellhub" aria-label={'Parceiro em destaque: ' + nome}>
+      <a className="cont" href={href(p ? '/parceiros/' + encodeURIComponent(p.id) : '/parceiros')}>
+        {!semArte ? <img src={artePadraoParceiro('Wellhub')} alt={nome} onError={() => setSemArte(true)} /> : <strong className="destaque-wellhub-nome">{nome}</strong>}
         <span className="destaque-wellhub-texto">
           <small>Parceiro em destaque</small>
-          <b>{p.desconto || 'Benefício para associados'}</b>
-          {p.descricao && <span>{p.descricao.split(/\n/)[0]}</span>}
+          <b>{p?.desconto || 'Benefício para associados'}</b>
+          {p?.descricao && <span>{p.descricao.split(/\n/)[0]}</span>}
         </span>
         <span className="btn destaque-wellhub-btn">Quero aproveitar <ArrowRight size={16} /></span>
       </a>
