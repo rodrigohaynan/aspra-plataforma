@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Abertura } from './components/Abertura';
 import { Login } from './components/Login';
 import { FlashHost } from './components/ui';
 import { Agenda } from './crm/Agenda';
@@ -96,7 +97,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
     if (verComo && real && (!real.admin || (!carregandoEquipe && equipe.length > 0 && !equipe.some((x) => x.id === verComo)))) definirVerComo(null);
   }, [verComo, real?.id, real?.admin, carregandoEquipe, equipe.length]);
   aplicarConfigFin(cfgFin[0]);
-  if (!pronto) return null;
+  if (!pronto) return <Abertura />;
   if (!sessao) return <Login destino="painel" />;
   if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;
   if (sessao.tipo === 'associado') {
@@ -104,7 +105,7 @@ function Crm({ path, query }: { path: string; query: URLSearchParams }) {
     return null;
   }
   const alvo = sessao.usuario.admin && verComo ? equipe.find((x) => x.id === verComo) : undefined;
-  if (sessao.usuario.admin && verComo && !alvo) return null;
+  if (sessao.usuario.admin && verComo && !alvo) return <Abertura />;
   // "Ver como": mesma tela e permissões do usuário escolhido (dados reais, somente leitura)
   const u: UsuarioEquipe = alvo ? { ...alvo, admin: false } : sessao.usuario;
   const rota = path.replace(/^\/painel\/?/, '');

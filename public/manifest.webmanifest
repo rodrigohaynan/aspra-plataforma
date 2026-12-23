@@ -5,7 +5,7 @@
   "start_url": "./#/associado",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06401f",
+  "background_color": "#ffffff",
   "theme_color": "#06401f",
   "icons": [
     { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -54,8 +54,8 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
   return (
     <div className="cartao-socio">
       <div className={'cartao-flip' + (lado === 'frente' ? ' mostra-frente' : '')} onClick={() => setLado(lado === 'frente' ? 'verso' : 'frente')} title="Toque para virar">
-        <div className="cartao-face verso"><canvas ref={verso} width={CW} height={CH} aria-label="Verso do cartão de sócio" /></div>
-        <div className="cartao-face frente"><canvas ref={frente} width={CW} height={CH} aria-label="Frente do cartão de sócio" /></div>
+        <div className="cartao-face verso" style={{ backgroundImage: 'url(/brand/cartao-verso.webp)' }}><canvas ref={verso} width={CW} height={CH} aria-label="Verso do cartão de sócio" /></div>
+        <div className="cartao-face frente" style={{ backgroundImage: 'url(/brand/cartao-frente.webp)' }}><canvas ref={frente} width={CW} height={CH} aria-label="Frente do cartão de sócio" /></div>
       </div>
       <div className="linha cartao-acoes" style={{ justifyContent: 'center', marginTop: 12 }}>
         {!compacto && <button className="btn peq primario acao-parceiro" onClick={() => { setLado('verso'); setCheia(true); }}><Maximize2 size={14} /> Abrir em tela cheia</button>}
