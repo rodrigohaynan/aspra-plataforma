@@ -168,13 +168,13 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
       {aba === 'avisos' && (
         <div className="bloco">
           <div className="bloco-titulo">
-            <h2><Bell size={16} style={{ verticalAlign: -2 }} /> Avisos na Área do Associado</h2>
+            <h2><Bell size={16} style={{ verticalAlign: -2 }} /> Avisos no app e no sininho</h2>
             {pode && <button className="btn peq" onClick={() => setAviso({ publico: 'associados' })}><Plus size={14} /> Novo aviso</button>}
           </div>
           <div className="lista-simples">
             {avisos.map((v) => (
               <div key={v.id}>
-                <span style={{ flex: 1 }}><b>{v.titulo}</b> <span className="data">· {fmtDate(v.criado_em)}</span><br /><small>{v.texto}</small></span>
+                <span style={{ flex: 1 }}><b>{v.titulo}</b> <span className="tag">{v.publico === 'equipe' ? 'Diretoria e equipe' : 'Associados'}</span> <span className="data">· {fmtDate(v.criado_em)}</span><br /><small>{v.texto}</small></span>
                 {pode && <button className="icone-btn" onClick={() => remove('avisos', v.id, u.nome)} aria-label="Excluir"><Trash2 size={16} /></button>}
               </div>
             ))}
@@ -200,8 +200,13 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
         </Modal>
       )}
       {aviso && (
-        <Modal titulo="Novo aviso" onClose={() => setAviso(null)} base={<button className="btn primario" onClick={async () => { if (!aviso.titulo) return; await save('avisos', aviso, u.nome); flash('Aviso publicado na Área do Associado.'); setAviso(null); }}>Publicar</button>}>
+        <Modal titulo="Novo aviso" onClose={() => setAviso(null)} base={<button className="btn primario" onClick={async () => { if (!aviso.titulo) return; await save('avisos', aviso, u.nome); flash(aviso.publico === 'equipe' ? 'Aviso publicado no sininho da diretoria e da equipe.' : 'Aviso publicado na Área do Associado.'); setAviso(null); }}>Publicar</button>}>
           <div className="grade">
+            <Campo label="Quem recebe">
+              <select value={aviso.publico} onChange={(e) => setAviso({ ...aviso, publico: e.target.value as Aviso['publico'] })}>
+                <option value="associados">Associados</option><option value="equipe">Diretoria e equipe</option>
+              </select>
+            </Campo>
             <Campo label="Título"><input value={aviso.titulo ?? ''} onChange={(e) => setAviso({ ...aviso, titulo: e.target.value })} /></Campo>
             <Campo label="Texto"><textarea value={aviso.texto ?? ''} onChange={(e) => setAviso({ ...aviso, texto: e.target.value })} /></Campo>
           </div>

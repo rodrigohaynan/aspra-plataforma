@@ -103,6 +103,7 @@ export function senhaPessoalCriada() {
 export async function sair() {
   if(SIMULACAO){window.location.assign(SIMULA_ASSOCIADO?'/#/':'/#/painel/usuarios');return;}
   if (!DEMO) await supabase!.auth.signOut();
+  void (navigator as Navigator & { clearAppBadge?: () => Promise<void> }).clearAppBadge?.()?.catch(() => undefined);
   set(null);
 }
 

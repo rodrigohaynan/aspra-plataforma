@@ -299,6 +299,7 @@ function avisos(): Aviso[] {
   return [
     { id: 'av1', titulo: 'Assembleia Geral Ordinária', texto: 'Participe! Prestação de contas e assuntos gerais na sede.', publico: 'associados', criado_em: diasAtras(1) },
     { id: 'av2', titulo: 'Plantão jurídico', texto: 'Nesta semana, plantão jurídico presencial na sede, das 8h às 12h.', publico: 'associados', criado_em: diasAtras(2) },
+    { id: 'av3', titulo: 'Reunião da diretoria (exemplo)', texto: 'Quinta-feira, às 9h, na sede.', publico: 'equipe', criado_em: diasAtras(1) },
   ];
 }
 

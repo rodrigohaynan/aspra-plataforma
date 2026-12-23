@@ -1,5 +1,7 @@
 import { LigarAvisos } from '../components/AvisosCelular';
 import { useEffect, useState } from 'react';
+import { Sininho } from '../components/Sininho';
+import { useAvisosAssociado, useAvisosEquipe, useSino } from '../lib/sininho';
 import { ArrowRight, Bell, Gavel, KeyRound, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { TrocarSenha } from '../components/Senha';
 import { Abertura } from '../components/Abertura';
@@ -12,7 +14,7 @@ import { fmtDate } from '../lib/format';
 import { href } from '../lib/router';
 import { SIMULA_ASSOCIADO, PERFIS_TESTE, urlTeste } from '../lib/preview';
 import { useTable } from '../lib/store';
-import type { Associado, Aviso, Parceiro } from '../lib/types';
+import type { Associado, Aviso, Parceiro, UsuarioEquipe } from '../lib/types';
 import { PaginaTopo } from './Layout';
 import { CarrosselParceiros } from './Home';
 import { MeusDependentes } from './MeusDependentes';
@@ -58,7 +60,7 @@ function AreaDaPessoa({ sessao }: { sessao: Sessao }) {
         </div>
       )}
       {trocar && <TrocarSenha onClose={() => setTrocar(false)} />}
-      <div className="aa-topo"><PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." /></div>
+      <div className="aa-topo"><PaginaTopo kicker="Área do Associado" titulo={`Olá, ${a.nome_guerra || a.nome.split(' ')[0]}!`} texto="Sua carteirinha, avisos e benefícios em um só lugar." /><div className="cont"><SininhoAssociado key={a.id} a={a} equipe={sessao.tipo === 'equipe' ? sessao.usuario : null} /></div></div>
       <section className="secao area-associado-secao">
         <div className="cont area-associado-grid">
           <div className="grade area-associado-coluna">
@@ -74,7 +76,7 @@ function AreaDaPessoa({ sessao }: { sessao: Sessao }) {
               </div>
             </div>
 
-            <div className="bloco area-associado-avisos">
+            <div className="bloco area-associado-avisos" id="aa-avisos">
               <h2><Bell size={18} aria-hidden="true" /> Avisos</h2>
               <div className="lista-simples">
                 {avisosRecentes.map((v) => (
@@ -115,3 +117,9 @@ function AreaDaPessoa({ sessao }: { sessao: Sessao }) {
   );
 }
 
+/** Quem é da equipe abre o app por aqui, então vê também as pendências do painel. */
+function SininhoAssociado({ a, equipe }: { a: Associado; equipe: UsuarioEquipe | null }) {
+  const doPainel = useAvisosEquipe(equipe);
+  const meus = useAvisosAssociado(a);
+  return <Sininho sino={useSino(equipe?.id ?? a.id, [...doPainel, ...meus])} />;
+}
