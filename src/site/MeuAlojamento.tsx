@@ -65,12 +65,14 @@ function Pedido({ a, cfg, onClose }: { a: Associado; cfg: AlojConfig; onClose: (
     opcoesAlojamento(f.entrada, f.saida).then((r) => vale && setOpcoes(r)).catch((e) => vale && setErro(errMsg(e)));
     return () => { vale = false; };
   }, [f.entrada, f.saida, datasOk]);
-  const q = opcoes?.find((x) => x.id === f.quarto_id);
+  // com um quarto só não há o que escolher: ele já vem marcado
+  const unico = opcoes?.length === 1;
+  const q = unico ? opcoes[0] : opcoes?.find((x) => x.id === f.quarto_id);
   const cabe = (x: OpcaoQuarto) => x.livres >= f.pessoas;
   const enviar = async () => {
     if (busy) return;
     if (!datasOk) return setErro(n > limite ? `O limite é de ${limite} diária(s) por reserva.` : 'Escolha a entrada e a saída.');
-    if (!q || !cabe(q)) return setErro('Escolha um quarto com vaga.');
+    if (!q || !cabe(q)) return setErro(unico ? 'Não há vaga para essas datas. Tente outras.' : 'Escolha um quarto com vaga.');
     if (f.pessoas > 1 && !f.acompanhantes.trim()) return setErro('Informe o nome dos acompanhantes.');
     if (cfg.regras && !aceito) return setErro('Leia e aceite as regras do alojamento.');
     setBusy(true); setErro('');
@@ -90,10 +92,10 @@ function Pedido({ a, cfg, onClose }: { a: Associado; cfg: AlojConfig; onClose: (
         <Campo label="Celular"><input inputMode="tel" value={maskPhone(f.telefone)} onChange={(e) => setF({ ...f, telefone: e.target.value })} /></Campo>
         {f.pessoas > 1 && <Campo label="Nome dos acompanhantes" className="col2"><input maxLength={500} value={f.acompanhantes} onChange={(e) => setF({ ...f, acompanhantes: e.target.value })} /></Campo>}
         <fieldset className="col2 aloj-opcoes">
-          <legend>Quarto</legend>
+          <legend>{unico ? 'Disponibilidade' : 'Quarto'}</legend>
           {!datasOk ? <p className="muted peq-txt">{n > limite ? `O limite é de ${limite} diária(s) por reserva.` : 'Escolha as datas para ver as vagas.'}</p> : !opcoes ? <p className="muted peq-txt">{erro ? 'Não foi possível ver as vagas.' : 'Procurando vagas…'}</p> : !opcoes.length ? <p className="muted peq-txt">Nenhum quarto disponível.</p> : opcoes.map((x) => (
-            <label key={x.id} className={cabe(x) ? '' : 'sem-vaga'}>
-              <input type="radio" name="quarto" disabled={!cabe(x)} checked={f.quarto_id === x.id && cabe(x)} onChange={() => setF({ ...f, quarto_id: x.id })} />
+            <label key={x.id} className={(cabe(x) ? '' : 'sem-vaga') + (unico ? ' unico' : '')}>
+              {!unico && <input type="radio" name="quarto" disabled={!cabe(x)} checked={f.quarto_id === x.id && cabe(x)} onChange={() => setF({ ...f, quarto_id: x.id })} />}
               <span><b>{x.nome}</b>{x.descricao && <small className="muted">{x.descricao}</small>}<small className="muted">{x.livres === 0 ? 'Sem vaga nessas datas' : cfg.modo === 'vaga' ? `${x.livres} vaga(s) livre(s)` : `Quarto inteiro, até ${x.vagas} pessoa(s)`}</small></span>
               <b className="aloj-valor">{x.valor_diaria === null || x.valor_diaria === undefined ? 'A confirmar' : valorTxt(valorReserva(x.valor_diaria, n, f.pessoas, cfg.modo))}</b>
             </label>

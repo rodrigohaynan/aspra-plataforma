@@ -27,6 +27,7 @@ export function Alojamento({ u }: { u: UsuarioEquipe }) {
   const [edit, setEdit] = useState<Partial<Reserva> | null>(null);
   const [quarto, setQuarto] = useState<Partial<Quarto> | null>(null);
   const [fechar, setFechar] = useState(false);
+  const emUso = quartos.filter((q) => q.ativo);
   const pedidos = reservas.filter((r) => r.status === 'solicitada').sort((a, b) => a.criado_em.localeCompare(b.criado_em));
   const marcadas = reservas.filter(ocupa).sort((a, b) => a.entrada.localeCompare(b.entrada));
   const encerradas = reservas.filter((r) => r.status !== 'solicitada' && !ocupa(r)).sort((a, b) => b.entrada.localeCompare(a.entrada));
@@ -63,7 +64,7 @@ export function Alojamento({ u }: { u: UsuarioEquipe }) {
   return (
     <>
       <Barra titulo="Alojamento" sub="Pedidos dos associados, ocupação, quartos e regras.">
-        <button className="btn primario" disabled={!quartos.some((q) => q.ativo)} onClick={() => setEdit({ entrada: todayIso(), saida: somaDias(todayIso(), 1), pessoas: 1 })}><Plus size={16} /> Registrar reserva</button>
+        <button className="btn primario" disabled={!quartos.some((q) => q.ativo)} onClick={() => setEdit({ quarto_id: emUso.length === 1 ? emUso[0].id : undefined, entrada: todayIso(), saida: somaDias(todayIso(), 1), pessoas: 1 })}><Plus size={16} /> Registrar reserva</button>
       </Barra>
       {cfg && !cfg.aberto && <p className="aloj-aviso"><b>Pedidos fechados.</b> O associado ainda não vê o alojamento na Área do Associado. Cadastre os quartos e abra em Regras.</p>}
       <div className="seg desp-filtro">

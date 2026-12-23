@@ -79,4 +79,5 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Começa fechado e vazio: o associado só vê a seção quando a equipe abre em Regras. Vagas, valores e regras são da diretoria, nunca presumidos no código.
 - `modo` decide ocupação e cobrança: `quarto` (quarto inteiro) ou `vaga` (por pessoa). Pedido sem resposta não ocupa vaga; a noite da saída fica livre.
 - Substitui a ferramenta "Alojamento" de `crm_operacoes`, que estava vazia no banco real em 23/12/2026. Conferir de novo antes de publicar.
+- Com um quarto só cadastrado (hipótese do Rodrigo, a confirmar: um quarto na sede), o associado não escolhe quarto; com dois ou mais, a escolha aparece.
 - Pagamento e aviso automático ainda não existem.

@@ -509,14 +509,13 @@ export function seed(): Record<string, unknown[]> {
     ],
     alojamento_config: [{ id: 1, aberto: true, modo: 'vaga', aceita_acompanhante: true, max_diarias: null, antecedencia_dias: null, regras: 'Texto de exemplo: aqui entram as regras que a diretoria definir.' }],
     alojamento_quartos: [
-      { id: 'aq1', nome: 'Quarto de exemplo A', descricao: 'Exemplo da simulação', vagas: 2, valor_diaria: null, ativo: true, criado_em: diasAtras(30) },
-      { id: 'aq2', nome: 'Quarto de exemplo B', descricao: 'Exemplo da simulação', vagas: 4, valor_diaria: null, ativo: true, criado_em: diasAtras(30) },
+      { id: 'aq1', nome: 'Alojamento da sede (exemplo)', descricao: 'Na sede da ASPRA-MS', vagas: 4, valor_diaria: null, ativo: true, criado_em: diasAtras(30) },
     ],
     alojamento_bloqueios: [{ id: 'ab1', quarto_id: 'aq1', inicio: dataFrente(9), fim: dataFrente(10), motivo: 'Manutenção (exemplo)', criado_em: diasAtras(1) }],
     alojamento_reservas: [
-      { id: 'ar1', quarto_id: 'aq2', quarto_nome: 'Quarto de exemplo B', associado_id: 'a3', hospede: NOMES[2][0], telefone: '', entrada: dataFrente(3), saida: dataFrente(5), pessoas: 1, acompanhantes: '', observacao: 'Chego à noite.', valor_total: null, status: 'solicitada', criado_em: diasAtras(0) },
-      { id: 'ar2', quarto_id: 'aq1', quarto_nome: 'Quarto de exemplo A', associado_id: 'a7', hospede: NOMES[6][0], telefone: '', entrada: dataFrente(-1), saida: dataFrente(2), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'hospedada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(6) },
-      { id: 'ar3', quarto_id: 'aq2', quarto_nome: 'Quarto de exemplo B', associado_id: 'a5', hospede: NOMES[4][0], telefone: '', entrada: dataFrente(4), saida: dataFrente(7), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'confirmada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(3) },
+      { id: 'ar1', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a3', hospede: NOMES[2][0], telefone: '', entrada: dataFrente(3), saida: dataFrente(5), pessoas: 1, acompanhantes: '', observacao: 'Chego à noite.', valor_total: null, status: 'solicitada', criado_em: diasAtras(0) },
+      { id: 'ar2', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a7', hospede: NOMES[6][0], telefone: '', entrada: dataFrente(-1), saida: dataFrente(2), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'hospedada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(6) },
+      { id: 'ar3', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a5', hospede: NOMES[4][0], telefone: '', entrada: dataFrente(4), saida: dataFrente(7), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'confirmada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(3) },
     ],
     fass_materiais: [
       { id: 'fm1', nome: 'Cadeira de rodas', codigo: 'FASS-01', quantidade: 3, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
