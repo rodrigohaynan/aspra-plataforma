@@ -20,9 +20,11 @@ import { MeusDados } from './MeusDados';
 export function AreaAssociado() {
   const { sessao, pronto } = useSessao();
   const [trocar, setTrocar] = useState(false);
-  const { rows: avisos, loading: carregandoAvisos, error: erroAvisos } = useTable<Aviso>('avisos');
+  // Só depois da entrada: o visitante não lê estas tabelas, e a lista precisa vir já com o acesso da pessoa.
+  const entrou = !!sessao && !sessao.trocarSenha;
+  const { rows: avisos, loading: carregandoAvisos, error: erroAvisos } = useTable<Aviso>('avisos', entrou);
   const { rows: parceiros } = useTable<Parceiro>('parceiros');
-  const { rows: associados } = useTable<Associado>('associados');
+  const { rows: associados } = useTable<Associado>('associados', entrou);
   if (!pronto) return null;
   if (!sessao) return <Login destino="associado" />;
   if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;
