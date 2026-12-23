@@ -28,9 +28,6 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   const enviar = async (e?: React.FormEvent, c = cpf, s = senha) => {
     e?.preventDefault();
     if (busy) return;
-    if (!DEMO && destino === 'associado' && s === 'asprams123') {
-      setErro(''); setAtivacao(true); return;
-    }
     setBusy(true);
     setErro('');
     try {
@@ -55,7 +52,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
         </div>
       </div>
       <div className="login-form">
-        {ativacao ? <PrimeiroAcesso cpfInicial={cpf} senhaInicial={senha==='asprams123'?senha:''} onVoltar={()=>{setAtivacao(false);setSenha('');setVerSenha(false);setErro('');}} /> : <form onSubmit={enviar}>
+        {ativacao ? <PrimeiroAcesso cpfInicial={cpf} onVoltar={()=>{setAtivacao(false);setSenha('');setVerSenha(false);setErro('');}} /> : <form onSubmit={enviar}>
           <a className="btn link" href={href('/')} style={{ justifySelf: 'start' }}>
             <ArrowLeft size={16} /> Voltar ao site
           </a>
@@ -119,7 +116,7 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
           <button type="button" className="btn link esqueci-link" onClick={() => setEsqueci(true)}>
             Esqueci minha senha
           </button>
-          {!DEMO&&destino==='associado'?<><button type="button" className="btn link esqueci-link" disabled={busy} onClick={()=>{setErro('');setAtivacao(true);}}>Primeiro acesso · Criar minha senha</button><p className="muted peq-txt" style={{margin:0}}>Use seu CPF e a senha inicial da associação para iniciar a ativação. A secretaria pode ajudar pelo WhatsApp {ORG.telefone}.</p></>:<p className="muted peq-txt" style={{margin:0}}>Primeiro acesso da equipe? Fale com a secretaria pelo WhatsApp {ORG.telefone}.</p>}
+          {!DEMO?<><button type="button" className="btn link esqueci-link" disabled={busy} onClick={()=>{setErro('');setAtivacao(true);}}>Primeiro acesso ou nova senha</button><p className="muted peq-txt" style={{margin:0}}>Tenha em mãos o código enviado pela secretaria. Não recebeu? Fale pelo WhatsApp {ORG.telefone}.</p></>:<p className="muted peq-txt" style={{margin:0}}>Primeiro acesso da equipe? Fale com a secretaria pelo WhatsApp {ORG.telefone}.</p>}
           {DEMO && (
             <div className="contas-demo">
               <b>Demonstração: entre com uma conta de exemplo</b>

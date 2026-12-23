@@ -1,3 +1,4 @@
+import { LigarAvisos } from '../components/AvisosCelular';
 import { useState } from 'react';
 import { ArrowRight, Bell, Gavel, KeyRound, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { TrocarSenha } from '../components/Senha';
@@ -5,7 +6,7 @@ import { Login } from '../components/Login';
 import { Situacao } from '../components/ui';
 import { CartaoVirtual } from '../components/CartaoSocio';
 import { sair, useSessao } from '../lib/auth';
-import { JURIDICO_URL, ORG } from '../lib/config';
+import { ORG } from '../lib/config';
 import { fmtDate } from '../lib/format';
 import { href } from '../lib/router';
 import { SIMULA_ASSOCIADO, PERFIS_TESTE, urlTeste } from '../lib/preview';
@@ -14,6 +15,7 @@ import type { Associado, Aviso, Parceiro } from '../lib/types';
 import { PaginaTopo } from './Layout';
 import { CarrosselParceiros } from './Home';
 import { MeusDependentes } from './MeusDependentes';
+import { ServicosAssociado } from './ServicosAssociado';
 import { MeusDados } from './MeusDados';
 
 export function AreaAssociado() {
@@ -75,18 +77,20 @@ export function AreaAssociado() {
                 ))}
               </div>
               {!avisosRecentes.length && <p className="muted peq-txt" role="status">{carregandoAvisos ? 'Carregando avisos…' : erroAvisos ? 'Não foi possível carregar os avisos.' : 'Nenhum aviso no momento.'}</p>}
+              <LigarAvisos />
             </div>
             <div className="linha area-associado-acoes">
               {sessao.tipo === 'equipe' && <a className="btn" href={href('/painel')}><LayoutDashboard size={16} /> Meu painel de gestão</a>}
               <MeusDados key={'dados-'+a.id} a={a} botao />
               <MeusDependentes key={'dependentes-'+a.id} a={a} botao />
-              <a className="btn primario" href={JURIDICO_URL} target="_blank" rel="noreferrer"><Gavel size={16} /> Jurídico</a>
+              <a className="btn primario" href={href('/associado?ir=juridico')}><Gavel size={16} /> Jurídico</a>
               <a className="btn" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Olá! Sou ${a.nome}, associado(a) da ASPRA-MS.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> <span className="so-desk">Falar com a secretaria</span><span className="so-mob">Secretaria</span></a>
               <button className="btn" onClick={() => setTrocar(true)}><KeyRound size={16} /> <span className="so-desk">Trocar minha senha</span><span className="so-mob">Trocar senha</span></button>
               <button className="btn perigo" onClick={() => sair()}><LogOut size={16} /> Sair</button>
             </div>
           </div>
         </div>
+        <ServicosAssociado key={'servicos-' + a.id} a={a} />
         <div className="cont area-associado-descontos">
           <div className="area-associado-beneficios">
             <div className="area-associado-beneficios-topo">

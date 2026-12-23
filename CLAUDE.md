@@ -14,7 +14,12 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
-- Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
+- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (1 Wellhub, 2 Jurídico conforme a arte enviada pelo Rodrigo em 22/12: verde-escuro, divisas e o punho com a balança do brasão em `public/brand/juridico-punho.svg`; o slide de Notícias foi removido a pedido). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; sem foto cadastrada, aparece o punho (não usar silhuetas nem foto de gente que não seja da equipe). No celular o carrossel é baixo e horizontal, na altura da notícia principal. Nunca inventar nome ou OAB.
+- Carteirinha girando: `src/site/CarteiraGirando.tsx` mostra as imagens `public/brand/carteirinha-exemplo-*.webp` (modelo da diretoria, sem dados de associado). A carteirinha real usa o mesmo modelo em `src/lib/cartao.ts`: fundo em `public/brand/cartao-*.webp` e os dados desenhados por cima. O modelo foi aprovado pelo Rodrigo; mudar só com nova aprovação.
+
+## Escala única no celular (site público)
+- Bloco "Escala única do site público no celular" no fim de `src/styles.css`: variáveis `--m-*` (página 20, seção 18, cartão 15, texto 14, legenda 12, canto 14). Vale só em `main.site` e no rodapé (`SiteLayout`), até 640px.
+- A Área do Associado e o app instalado (abre em `#/associado`) foram aprovados como estão: não aplicar esta escala lá sem pedido.
 
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
@@ -32,3 +37,47 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Inclusão, desfiliação e leitura de ficha
 - Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
 - "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).
+
+## Acesso e segurança
+- Não existe senha inicial comum. O painel gera um código individual (`src/crm/CodigoAcesso.tsx` + função `gerenciar-acesso`) e a pessoa cria a senha em `PrimeiroAcesso.tsx` (função `ativar-associado`).
+- Quem não tem o módulo Associados lê só `associados_contato()` (sem CPF). Tabela nova: RLS por setor e nada para `anon`.
+- Simulação (`?simular=`) só no desenvolvimento e nas prévias do Netlify (`VITE_SIMULACAO`), com nomes fictícios.
+
+## Mensalidades, jurídico, notícias e Fale conosco (dez/2026)
+- Regras no servidor: `supabase/migrations/20261222110000_entrega_associado_e_diretoria.sql`. No navegador, `src/lib/atendimento.ts` repete a regra só para a simulação.
+- Notícia só vai ao site com a aprovação do Presidente **e** da Comunicação (pessoas diferentes; o administrador não passa por cima). Mudar o conteúdo pede nova aprovação. "Ocultar" não exclui.
+- Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
+- O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá (exceção: o botão do carrossel abre o WhatsApp, a pedido, até o Rodrigo liberar a troca), nunca para o painel dos advogados.
+- O número de sócio é gerado no banco e não muda depois.
+
+## Pedidos dos diretores, sugestões de mídia e FASS (dez/2026)
+- Regras no servidor: `supabase/migrations/20261223090000_pedidos_dos_diretores.sql` (aplicar depois das `20261222*`). No navegador, `src/lib/pedidos.ts`.
+- Pedido de despesa e reembolso (`src/crm/MeusPedidos.tsx`) são linhas de `despesas` com `solicitante_id`: o Financeiro aprova na mesma fila. Reembolso exige recibo (bucket privado `comprovantes`) e, por ora, é só para diretores. Reembolso do próprio Financeiro precisa do aval do Presidente.
+- A busca de produtos (`produtos_ja_lancados`) devolve só nome e categoria de compras: diretor não vê valores nem salários.
+- Sugestões (`src/crm/SugestoesMidia.tsx`): Comunicação, Presidência e Secretaria respondem; "Criar notícia" abre o editor preenchido e segue a aprovação dupla.
+- Materiais ortopédicos (`src/crm/Cautelas.tsx`): só o FASS e o administrador leem. O estoque é conferido no banco. Não guardar dado de saúde.
+- Para mudar só alguns campos de uma linha, usar `atualizar`, nunca `save` (o upsert falha no banco real quando falta campo obrigatório).
+
+## Despesas mensais e caixa futuro (dez/2026)
+- `src/crm/DespesasMensais.tsx`, `src/crm/CaixaFuturo.tsx` e a conta em `src/lib/caixa.ts`; regras no servidor em `20261224090000_despesas_mensais_e_caixa.sql` (aplicar depois de `20261223090000`).
+- `despesas_mensais` guarda só o modelo da conta. "Lançar o mês" cria linhas comuns em `despesas` (`mensal_id`), na fila de aprovação de sempre; o banco impede lançar a mesma conta duas vezes no mês.
+- Saldo, receita mensal e reserva (`caixa_config`) só o Financeiro informa e começam vazios. Nunca colocar valor presumido no código.
+- Receita do mês na previsão = o maior entre a receita mensal e as receitas lançadas, nunca a soma.
+
+## Avisos no celular (dez/2026)
+- Web Push gratuito, sem serviço de terceiros: `src/lib/avisosCelular.ts`, `src/components/AvisosCelular.tsx`, fim de `public/sw.js`, função `avisar-celular` e migração `20261223100000_avisos_no_celular.sql`.
+- A pessoa liga na Área do Associado. No iPhone só funciona com o app na Tela de Início (iOS 16.4 ou mais novo).
+- O envio é sempre manual, pelo botão "Avisar no celular" da parceria ou do evento salvo; o texto sai do cadastro e cada item é avisado no máximo uma vez por dia.
+- O par de chaves é criado no banco no primeiro uso. Não trocar: quem já ligou os avisos deixaria de receber.
+
+## Diário Oficial (dez/2026)
+- `src/crm/DiarioOficial.tsx` + `src/lib/diarioOficial.ts`: a pessoa escolhe o PDF do dia e o navegador procura os associados pelo nome e confere a matrícula. Nada é enviado nem guardado; vê quem tem o módulo Associados.
+- A leitura automática diária não foi feita: o site do Diário Oficial ainda não foi testado. A função gratuita do Supabase (2 s de CPU) provavelmente não dá conta do PDF.
+
+## Alojamento (dez/2026)
+- Associado: `src/site/MeuAlojamento.tsx`; painel (Administrativo e Secretaria): `src/crm/Alojamento.tsx`; regras no servidor em `20261225090000_alojamento_reservas.sql` (aplicar depois das `20261222*`). `src/lib/alojamento.ts` repete a conta para o mapa e a simulação.
+- Começa fechado e vazio: o associado só vê a seção quando a equipe abre em Regras. Vagas, valores e regras são da diretoria, nunca presumidos no código.
+- `modo` decide ocupação e cobrança: `quarto` (quarto inteiro) ou `vaga` (por pessoa). Pedido sem resposta não ocupa vaga; a noite da saída fica livre.
+- Substitui a ferramenta "Alojamento" de `crm_operacoes`, que estava vazia no banco real em 23/12/2026. Conferir de novo antes de publicar.
+- Com um quarto só cadastrado (hipótese do Rodrigo, a confirmar: um quarto na sede), o associado não escolhe quarto; com dois ou mais, a escolha aparece.
+- Pagamento e aviso automático ainda não existem.

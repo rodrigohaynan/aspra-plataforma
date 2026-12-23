@@ -23,16 +23,19 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake, Eye } from 'lucide-react';
+  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper, TrendingUp, BedDouble } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
-import { podeVer, sair } from '../lib/auth';
+import { podeEditar, podeVer, sair } from '../lib/auth';
 import { href } from '../lib/router';
 import { veAprovacoes, veImplantacao, type ItemImpl } from './Implantacao';
 import { aprovaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
+import { atendeJuridico, editaAdvogados, noticiasParaAprovar, situacaoContato, veSugestoes, type PedidoJuridico, type Sugestao } from '../lib/atendimento';
+import { cautelaVencida, cuidaFass, cuidaSugestoesMidia, eDiretor, type Cautela, type SugestaoMidia } from '../lib/pedidos';
+import { cuidaAlojamento, type Reserva } from '../lib/alojamento';
 import { DEMO, resetDemo, useTable } from '../lib/store';
-import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type UsuarioEquipe } from '../lib/types';
+import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type Noticia, type UsuarioEquipe } from '../lib/types';
 
 const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: string }[] = [
   { id: 'painel', nome: 'Visão geral', ic: <LayoutDashboard size={18} />, path: '/painel' },
@@ -56,7 +59,21 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
   const [trocar, setTrocar] = useState(false);
   const { rows: filiacoes } = useTable<Filiacao>('filiacoes');
   const { rows: contatos } = useTable<ContatoSite>('contatos_site');
-  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u));
+  const encaminhadas = contatos.filter((c) => c.encaminhada_para === u.id && situacaoContato(c) === 'encaminhada');
+  const vejoFale = podeVer(u, 'contatos') || contatos.some((c) => c.encaminhada_para === u.id);
+  const { rows: noticias } = useTable<Noticia>('noticias', podeEditar(u, 'noticias'));
+  const { rows: pedidosJur } = useTable<PedidoJuridico>('juridico_pedidos', atendeJuridico(u));
+  const { rows: sugestoes } = useTable<Sugestao>('sugestoes', veSugestoes(u));
+  const pendJur = pedidosJur.filter((p) => p.status === 'solicitado').length;
+  const pendSug = sugestoes.filter((s) => !s.lida).length;
+  const { rows: despesas } = useTable<Despesa>('despesas', veFinancas(u) || eDiretor(u));
+  const pendMeus = despesas.filter((d) => d.solicitante_id === u.id && d.status === 'recusada').length;
+  const { rows: sugMidia } = useTable<SugestaoMidia>('sugestoes_midia', cuidaSugestoesMidia(u));
+  const pendSugMidia = sugMidia.filter((s) => s.status === 'nova').length;
+  const { rows: cautelas } = useTable<Cautela>('fass_cautelas', cuidaFass(u));
+  const pendFass = cautelas.filter(cautelaVencida).length;
+  const { rows: reservas } = useTable<Reserva>('alojamento_reservas', cuidaAlojamento(u));
+  const pendAloj = reservas.filter((r) => r.status === 'solicitada').length;
   const { rows: midias } = useTable<ItemImpl>('aprovacoes_midia', u.admin || ['presidencia', 'secretaria'].includes(u.setor));
   const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
   const pendTram = tramites.filter((t) => minhaVez(t, u)).length;
@@ -64,7 +81,8 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
   const pendDesp = veFinancas(u) ? despesas.filter((d) => d.status === 'aguardando').length : 0;
   const badges: Partial<Record<ModuloId, number>> = {
     filiacoes: filiacoes.filter((f) => f.status === 'recebida').length,
-    contatos: contatos.filter((c) => !c.lida).length,
+    contatos: podeVer(u, 'contatos') ? contatos.filter((c) => situacaoContato(c) === 'nova').length : encaminhadas.length,
+    noticias: noticiasParaAprovar(u, noticias).length,
   };
   const setor = SETORES.find((s) => s.id === u.setor);
   return (
@@ -84,14 +102,24 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           </a>
           {u.admin&&!real&&!SIMULACAO&&opcoesVer.length>0&&<label className="ver-como-menu"><Eye size={16}/><select aria-label="Ver o sistema como" value="" onChange={(e)=>{if(e.target.value){definirVerComo(e.target.value);setAberta(false);}}}><option value="">Ver o sistema como…</option>{opcoesVer.map((x)=><option key={x.id} value={x.id}>{x.nome.split(' ').slice(0,2).join(' ')} · {x.cargo || x.setor}</option>)}</select></label>}
           <a href={href('/painel/minha-agenda')} className={path==='/painel/minha-agenda'?'ativo':''}><CalendarDays size={18}/> Minha agenda</a>
+          {eDiretor(u)&&<a href={href('/painel/meus-pedidos')} className={path==='/painel/meus-pedidos'?'ativo':''}><HandCoins size={18}/> Meus pedidos ao Financeiro{!!pendMeus&&<span className="badge">{pendMeus}</span>}</a>}
+          {(eDiretor(u)||cuidaSugestoesMidia(u))&&<a href={href('/painel/sugestoes-midia')} className={path==='/painel/sugestoes-midia'?'ativo':''}><Lightbulb size={18}/> Sugestões de mídia{!!pendSugMidia&&<span className="badge">{pendSugMidia}</span>}</a>}
+          {cuidaFass(u)&&<a href={href('/painel/materiais-fass')} className={path==='/painel/materiais-fass'?'ativo':''}><Accessibility size={18}/> Materiais ortopédicos{!!pendFass&&<span className="badge">{pendFass}</span>}</a>}
+          {cuidaAlojamento(u)&&<a href={href('/painel/alojamento')} className={path==='/painel/alojamento'?'ativo':''}><BedDouble size={18}/> Alojamento{!!pendAloj&&<span className="badge">{pendAloj}</span>}</a>}
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
-          {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
+          {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'||path==='/painel/despesas-mensais'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
+          {veFinancas(u)&&<a href={href('/painel/caixa-futuro')} className={path==='/painel/caixa-futuro'?'ativo':''}><TrendingUp size={18}/> Caixa futuro</a>}
+          {veFinancas(u)&&<a href={href('/painel/mensalidades')} className={path==='/painel/mensalidades'?'ativo':''}><Wallet size={18}/> Mensalidades</a>}
+          {atendeJuridico(u)&&<a href={href('/painel/atendimentos')} className={path==='/painel/atendimentos'?'ativo':''}><Gavel size={18}/> Atendimentos jurídicos{!!pendJur&&<span className="badge">{pendJur}</span>}</a>}
+          {editaAdvogados(u)&&<a href={href('/painel/time-juridico')} className={path==='/painel/time-juridico'?'ativo':''}><Gavel size={18}/> Time jurídico no site</a>}
+          {veSugestoes(u)&&<a href={href('/painel/sugestoes')} className={path==='/painel/sugestoes'?'ativo':''}><MessageSquareHeart size={18}/> Sugestões e elogios{!!pendSug&&<span className="badge">{pendSug}</span>}</a>}
           {veAniversarios(u)&&<a href={href('/painel/aniversarios')} className={path==='/painel/aniversarios'?'ativo':''}><Cake size={18}/> Aniversários</a>}
+          {podeVer(u,'associados')&&<a href={href('/painel/diario-oficial')} className={path==='/painel/diario-oficial'?'ativo':''}><Newspaper size={18}/> Diário Oficial</a>}
           {veTramites(u)&&<a href={href('/painel/tramites')} className={path==='/painel/tramites'?'ativo':''}><UserCheck size={18}/> Inclusões e desfiliações{!!pendTram&&<span className="badge">{pendTram}</span>}</a>}
           {veAprovacoes(u)&&<a href={href('/painel/aprovacoes')} className={path==='/painel/aprovacoes'?'ativo':''}><ShieldCheck size={18}/> Aprovação de mídia{!!pendMidia&&<span className="badge">{pendMidia}</span>}</a>}
           {veImplantacao(u)&&<a href={href('/painel/implantacao')} className={path==='/painel/implantacao'?'ativo':''}><Sparkles size={18}/> Futuras implantações</a>}
           {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres')} className={path==='/painel/mulheres'?'ativo':''}><Users size={18}/> Rol de mulheres</a>}
-          {NAV.filter((n) => podeVer(u, n.id) && (n.id !== 'painel' || u.admin)).map((n) => (
+          {NAV.filter((n) => (n.id === 'contatos' ? vejoFale : podeVer(u, n.id)) && (n.id !== 'painel' || u.admin)).map((n) => (
             <div key={n.id} style={{ display: 'contents' }}>
               {n.grupo && <div className="grupo">{n.grupo}</div>}
               <a href={href(n.path)} className={(n.path === '/painel' ? path === '/painel' : path.startsWith(n.path)) ? 'ativo' : ''}>
@@ -157,7 +185,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
         ) : (
           <a href={href('/associado')}><IdCard size={20} /><span>Meu cartão</span></a>
         )}
-        {podeVer(u, 'contatos') ? (
+        {vejoFale ? (
           <a href={href('/painel/contatos')} className={path.startsWith('/painel/contatos') ? 'ativo' : ''}>
             <Inbox size={20} /><span>Mensagens</span>{!!badges.contatos && <b className="tab-badge">{badges.contatos}</b>}
           </a>

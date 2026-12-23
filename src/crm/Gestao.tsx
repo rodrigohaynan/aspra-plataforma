@@ -1,3 +1,4 @@
+import { BotaoAvisar } from '../components/AvisosCelular';
 import { baixarOficioDocx, linhasCorpo } from '../lib/oficioDocx';
 import { aplicarTratamento, detectarGenero, generoDoOficio } from '../lib/tratamento';
 import { useState } from 'react';
@@ -183,6 +184,13 @@ function OficioForm({ o, u, onClose }: { o: Partial<Oficio>; u: UsuarioEquipe; o
 }
 
 // ---------------- Parceiros ----------------
+/** Oferta que cita só um ano já passado (ex.: "IR 2025"). É um aviso: nada é apagado nem ocultado sozinho. */
+function ofertaAntiga(p: Parceiro) {
+  const anos = [p.desconto, p.descricao].join(' ').match(/\b20[2-9]\d\b/g)?.map(Number) ?? [];
+  const maior = Math.max(0, ...anos);
+  return p.ativo && maior && maior < new Date().getFullYear() ? maior : 0;
+}
+
 export function ParceirosAdmin({ u }: { u: UsuarioEquipe }) {
   const { rows } = useTable<Parceiro>('parceiros');
   const [edit, setEdit] = useState<Partial<Parceiro> | null>(null);
@@ -204,7 +212,7 @@ export function ParceirosAdmin({ u }: { u: UsuarioEquipe }) {
                   <tr key={p.id} className="clicavel" onClick={() => setEdit(p)}>
                     <td><b>{p.nome}</b><br /><small className="muted">{p.cidade}</small></td>
                     <td>{p.categoria}</td>
-                    <td>{p.desconto}</td>
+                    <td>{p.desconto}{ofertaAntiga(p) && <><br /><span className="tag vermelho">Conferir: oferta de {ofertaAntiga(p)}</span></>}</td>
                     <td>{fmtDate(p.contrato_inicio)} a {fmtDate(p.contrato_fim)}</td>
                     <td>{d === null ? '—' : <span className={'tag ' + (d < 0 ? 'vermelho' : d <= 15 ? 'vermelho' : d <= 30 ? 'laranja' : d <= 60 ? 'ouro' : 'verde')}>{d < 0 ? 'vencido' : `${d} dias`}</span>}</td>
                     <td>{p.ativo ? <span className="tag verde">Ativo</span> : <span className="tag">Oculto</span>}</td>
@@ -247,6 +255,7 @@ function ParceiroForm({ p, u, pode, onClose }: { p: Partial<Parceiro>; u: Usuari
       base={pode && (
         <>
           {f.id && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={async () => { if (confirm('Excluir parceiro?')) { await remove('parceiros', f.id!, u.nome); onClose(); } }}><Trash2 size={15} /> Excluir</button>}
+          {p.id && p.ativo && <BotaoAvisar tipo="parceiro" id={p.id} nome={p.nome ?? ''} />}
           <button className="btn" onClick={onClose}>Cancelar</button>
           <button className="btn primario" disabled={busy || carregandoLogo} onClick={salvar}>{busy ? "Salvando…" : "Salvar"}</button>
         </>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, LogIn, UserPlus, Users } from 'lucide-react';
-import { BRASAO_GRANDE, JURIDICO_URL, ORG } from '../lib/config';
+import { BRASAO_GRANDE, ORG } from '../lib/config';
+import { CarrosselVantagens } from './CarrosselVantagens';
 import { CarteiraGirando } from './CarteiraGirando';
 import { Modal } from '../components/ui';
 import { href } from '../lib/router';
@@ -28,7 +29,7 @@ export function Home() {
           <div>
             <span className="selo">Filiação 100% online · em 5 minutos</span>
             <h1>
-              Força, união e <span className="ouro-texto">justiça</span> para quem protege Mato Grosso do Sul.
+              União e <span className="ouro-texto">justiça</span> para quem protege Mato Grosso do Sul.
             </h1>
             <p>
               A ASPRA-MS representa os praças da Polícia Militar e do Corpo de Bombeiros Militar com assessoria jurídica,
@@ -72,6 +73,7 @@ export function Home() {
             ))}
           </div>
           {!noticias.length && <p className="muted">As notícias da ASPRA-MS aparecem aqui assim que forem publicadas pelo painel.</p>}
+          <CarrosselVantagens parceiros={parceiros} />
         </div>
       </section>
 
@@ -84,7 +86,7 @@ export function Home() {
             </div>
           </div>
           <div className="cartoes servicos-grade">
-            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={JURIDICO_URL} />
+            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={href('/associado?ir=juridico')} />
             <Servico ic={<BadgePercent />} t="Clube de vantagens" d="Descontos em academias, escolas, lazer e serviços. É só mostrar a carteirinha digital." link={href('/parceiros')} />
             <Servico ic={<Landmark />} t="Representação" d="A diretoria leva as demandas dos praças ao Comando, ao Governo e à Assembleia Legislativa." link={href('/noticias')} />
             <Servico ic={<CalendarDays />} t="Eventos e sede" d="Arraiaspra, confraternizações, sorteios e a sede da associação aberta aos associados e famílias." link={href('/agenda')} />
@@ -121,7 +123,7 @@ export function Home() {
               <h2>Descontos para você e sua família</h2>
             </div>
             <a className="btn" href={href('/parceiros')}>
-              Todos os parceiros <ArrowRight size={16} />
+              <span className="botao-largo">Todos os parceiros</span><span className="botao-curto">Ver todos</span> <ArrowRight size={16} />
             </a>
           </div>
           <CarrosselParceiros parceiros={parceiros.filter((p) => p.ativo)} />
@@ -137,7 +139,7 @@ export function Home() {
                 <h2>Próximos eventos</h2>
               </div>
               <a className="btn" href={href('/agenda')}>
-                Agenda completa <ArrowRight size={16} />
+                <span className="botao-largo">Agenda completa</span><span className="botao-curto">Ver agenda</span> <ArrowRight size={16} />
               </a>
             </div>
             <div className="grade g3 mini-agenda">
@@ -259,7 +261,7 @@ export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
         </div>
       </div>
       <button type="button" className="carrossel-seta dir" aria-label="Próximo parceiro" onClick={() => andar(1)}><ChevronRight size={20} /></button>
-      <p className="carrossel-dica">Arraste para o lado ou use as setas</p>
+      <p className="carrossel-dica">Arraste para o lado<span className="dica-setas"> ou use as setas</span></p>
     </div>
   );
 }

@@ -286,9 +286,9 @@ function modelos(): Modelo[] {
 function usuarios(): UsuarioEquipe[] {
   const c = diasAtras(100);
   return [
-    { id: 'u1', nome: 'Ferreira', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
-    { id: 'u2', nome: 'Subtenente Neves', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
-    { id: 'u3', nome: 'Rodrigo Haynan Passos Amaral', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
+    { id: 'u1', nome: 'Presidente (exemplo)', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
+    { id: 'u2', nome: 'Vice-presidente (exemplo)', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
+    { id: 'u3', nome: 'Jurídico (exemplo)', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
     { id: 'u4', nome: 'Secretaria ASPRA', cpf: cpfFicticio(4), cargo: 'Secretária', setor: 'secretaria', admin: false, ativo: true, criado_em: c },
     { id: 'u5', nome: 'Tesouraria ASPRA', cpf: cpfFicticio(5), cargo: 'Diretor Financeiro', setor: 'financeiro', admin: false, ativo: true, criado_em: c },
     { id: 'u6', nome: 'Conselho Fiscal', cpf: cpfFicticio(6), cargo: 'Conselheiro', setor: 'conselho_fiscal', admin: false, ativo: true, criado_em: c },
@@ -430,11 +430,42 @@ function despesas() {
   return lista;
 }
 
+/** Contas mensais fictícias. As descrições iguais às de despesas() já aparecem como lançadas; limpeza e sistema ficam para lançar. */
+function despesasMensais() {
+  const inicio = new Date(new Date().getFullYear(), new Date().getMonth() - 2, 1, 12).toLocaleDateString('sv-SE');
+  const c = (id: string, descricao: string, grupo: string, categoria: string, fornecedor_id: string | null, valor: number, dia_vencimento: number, variavel = false) => ({ id, descricao, grupo, categoria, fornecedor_id, valor, variavel, dia_vencimento, vence_mes_seguinte: false, forma_pagamento: 'Pix', inicio, fim: null, ativo: true, criado_por: 'Secretaria (exemplo)', criado_em: diasAtras(60) });
+  return [
+    c('dm1', 'Salário · auxiliar administrativa', 'Pessoal', 'Salários', 'f5', 2350, 5),
+    c('dm2', 'Salário · serviços gerais', 'Pessoal', 'Salários', 'f6', 1850, 5),
+    c('dm3', 'Encargos sobre a folha (INSS e FGTS)', 'Pessoal', 'Encargos (INSS, FGTS, IRRF)', null, 1290, 20, true),
+    c('dm4', 'Energia elétrica da sede', 'Ocupação da sede', 'Energia elétrica', 'f1', 780, 12, true),
+    c('dm5', 'Água e esgoto da sede', 'Ocupação da sede', 'Água e esgoto', 'f2', 210, 15, true),
+    c('dm6', 'Internet e telefone', 'Ocupação da sede', 'Telefone e internet', 'f7', 189.9, 10),
+    c('dm7', 'Honorários contábeis', 'Serviços de terceiros', 'Contabilidade', 'f4', 1500, 10),
+    c('dm8', 'Insumos de limpeza e copa', 'Administrativas', 'Limpeza e copa', null, 350, 28, true),
+    c('dm9', 'Licença do sistema de escritório', 'Administrativas', 'Sistemas e softwares', null, 120, 30),
+  ];
+}
+
+/** Mensalidades fictícias: três meses para todos, com situações variadas. */
+function mensalidades() {
+  const mes = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - n, 1, 12).toLocaleDateString('sv-SE').slice(0, 7); };
+  return [0, 1, 2].flatMap((n) => associados().filter((a) => n > 0 || a.id !== 'a9').map((a, i) => {
+    const forma = a.id === 'a2' ? 'boleto' : a.forma_pagamento;
+    const paga = n > 0 && !(n === 1 && i % 6 === 5);
+    return { id: `ms${n}-${a.id}`, associado_id: a.id, competencia: mes(n) + '-01', valor: a.mensalidade, forma, situacao: paga ? 'paga' : 'em_aberto', vencimento: forma === 'econsig' ? null : mes(n) + '-28', pago_em: paga ? mes(n) + '-10' : null, boleto: a.id === 'a2' && !n ? 'data:application/pdf;base64,JVBERi0xLjQKJSBleGVtcGxvCg==' : null, criado_em: mes(n) + '-01T12:00:00Z' };
+  }));
+}
+
 export function seed(): Record<string, unknown[]> {
   return {
     associados: associados(),
     filiacoes: filiacoes(),
-    noticias: noticias(),
+    noticias: [
+      ...noticias(),
+      { ...noticias()[0], id: 'np1', slug: 'exemplo-aguardando-aprovacao', titulo: 'Exemplo: notícia aguardando as duas aprovações', destaque: false, publicada: false, enviada_aprovacao: true },
+      { ...noticias()[0], id: 'np2', slug: 'exemplo-falta-presidente', titulo: 'Exemplo: notícia que só falta o Presidente aprovar', destaque: false, publicada: false, enviada_aprovacao: true, aprov_comunicacao_id: 'sim-comunicacao', aprov_comunicacao_por: 'Perfil de teste · Comunicação', aprov_comunicacao_em: diasAtras(1) },
+    ],
     eventos: eventos(),
     parceiros: parceiros(),
     oficios: oficios(),
@@ -450,9 +481,51 @@ export function seed(): Record<string, unknown[]> {
     financeiro_lancamentos: lancamentosFinanceiros(),
     financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
-    despesas: despesas(),
+    despesas: [
+      ...despesas(),
+      { id: 'pd0', tipo: 'compra', descricao: '20 garrafões de água mineral', categoria: 'Limpeza e copa', grupo: 'Administrativas', valor: 240, competencia: dataFrente(-40).slice(0, 7) + '-01', setor_solicitante: 'secretaria', justificativa: 'Consumo da sede (exemplo).', status: 'paga', solicitado_por: 'Secretaria (exemplo)', pago_em: dataFrente(-38), criado_em: diasAtras(40) },
+      { id: 'pd1', tipo: 'compra', descricao: 'Bolas de futebol para o torneio', categoria: 'Eventos e confraternizações', grupo: 'Atividades associativas', valor: 360, competencia: todayIso().slice(0, 7) + '-01', setor_solicitante: 'eventos', justificativa: 'Torneio entre as unidades (exemplo).', status: 'recusada', motivo_recusa: 'Falta o orçamento.', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(2) },
+      { id: 'pd2', tipo: 'reembolso', descricao: 'Combustível da visita às unidades', categoria: 'Combustível e transporte', grupo: 'Administrativas', valor: 180, competencia: todayIso().slice(0, 7) + '-01', gasto_em: todayIso(), chave_pix: 'exemplo@simulacao.invalid', comprovante: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Recibo de exemplo da simulação.'), setor_solicitante: 'eventos', justificativa: 'Visita às unidades (exemplo).', forma_pagamento: 'Pix', status: 'aguardando', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(1) },
+    ],
     financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
+    despesas_mensais: despesasMensais(),
+    caixa_config: [{ id: 1, saldo: 18500, saldo_em: dataFrente(-1), receita_mensal: 28000, receita_dia: 10, reserva: 10000, atualizado_por: 'Diretor Financeiro (exemplo)', atualizado_em: diasAtras(1) }],
     auditoria: [],
+    mensalidades: mensalidades(),
+    pagamento_config: [{ id: 1, pix_chave: 'exemplo@simulacao.invalid', pix_titular: 'Chave de exemplo (simulação)', instrucao: '' }],
+    juridico_pedidos: [
+      { id: 'jp1', associado_id: 'a2', assunto: 'Orientação sobre sindicância', descricao: 'Texto de exemplo da simulação.', preferencia: 'Terça à tarde', status: 'agendado', agendado_para: diasFrente(3, 14), atendente: 'Advogada (exemplo)', resposta: 'Leve os documentos que você recebeu.', criado_em: diasAtras(4) },
+      { id: 'jp2', associado_id: 'a4', assunto: 'Recurso de concurso interno', descricao: 'Texto de exemplo da simulação.', preferencia: '', status: 'solicitado', criado_em: diasAtras(1) },
+    ],
+    advogados: [1, 2, 3].map((n) => ({ id: 'adv' + n, nome: `Advogado(a) ${n} (exemplo)`, oab: 'OAB/MS 00000', area: 'Área de atuação', ordem: n, ativo: true, criado_em: diasAtras(30) })),
+    sugestoes: [
+      { id: 'sg1', associado_id: 'a2', tipo: 'elogio', texto: 'Atendimento muito bom da secretaria.', lida: true, resposta: 'Obrigado pelo carinho!', respondido_por: 'Presidente (exemplo)', criado_em: diasAtras(6) },
+      { id: 'sg2', associado_id: 'a7', tipo: 'sugestao', texto: 'Seria bom ter um torneio de futebol entre as unidades.', lida: false, criado_em: diasAtras(1) },
+    ],
+    contatos_historico: [],
+    sugestoes_midia: [
+      { id: 'sm1', autor_id: 'sim-eventos', autor_nome: 'Diretor de Eventos (exemplo)', tipo: 'noticia', titulo: 'Torneio de futebol entre as unidades', texto: 'Divulgar as inscrições do torneio. Texto de exemplo da simulação.', link: '', status: 'nova', criado_em: diasAtras(1) },
+      { id: 'sm2', autor_id: 'sim-mulheres', autor_nome: 'Diretora de Mulheres (exemplo)', tipo: 'alteracao', titulo: 'Trocar a foto da campanha', texto: 'A foto atual é do ano passado. Texto de exemplo da simulação.', link: '', status: 'atendida', resposta: 'Foto trocada.', respondido_por: 'Comunicação (exemplo)', criado_em: diasAtras(6) },
+    ],
+    alojamento_config: [{ id: 1, aberto: true, modo: 'vaga', aceita_acompanhante: true, max_diarias: null, antecedencia_dias: null, regras: 'Texto de exemplo: aqui entram as regras que a diretoria definir.' }],
+    alojamento_quartos: [
+      { id: 'aq1', nome: 'Alojamento da sede (exemplo)', descricao: 'Na sede da ASPRA-MS', vagas: 4, valor_diaria: null, ativo: true, criado_em: diasAtras(30) },
+    ],
+    alojamento_bloqueios: [{ id: 'ab1', quarto_id: 'aq1', inicio: dataFrente(9), fim: dataFrente(10), motivo: 'Manutenção (exemplo)', criado_em: diasAtras(1) }],
+    alojamento_reservas: [
+      { id: 'ar1', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a3', hospede: NOMES[2][0], telefone: '', entrada: dataFrente(3), saida: dataFrente(5), pessoas: 1, acompanhantes: '', observacao: 'Chego à noite.', valor_total: null, status: 'solicitada', criado_em: diasAtras(0) },
+      { id: 'ar2', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a7', hospede: NOMES[6][0], telefone: '', entrada: dataFrente(-1), saida: dataFrente(2), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'hospedada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(6) },
+      { id: 'ar3', quarto_id: 'aq1', quarto_nome: 'Alojamento da sede (exemplo)', associado_id: 'a5', hospede: NOMES[4][0], telefone: '', entrada: dataFrente(4), saida: dataFrente(7), pessoas: 2, acompanhantes: 'Acompanhante de exemplo', observacao: '', valor_total: null, status: 'confirmada', respondido_por: 'Secretaria (exemplo)', criado_em: diasAtras(3) },
+    ],
+    fass_materiais: [
+      { id: 'fm1', nome: 'Cadeira de rodas', codigo: 'FASS-01', quantidade: 3, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm2', nome: 'Par de muletas', codigo: 'FASS-02', quantidade: 5, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm3', nome: 'Bota ortopédica', codigo: '', quantidade: 1, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+    ],
+    fass_cautelas: [
+      { id: 'fc1', material_id: 'fm1', quantidade: 1, associado_id: 'a3', associado_nome: NOMES[2][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-40), devolver_ate: dataFrente(-10), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(40) },
+      { id: 'fc2', material_id: 'fm3', quantidade: 1, associado_id: 'a7', associado_nome: NOMES[6][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-5), devolver_ate: dataFrente(25), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(5) },
+    ],
   };
 }
 

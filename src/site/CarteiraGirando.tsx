@@ -1,23 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { desenharFrente, desenharVerso } from '../lib/cartao';
-import type { Associado } from '../lib/types';
+import { useState } from 'react';
 
-/** Carteirinha de exemplo (dados fictícios) que gira mostrando frente e verso. */
-const EXEMPLO = { id: 'exemplo', nome: 'Seu Nome Completo Aqui', nascimento: '1990-01-01', numero_carteirinha: '2026000', token_carteirinha: 'exemplo', situacao: 'ativo' } as unknown as Associado;
-
+/** Carteirinha de exemplo que gira mostrando frente e verso. Imagens do modelo enviado pela diretoria, sem dados de nenhum associado. */
 export function CarteiraGirando() {
-  const frente = useRef<HTMLCanvasElement>(null);
-  const verso = useRef<HTMLCanvasElement>(null);
   const [virada, setVirada] = useState(false);
-  useEffect(() => {
-    if (frente.current) desenharFrente(frente.current).catch(() => undefined);
-    if (verso.current) desenharVerso(verso.current, EXEMPLO).catch(() => undefined);
-  }, []);
   return (
     <div className="carteira-palco">
       <button type="button" className={'carteira-giro' + (virada ? ' virada' : '')} onClick={() => setVirada(!virada)} aria-label="Carteirinha de exemplo: toque para virar">
-        <canvas ref={verso} className="carteira-face frente" aria-hidden="true" />
-        <canvas ref={frente} className="carteira-face verso" aria-hidden="true" />
+        <img src="/brand/carteirinha-exemplo-verso.webp" width={1200} height={757} className="carteira-face frente" alt="" loading="lazy" decoding="async" />
+        <img src="/brand/carteirinha-exemplo-frente.webp" width={1200} height={757} className="carteira-face verso" alt="" loading="lazy" decoding="async" />
       </button>
       <small className="muted">Exemplo ilustrativo · toque para virar</small>
     </div>

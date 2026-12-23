@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { BotaoAvisar } from '../components/AvisosCelular';
 import { Campo, flash, Modal } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { diaLocal, errMsg, fmtDate, fmtTime, todayIso, isoParaCampo, campoParaIso, isoMS } from '../lib/format';
@@ -136,6 +137,7 @@ function EventoForm({ e, pode, u, onClose }: { e: Partial<Evento>; pode: boolean
         pode && (
           <>
             {f.id && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={async () => { if (confirm('Excluir compromisso?')) { await remove('eventos', f.id!, u.nome); onClose(); } }}><Trash2 size={15} /> Excluir</button>}
+            {e.id && e.publico && <BotaoAvisar tipo="evento" id={e.id} nome={e.titulo ?? ''} />}
             <button className="btn" onClick={onClose}>Cancelar</button>
             <button className="btn primario" onClick={salvar}>Salvar</button>
           </>

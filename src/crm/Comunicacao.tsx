@@ -1,12 +1,12 @@
 import { href } from '../lib/router';
 import { gerarArteAniversario } from '../lib/arteAniversario';
 import { useState } from 'react';
-import { Bell, Cake, Check, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash2, Wallet, X } from 'lucide-react';
+import { Bell, Cake, CheckCircle2, ImagePlus, MessageCircle, Plus, Share2, Trash2, Wallet, X } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
 import { compressImage, errMsg, fmtDate, fmtTime, isBirthdayToday, maskPhone, todayIso, waLink } from '../lib/format';
-import { remove, save, uploadImagem, useTable } from '../lib/store';
-import type { Associado, Aviso, ContatoSite, EnvioMensagem, Modelo, UsuarioEquipe } from '../lib/types';
+import { atualizar, remove, save, uploadImagem, useTable } from '../lib/store';
+import type { Associado, Aviso, EnvioMensagem, Modelo, UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
 
 const mesAtual = () => new Date().toLocaleDateString('pt-BR', { month: 'long' });
@@ -56,7 +56,7 @@ export function Mensagens({ u }: { u: UsuarioEquipe }) {
 
   const marcarPago = async (a: Associado) => {
     if (!confirm(`Confirmar que ${a.nome_guerra || a.nome} pagou? A situação volta para Ativo e ele sai da lista de cobrança.`)) return;
-    try { await save('associados', { id: a.id, situacao: 'ativo' }, u.nome); flash('Pagamento registrado: associado ativo.'); } catch (e) { flash(errMsg(e), true); }
+    try { await atualizar('associados', a.id, { situacao: 'ativo' }); flash('Pagamento registrado: associado ativo.'); } catch (e) { flash(errMsg(e), true); }
   };
 
   const Linha = ({ a, tipo }: { a: Associado; tipo: Modelo['tipo'] }) => {
@@ -229,33 +229,5 @@ function ImagemModelo({ valor, onChange }: { valor?: string | null; onChange: (v
         <label className="btn peq" style={{ justifySelf: 'start' }}><ImagePlus size={14} /> {busy ? 'Enviando…' : 'Escolher imagem'}<input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => escolher(e.target.files?.[0])} /></label>
       )}
     </Campo>
-  );
-}
-
-export function Contatos({ u }: { u: UsuarioEquipe }) {
-  const { rows } = useTable<ContatoSite>('contatos_site');
-  const pode = podeEditar(u, 'contatos');
-  return (
-    <>
-      <Barra titulo="Fale conosco" sub="Mensagens enviadas pelo formulário do site." />
-      <div className="bloco">
-        <div className="lista-simples">
-          {rows.map((c) => (
-            <div key={c.id} style={{ alignItems: 'flex-start', opacity: c.lida ? 0.6 : 1 }}>
-              <span style={{ flex: 1 }}>
-                <b>{c.nome}</b> <span className="tag">{c.assunto}</span> <span className="data">{fmtDate(c.criado_em)} {fmtTime(c.criado_em)}</span>
-                <p style={{ margin: '6px 0 0' }}>{c.mensagem}</p>
-                <small className="muted">{maskPhone(c.telefone ?? '')} {c.email && '· ' + c.email}</small>
-              </span>
-              <span className="linha">
-                {c.telefone && <a className="btn peq" href={waLink(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é a ASPRA-MS, sobre a sua mensagem pelo site.`)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> Responder</a>}
-                {pode && !c.lida && <button className="btn peq" onClick={() => save('contatos_site', { ...c, lida: true }, u.nome)}><Check size={14} /> Lida</button>}
-              </span>
-            </div>
-          ))}
-          {!rows.length && <Vazio>Nenhuma mensagem.</Vazio>}
-        </div>
-      </div>
-    </>
   );
 }

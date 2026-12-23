@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { ExternalLink, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, ExternalLink, Eye, EyeOff, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
 import { podeEditar } from '../lib/auth';
-import { campoParaIso, isoParaCampo, compressImage, errMsg, fmtDate, nowIso, slugify } from '../lib/format';
-import { DEMO, miniatura, remove, save, uploadImagem, useTable } from '../lib/store';
+import { campoParaIso, isoParaCampo, compressImage, errMsg, fmtDate, fmtTime, nowIso, slugify } from '../lib/format';
+import { aprovarNoticia, mudouNoticia, podeAprovarNoticia, salvarNoticia, type PapelNoticia } from '../lib/atendimento';
+import type { SugestaoMidia } from '../lib/pedidos';
+import { atualizar, DEMO, miniatura, remove, uploadImagem, useTable } from '../lib/store';
 import { CATEGORIAS_NOTICIA, type Noticia, type UsuarioEquipe } from '../lib/types';
 import { linkNoticia } from '../site/Noticias';
 import { Barra } from './Layout';
@@ -11,15 +13,19 @@ import { BRASAO } from '../lib/config';
 
 const localInput = (iso?: string) => isoParaCampo(iso || new Date().toISOString());
 
-export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean }) {
+export function NoticiasAdmin({ u, nova, sugestao }: { u: UsuarioEquipe; nova?: boolean; sugestao?: string }) {
   const { rows, loading } = useTable<Noticia>('noticias');
-  const [edit, setEdit] = useState<Partial<Noticia> | null>(nova ? { categoria: 'Institucional', publicada: true } : null);
+  const [edit, setEdit] = useState<Partial<Noticia> | null>(nova ? { categoria: 'Institucional', } : null);
+  // "Criar notícia" a partir da sugestão de um diretor: abre o editor já preenchido
+  const { rows: sugestoes } = useTable<SugestaoMidia>('sugestoes_midia', !!sugestao);
+  const origem = sugestoes.find((s) => s.id === sugestao);
+  useEffect(() => { if (origem) setEdit({ categoria: 'Institucional', titulo: origem.titulo, corpo: origem.texto, imagem: origem.imagem ?? undefined }); }, [origem?.id]);
   const [q, setQ] = useState('');
   const pode = podeEditar(u, 'noticias');
   const lista = rows
     .filter((n) => !q || n.titulo.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => b.publicada_em.localeCompare(a.publicada_em));
-  const antigas = rows.filter((n) => n.imagem && !n.imagem.startsWith('data:') && !/\/v2\/[\w-]+\.jpg$/.test(n.imagem));
+  const antigas = rows.filter((n) => !n.publicada && n.imagem && !n.imagem.startsWith('data:') && !/\/v2\/[\w-]+\.jpg$/.test(n.imagem));
   const [otimizando, setOtimizando] = useState('');
   const otimizar = async () => {
     if (otimizando || !confirm(`Gerar versões leves de ${antigas.length} imagem(ns)? É feito uma vez e deixa o site mais rápido.`)) return;
@@ -29,20 +35,31 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
       try {
         const blob = await (await fetch(n.imagem!)).blob();
         const dataUrl = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-        await save('noticias', { id: n.id, imagem: await uploadImagem(dataUrl, 'noticias') }, u.nome);
+        await atualizar('noticias', n.id, { imagem: await uploadImagem(dataUrl, 'noticias') });
         ok++;
       } catch { /* imagem de outro site sem permissão: fica como está */ }
     }
     setOtimizando('');
     flash(`${ok} de ${antigas.length} imagens otimizadas.`);
   };
-  const status = (n: Noticia) => (!n.publicada ? ['Rascunho', ''] : new Date(n.publicada_em) > new Date() ? ['Agendada', 'azul'] : ['No site', 'verde']);
+  const status = (n: Noticia) => (n.oculta ? ['Oculta', ''] : !n.publicada ? (n.enviada_aprovacao ? ['Aguardando aprovação', 'ouro'] : ['Rascunho', '']) : new Date(n.publicada_em) > new Date() ? ['Agendada', 'azul'] : ['No site', 'verde']);
+
+  const [busy, setBusy] = useState('');
+  const fazer = async (n: Noticia, acao: () => Promise<unknown>, aviso: string) => {
+    if (busy) return;
+    setBusy(n.id);
+    try { await acao(); flash(aviso); } catch (e) { flash(errMsg(e), true); } finally { setBusy(''); }
+  };
+  const aprovar = (n: Noticia, papel: PapelNoticia) => {
+    const falta = papel === 'presidente' ? !n.aprov_comunicacao_id : !n.aprov_presidente_id;
+    return fazer(n, () => aprovarNoticia(n, u, papel), falta ? 'Aprovação registrada. Falta a ' + (papel === 'presidente' ? 'Comunicação.' : 'aprovação do Presidente.') : 'Aprovada pelos dois. A notícia vai para o site.');
+  };
 
   return (
     <>
-      <Barra titulo="Notícias" sub="Escreva a notícia e publique no site.">
+      <Barra titulo="Notícias" sub="A notícia vai para o site depois da aprovação do Presidente e da Comunicação.">
         {pode && (
-          <button className="btn primario" onClick={() => setEdit({ categoria: 'Institucional', publicada: true })}>
+          <button className="btn primario" onClick={() => setEdit({ categoria: 'Institucional' })}>
             <Plus size={16} /> Nova notícia
           </button>
         )}
@@ -69,10 +86,18 @@ export function NoticiasAdmin({ u, nova }: { u: UsuarioEquipe; nova?: boolean })
                       <td><b>{n.titulo}</b>{n.destaque && <span className="tag ouro" style={{ marginLeft: 6 }}>Destaque</span>}</td>
                       <td><span className="tag">{n.categoria}</span></td>
                       <td>{fmtDate(n.publicada_em)}</td>
-                      <td><span className={'tag ' + cor}>{st}</span></td>
+                      <td>
+                        <span className={'tag ' + cor}>{st}</span>
+                        {(n.enviada_aprovacao || n.aprov_presidente_id || n.aprov_comunicacao_id) && <small className="noticia-aprov">
+                          <span>Presidente: {n.aprov_presidente_id ? `${n.aprov_presidente_por}, ${fmtDate(n.aprov_presidente_em ?? undefined)} ${fmtTime(n.aprov_presidente_em ?? undefined)}` : 'pendente'}</span>
+                          <span>Comunicação: {n.aprov_comunicacao_id ? `${n.aprov_comunicacao_por}, ${fmtDate(n.aprov_comunicacao_em ?? undefined)} ${fmtTime(n.aprov_comunicacao_em ?? undefined)}` : 'pendente'}</span>
+                        </small>}
+                      </td>
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+                        {(['presidente', 'comunicacao'] as const).filter((p) => podeAprovarNoticia(u, n, p)).map((p) => <button key={p} className="btn peq primario" disabled={!!busy} onClick={() => aprovar(n, p)}><Check size={14} /> Aprovar</button>)}
+                        {pode && n.publicada && <button className="btn peq" disabled={!!busy} onClick={() => fazer(n, () => atualizar('noticias', n.id, { oculta: !n.oculta }), n.oculta ? 'A notícia voltou para o site.' : 'Notícia ocultada. Ela continua salva aqui.')}>{n.oculta ? <><Eye size={14} /> Mostrar</> : <><EyeOff size={14} /> Ocultar</>}</button>}
                         {pode && <button className="icone-btn" style={{ display: 'inline-grid' }} title="Editar" onClick={() => setEdit(n)}><Pencil size={16} /></button>}
-                        {n.publicada && <a className="icone-btn" style={{ display: 'inline-grid' }} title="Ver no site" href={linkNoticia(n)} target="_blank" rel="noreferrer"><ExternalLink size={16} /></a>}
+                        {n.publicada && !n.oculta && <a className="icone-btn" style={{ display: 'inline-grid' }} title="Ver no site" href={linkNoticia(n)} target="_blank" rel="noreferrer"><ExternalLink size={16} /></a>}
                       </td>
                     </tr>
                   );
@@ -100,16 +125,17 @@ function Editor({ n, u, todas, onClose }: { n: Partial<Noticia>; u: UsuarioEquip
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const up = (p: Partial<Noticia>) => setF((x) => ({ ...x, ...p }));
-  const salvar = async (publicar: boolean) => {
+  const salvar = async (enviar: boolean) => {
     if (!f.titulo?.trim()) return setErro('Escreva o título.');
     if (!f.resumo?.trim()) return setErro('Escreva o resumo (aparece na lista de notícias do site).');
+    if (n.publicada && mudouNoticia(n, f) && !confirm('Mudar o conteúdo tira a notícia do site até o Presidente e a Comunicação aprovarem de novo. Continuar?')) return;
     setBusy(true);
     try {
       let slug = f.slug || slugify(f.titulo);
       if (todas.some((x) => x.slug === slug && x.id !== f.id)) slug = slug + '-' + Date.now().toString(36).slice(-4);
       const imagem = f.imagem ? await uploadImagem(f.imagem, 'noticias') : undefined;
-      await save<Partial<Noticia>>('noticias', { ...f, slug, imagem, corpo: f.corpo ?? '', publicada: publicar, autor: f.autor ?? u.nome }, u.nome);
-      flash(publicar ? 'Notícia publicada no site.' : 'Rascunho salvo.');
+      await salvarNoticia(n, { ...f, slug, imagem, autor: f.autor ?? u.nome }, enviar, u);
+      flash(!enviar ? 'Rascunho salvo.' : n.publicada && !mudouNoticia(n, f) ? 'Notícia salva.' : 'Notícia enviada para aprovação.');
       onClose();
     } catch (e) {
       setErro(errMsg(e));
@@ -131,8 +157,8 @@ function Editor({ n, u, todas, onClose }: { n: Partial<Noticia>; u: UsuarioEquip
       base={
         <>
           {f.id && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={excluir}><Trash2 size={15} /> Excluir</button>}
-          <button className="btn" onClick={() => salvar(false)} disabled={busy}>Salvar rascunho</button>
-          <button className="btn primario" onClick={() => salvar(true)} disabled={busy}>Publicar no site</button>
+          {!n.publicada && <button className="btn" onClick={() => salvar(false)} disabled={busy}>Salvar rascunho</button>}
+          <button className="btn primario" onClick={() => salvar(true)} disabled={busy}>{n.publicada ? 'Salvar' : 'Enviar para aprovação'}</button>
         </>
       }
     >

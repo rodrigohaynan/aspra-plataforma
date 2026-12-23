@@ -1,39 +1,53 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, Undo2, X } from 'lucide-react';
+import { CalendarClock, Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, TrendingUp, Undo2, X } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, fmtMoney, maskPhone, todayIso } from '../lib/format';
 import { atualizar, save, useTable } from '../lib/store';
 import { ORG } from '../lib/config';
+import { href } from '../lib/router';
 import { SETORES, type UsuarioEquipe } from '../lib/types';
 import {
   FORMAS_PAGAMENTO, PLANO_DESPESAS, STATUS_DESPESA, TIPOS_FORNECEDOR, aprovaDespesa, cadastraFornecedor, daAval, grupoDaCategoria, lancaDespesa, precisaAval,
   type Despesa, type Fornecedor, type StatusDespesa, type TipoFornecedor,
 } from '../lib/financas';
+import { VerComprovante } from './Comprovante';
+import { faltaLancar, mesMais, type DespesaMensal } from '../lib/caixa';
+import { CaixaFuturo } from './CaixaFuturo';
+import { DespesasMensais } from './DespesasMensais';
 import { Barra } from './Layout';
 
-type Aba = 'despesas' | 'fornecedores' | 'relatorio';
+export type AbaDespesas = 'despesas' | 'mensais' | 'caixa' | 'fornecedores' | 'relatorio';
 const mesLabel = (m: string) => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 const somaValor = (l: Despesa[]) => l.reduce((a, d) => a + Number(d.valor || 0), 0);
-const mesMais = (m: string, n: number) => { const [a, b] = m.split('-').map(Number); const d = new Date(a, b - 1 + n, 1); return d.toLocaleDateString('sv-SE').slice(0, 7); };
 const valida = (d: Despesa) => d.status !== 'cancelada' && d.status !== 'recusada';
 
-export function Despesas({ u }: { u: UsuarioEquipe }) {
-  const [aba, setAba] = useState<Aba>('despesas');
+export function Despesas({ u, aba }: { u: UsuarioEquipe; aba: AbaDespesas }) {
+  // a aba fica no endereço, para o menu e os atalhos abrirem direto nela
+  const setAba = (a: AbaDespesas) => { window.location.hash = href(a === 'caixa' ? '/painel/caixa-futuro' : a === 'mensais' ? '/painel/despesas-mensais' : a === 'despesas' ? '/painel/despesas' : '/painel/despesas?aba=' + a); };
   const { rows: despesas, loading, error } = useTable<Despesa>('despesas');
   const { rows: fornecedores } = useTable<Fornecedor>('fornecedores');
+  // no celular as abas rolam de lado: deixa a atual à vista
+  const abas = useRef<HTMLDivElement>(null);
+  useEffect(() => { const c = abas.current; const b = c?.querySelector<HTMLElement>('.ativo'); if (c && b) c.scrollLeft = b.offsetLeft - c.offsetLeft - 12; }, [aba]);
   const porId = useMemo(() => new Map(fornecedores.map((f) => [f.id, f])), [fornecedores]);
   const pendentes = despesas.filter((d) => d.status === 'aguardando');
+  const { rows: mensais } = useTable<DespesaMensal>('despesas_mensais');
+  const faltam = lancaDespesa(u) && !loading ? faltaLancar(mensais, todayIso().slice(0, 7), despesas).length : 0;
   return (
     <>
-      <Barra titulo="Despesas e compras" sub="A Secretaria lança e o Financeiro aprova e paga. A Diretoria e o Conselho Fiscal acompanham." />
-      <div className="seg desp-abas">
+      <Barra titulo="Despesas e compras" sub="A Secretaria lança, os diretores pedem e o Financeiro aprova e paga. A Diretoria e o Conselho Fiscal acompanham." />
+      <div className="seg desp-abas" ref={abas}>
         <button className={aba === 'despesas' ? 'ativo' : ''} onClick={() => setAba('despesas')}><Receipt size={15} /> Despesas{pendentes.length > 0 && <b className="btn-contador">{pendentes.length}</b>}</button>
+        <button className={aba === 'mensais' ? 'ativo' : ''} onClick={() => setAba('mensais')}><CalendarClock size={15} /> Despesas mensais{faltam > 0 && <b className="btn-contador">{faltam}</b>}</button>
+        <button className={aba === 'caixa' ? 'ativo' : ''} onClick={() => setAba('caixa')}><TrendingUp size={15} /> Caixa futuro</button>
         <button className={aba === 'fornecedores' ? 'ativo' : ''} onClick={() => setAba('fornecedores')}><Store size={15} /> Fornecedores</button>
         <button className={aba === 'relatorio' ? 'ativo' : ''} onClick={() => setAba('relatorio')}><FileText size={15} /> Relatório</button>
       </div>
       {error && <p className="erro" role="alert">Não foi possível carregar as despesas. {error}</p>}
       {aba === 'despesas' && <ListaDespesas u={u} despesas={despesas} loading={loading} fornecedores={fornecedores} porId={porId} />}
+      {aba === 'mensais' && <DespesasMensais u={u} despesas={despesas} carregando={loading} fornecedores={fornecedores} />}
+      {aba === 'caixa' && <CaixaFuturo u={u} despesas={despesas} carregando={loading} />}
       {aba === 'fornecedores' && <ListaFornecedores u={u} fornecedores={fornecedores} despesas={despesas} />}
       {aba === 'relatorio' && <Relatorio u={u} despesas={despesas} porId={porId} />}
     </>
@@ -75,7 +89,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
   };
   const aprovar = async (d: Despesa) => {
     if (!confirm(`Aprovar "${d.descricao}" de ${fmtMoney(Number(d.valor))}?`)) return;
-    try { await save('despesas', { id: d.id, status: 'aprovada', aprovado_por: u.nome, aprovado_em: new Date().toISOString(), motivo_recusa: null }, u.nome); flash('Despesa aprovada.'); } catch (e) { flash(errMsg(e), true); }
+    try { await atualizar('despesas', d.id, { status: 'aprovada', aprovado_por: u.nome, aprovado_em: new Date().toISOString(), motivo_recusa: null }); flash('Despesa aprovada.'); } catch (e) { flash(errMsg(e), true); }
   };
   return (
     <>
@@ -111,15 +125,16 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
                     <span className="desp-linha2">
                       <span className={'tag ' + STATUS_DESPESA[d.status].cor}>{STATUS_DESPESA[d.status].nome}</span>
                       {d.tipo === 'compra' && <span className="tag laranja">Compra</span>}
+                      {d.tipo === 'reembolso' && <span className="tag laranja">Reembolso</span>}
                       {d.aval_status && <span className={'tag ' + (d.aval_status === 'aprovado' ? 'verde' : d.aval_status === 'negado' ? 'vermelho' : 'laranja')}>{d.aval_status === 'pendente' ? 'Aguardando aval do Presidente' : d.aval_status === 'aprovado' ? 'Com aval do Presidente' : 'Aval negado'}</span>}
-                      {!d.aval_status && d.status === 'aprovada' && precisaAval(d) && <span className="tag laranja">Precisa de aval</span>}
+                      {!d.aval_status && d.status === 'aprovada' && precisaAval(d, u) && <span className="tag laranja">Precisa de aval</span>}
                       <span>{d.categoria}</span>
                       {f && <span>· {f.nome}</span>}
                     </span>
                     <small className="muted desp-linha3">
                       {d.status === 'paga' ? `Paga em ${fmtDate(d.pago_em ?? undefined)}` : d.vencimento ? `Vence em ${fmtDate(d.vencimento)}` : 'Sem vencimento'}
                       {vencida && <b className="desp-vencida"> · vencida</b>}
-                      {' · '}lançada por {d.solicitado_por || '—'}
+                      {' · '}{d.solicitante_id ? 'pedido de ' : 'lançada por '}{d.solicitado_por || '—'}
                       {d.status === 'recusada' && d.motivo_recusa ? ` · motivo: ${d.motivo_recusa}` : ''}
                       {d.aval_status === 'negado' && d.aval_obs ? ` · aval negado: ${d.aval_obs}` : ''}
                     </small>
@@ -127,7 +142,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
                   {aprova && (d.status === 'aguardando' || d.status === 'aprovada') && (
                     <div className="desp-acoes">
                       {d.status === 'aguardando' && <><button className="btn peq primario" onClick={() => aprovar(d)}><Check size={14} /> Aprovar</button><button className="btn peq perigo" onClick={() => setAcao({ tipo: 'recusar', d })}><X size={14} /> Recusar</button></>}
-                      {d.status === 'aprovada' && (d.aval_status === 'pendente' || d.aval_status === 'negado' || precisaAval(d) ? null : <button className="btn peq primario" onClick={() => setAcao({ tipo: 'pagar', d })}><CircleDollarSign size={14} /> Registrar pagamento</button>)}
+                      {d.status === 'aprovada' && (d.aval_status === 'pendente' || d.aval_status === 'negado' || precisaAval(d, u) ? null : <button className="btn peq primario" onClick={() => setAcao({ tipo: 'pagar', d })}><CircleDollarSign size={14} /> Registrar pagamento</button>)}
                       {(d.aval_status == null || d.aval_status === 'negado') && <button className="btn peq" onClick={() => pedirAval(d)}><Stamp size={14} /> {d.aval_status === 'negado' ? 'Pedir aval de novo' : 'Pedir aval do Presidente'}</button>}
                     </div>
                   )}
@@ -144,13 +159,19 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
         )}
       </div>
       <p className="muted peq-txt">A aprovação no sistema não substitui as assinaturas exigidas pelo Estatuto.</p>
-      {edit && <DespesaForm key={edit.id || 'nova'} u={u} inicial={edit} fornecedores={fornecedores} onClose={() => setEdit(null)} />}
+      {edit && <DespesaForm key={edit.id || 'nova-' + (edit.descricao ?? '')} u={u} inicial={edit} fornecedores={fornecedores} lancadas={despesas} onRepetir={(d) => setEdit(copiaDespesa(d))} onClose={() => setEdit(null)} />}
       {acao && <AcaoForm u={u} acao={acao} onClose={() => setAcao(null)} />}
     </>
   );
 }
 
-function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
+/** Novo lançamento com os dados de um anterior: valor e datas ficam para conferir. */
+const copiaDespesa = (d: Despesa): Partial<Despesa> => ({
+  tipo: d.tipo === 'reembolso' ? 'despesa' : d.tipo, descricao: d.descricao, categoria: d.categoria, grupo: d.grupo, fornecedor_id: d.fornecedor_id, valor: d.valor, forma_pagamento: d.forma_pagamento,
+  setor_solicitante: d.setor_solicitante, justificativa: d.justificativa, competencia: todayIso().slice(0, 7), status: 'aguardando',
+});
+
+function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }: { lancadas: Despesa[]; onRepetir: (d: Despesa) => void; u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
   const [f, setF] = useState<Partial<Despesa>>({ ...inicial, competencia: (inicial.competencia || todayIso()).slice(0, 7) });
   const [repetir, setRepetir] = useState(1);
   const [novoForn, setNovoForn] = useState(false);
@@ -160,6 +181,9 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
   const nova = !f.id;
   const editavel = lancaDespesa(u) && (aprova || nova || f.status === 'aguardando' || f.status === 'recusada');
   const up = (v: Partial<Despesa>) => setF((x) => ({ ...x, ...v }));
+  // descrições já lançadas, sem repetir, da mais recente para a mais antiga
+  const anteriores = [...new Map([...lancadas].sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em))).map((d) => [d.descricao.trim().toLowerCase(), d])).values()].reverse();
+  const igual = nova && f.descricao ? anteriores.find((d) => d.descricao.trim().toLowerCase() === f.descricao!.trim().toLowerCase()) : undefined;
   const ativos = fornecedores.filter((x) => x.ativo || x.id === f.fornecedor_id).sort((a, b) => a.nome.localeCompare(b.nome));
   const salvar = async (status?: StatusDespesa) => {
     if (busy || !editavel) return;
@@ -185,16 +209,17 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
         }
         flash(n > 1 ? `${n} despesas lançadas para aprovação.` : aprova ? 'Despesa lançada.' : 'Despesa enviada ao Financeiro para aprovação.');
       } else {
-        await save('despesas', { id: f.id, ...base, competencia: f.competencia + '-01', vencimento: f.vencimento || null, ...(status ? { status } : {}), ...(status === 'aguardando' ? { motivo_recusa: null } : {}) }, u.nome);
+        await atualizar('despesas', f.id!, { ...base, competencia: f.competencia + '-01', vencimento: f.vencimento || null, ...(status ? { status } : {}), ...(status === 'aguardando' ? { motivo_recusa: null } : {}) });
         flash(status === 'cancelada' ? 'Despesa cancelada.' : status === 'aguardando' && f.status === 'recusada' ? 'Despesa reenviada ao Financeiro.' : 'Despesa atualizada.');
       }
       onClose();
     } catch (e) { setErro(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal titulo={nova ? 'Lançar despesa' : f.tipo === 'compra' ? 'Compra' : 'Despesa'} onClose={() => !busy && onClose()} largo base={<>
+    <Modal titulo={nova ? 'Lançar despesa' : f.tipo === 'compra' ? 'Compra' : f.tipo === 'reembolso' ? 'Reembolso' : 'Despesa'} onClose={() => !busy && onClose()} largo base={<>
       {!nova && editavel && f.status !== 'paga' && f.status !== 'cancelada' && <button className="btn perigo" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => confirm('Cancelar esta despesa?') && salvar('cancelada')}>Cancelar despesa</button>}
       {!nova && aprova && f.status === 'cancelada' && <button className="btn" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => salvar('aguardando')}><Undo2 size={15} /> Reabrir</button>}
+      {!nova && lancaDespesa(u) && <button className="btn" disabled={busy} onClick={() => onRepetir(inicial as Despesa)}>Repetir pedido</button>}
       <button className="btn" onClick={onClose} disabled={busy}>Fechar</button>
       {editavel && f.status === 'recusada' && <button className="btn primario" disabled={busy} onClick={() => salvar('aguardando')}>Corrigir e reenviar</button>}
       {editavel && f.status !== 'recusada' && <button className="btn primario" disabled={busy} onClick={() => salvar()}>{busy ? 'Salvando…' : nova ? (aprova ? 'Lançar' : 'Enviar para aprovação') : 'Salvar'}</button>}
@@ -210,13 +235,22 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
           {f.pago_em && <small>Paga em {fmtDate(f.pago_em)}{f.pago_registrado_por ? ' · registrado por ' + f.pago_registrado_por : ''}</small>}
         </div>
       )}
+      {(f.comprovante || f.tipo === 'reembolso') && (
+        <div className="desp-historico">
+          {f.gasto_em && <small>Data do gasto: {fmtDate(f.gasto_em)}</small>}
+          {f.chave_pix && <small>Chave Pix de quem pediu: <b>{f.chave_pix}</b></small>}
+          {f.comprovante && <span><VerComprovante arquivo={f.comprovante} /></span>}
+        </div>
+      )}
       {!editavel && !nova && <p className="muted peq-txt">{lancaDespesa(u) ? 'Esta despesa já foi analisada pelo Financeiro. Para alterar, fale com o Financeiro.' : 'Somente leitura.'}</p>}
       <fieldset className="grade" disabled={!editavel || busy} style={{ border: 0, padding: 0, margin: 0 }}>
-        <div className="seg" style={{ justifySelf: 'start' }}>
+        {f.tipo !== 'reembolso' && <div className="seg" style={{ justifySelf: 'start' }}>
           <button type="button" className={f.tipo !== 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'despesa' })}>Despesa / conta</button>
           <button type="button" className={f.tipo === 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'compra' })}>Pedido de compra</button>
-        </div>
-        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : 'Ex.: Energia elétrica da sede'} onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        </div>}
+        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : 'Ex.: Energia elétrica da sede'} list="despesas-anteriores" onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        {nova && <datalist id="despesas-anteriores">{anteriores.slice(0, 100).map((d) => <option key={d.id} value={d.descricao}>{fmtMoney(Number(d.valor))}</option>)}</datalist>}
+        {igual && f.valor == null && <button type="button" className="btn peq" style={{ justifySelf: 'start' }} onClick={() => up(copiaDespesa(igual))}>Usar os dados do último lançamento ({fmtMoney(Number(igual.valor))})</button>}
         <div className="grade g2">
           <Campo label="Categoria">
             <select value={f.categoria} onChange={(e) => up({ categoria: e.target.value, grupo: grupoDaCategoria(e.target.value) })}>
@@ -248,7 +282,7 @@ function DespesaForm({ u, inicial, fornecedores, onClose }: { u: UsuarioEquipe; 
         </div>
         <Campo label={f.tipo === 'compra' ? 'Justificativa da compra *' : 'Observação'}><textarea rows={2} maxLength={1000} value={f.justificativa || ''} onChange={(e) => up({ justificativa: e.target.value })} /></Campo>
         {nova && (
-          <Campo label="Repetir nos próximos meses" dica="Para contas fixas como salários, aluguel e internet. Cada mês vai para aprovação.">
+          <Campo label="Repetir nos próximos meses" dica="Para parcelas com fim certo. Contas de todo mês, como água, luz e salários, ficam melhor em Despesas mensais.">
             <select value={repetir} onChange={(e) => setRepetir(Number(e.target.value))}>{[1, 2, 3, 6, 12].map((n) => <option key={n} value={n}>{n === 1 ? 'Somente este mês' : `${n} meses (inclui este)`}</option>)}</select>
           </Campo>
         )}
@@ -273,9 +307,9 @@ function AcaoForm({ u, acao, onClose }: { u: UsuarioEquipe; acao: { tipo: 'recus
     setBusy(true);
     try {
       if (acao.tipo === 'negar_aval') await atualizar('despesas', acao.d.id, { aval_status: 'negado', aval_obs: motivo.trim() });
-      else if (acao.tipo === 'recusar') await save('despesas', { id: acao.d.id, status: 'recusada', motivo_recusa: motivo.trim(), aprovado_por: u.nome, aprovado_em: new Date().toISOString() }, u.nome);
-      else await save('despesas', { id: acao.d.id, status: 'paga', pago_em: data, forma_pagamento: forma, pago_registrado_por: u.nome }, u.nome);
-      flash(acao.tipo === 'negar_aval' ? 'Aval negado. O Financeiro foi avisado pelo painel.' : acao.tipo === 'recusar' ? 'Despesa recusada. A Secretaria pode corrigir e reenviar.' : 'Pagamento registrado.');
+      else if (acao.tipo === 'recusar') await atualizar('despesas', acao.d.id, { status: 'recusada', motivo_recusa: motivo.trim(), aprovado_por: u.nome, aprovado_em: new Date().toISOString() });
+      else await atualizar('despesas', acao.d.id, { status: 'paga', pago_em: data, forma_pagamento: forma, pago_registrado_por: u.nome });
+      flash(acao.tipo === 'negar_aval' ? 'Aval negado. O Financeiro foi avisado pelo painel.' : acao.tipo === 'recusar' ? 'Despesa recusada. Quem pediu pode corrigir e reenviar.' : 'Pagamento registrado.');
       onClose();
     } catch (e) { setErro(errMsg(e)); } finally { setBusy(false); }
   };
@@ -288,7 +322,7 @@ function AcaoForm({ u, acao, onClose }: { u: UsuarioEquipe; acao: { tipo: 'recus
       {acao.tipo === 'negar_aval' ? (
         <Campo label="Motivo (o Financeiro vai ver)"><textarea rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: renegociar o valor; deixar para o próximo mês" /></Campo>
       ) : acao.tipo === 'recusar' ? (
-        <Campo label="Motivo (a Secretaria vai ver)"><textarea rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: falta a nota fiscal; valor acima do orçado" /></Campo>
+        <Campo label="Motivo (quem pediu vai ver)"><textarea rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: falta a nota fiscal; valor acima do orçado" /></Campo>
       ) : (
         <div className="grade g2">
           <Campo label="Data do pagamento"><input type="date" max={todayIso()} value={data} onChange={(e) => setData(e.target.value)} /></Campo>
