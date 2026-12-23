@@ -1,13 +1,14 @@
 import { LigarAvisos } from '../components/AvisosCelular';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sininho } from '../components/Sininho';
 import { useAvisosAssociado, useAvisosEquipe, useSino } from '../lib/sininho';
 import { ArrowRight, Bell, Gavel, KeyRound, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { TrocarSenha } from '../components/Senha';
+import { Abertura } from '../components/Abertura';
 import { Login } from '../components/Login';
 import { Situacao } from '../components/ui';
 import { CartaoVirtual } from '../components/CartaoSocio';
-import { sair, useSessao } from '../lib/auth';
+import { sair, useSessao, type Sessao } from '../lib/auth';
 import { ORG } from '../lib/config';
 import { fmtDate } from '../lib/format';
 import { href } from '../lib/router';
@@ -22,24 +23,29 @@ import { MeusDados } from './MeusDados';
 
 export function AreaAssociado() {
   const { sessao, pronto } = useSessao();
-  const [trocar, setTrocar] = useState(false);
-  // Só depois da entrada: o visitante não lê estas tabelas, e a lista precisa vir já com o acesso da pessoa.
-  const entrou = !!sessao && !sessao.trocarSenha;
-  const { rows: avisos, loading: carregandoAvisos, error: erroAvisos } = useTable<Aviso>('avisos', entrou);
-  const { rows: parceiros } = useTable<Parceiro>('parceiros');
-  const { rows: associados } = useTable<Associado>('associados', entrou);
-  if (!pronto) return null;
+  if (!pronto) return <Abertura />;
   if (!sessao) return <Login destino="associado" />;
   if (sessao.trocarSenha) return <TrocarSenha obrigatoria onClose={() => {}} />;
+  return <AreaDaPessoa sessao={sessao} />;
+}
+
+/** Só aparece depois da entrada: o visitante não lê estas tabelas, e a lista precisa vir já com o acesso da pessoa. */
+function AreaDaPessoa({ sessao }: { sessao: Sessao }) {
+  const [trocar, setTrocar] = useState(false);
+  const { rows: avisos, loading: carregandoAvisos, error: erroAvisos } = useTable<Aviso>('avisos');
+  const { rows: parceiros } = useTable<Parceiro>('parceiros');
+  const { rows: associados, loading: carregandoCadastro } = useTable<Associado>('associados');
   // Quem é da equipe e também é sócio (mesmo CPF) vê o próprio cartão aqui.
   const a =
     sessao.tipo === 'associado'
       ? associados.find((x) => x.id === sessao.associado.id) ?? sessao.associado
       : associados.find((x) => x.cpf && x.cpf === sessao.usuario.cpf);
-  if (!a) {
-    if (associados.length || sessao.tipo === 'associado') window.location.hash = '/painel';
-    return null;
-  }
+  // Equipe sem cadastro de sócio vai para o painel.
+  const semCadastro = !a && !carregandoCadastro;
+  useEffect(() => {
+    if (semCadastro) window.location.hash = '/painel';
+  }, [semCadastro]);
+  if (!a) return <Abertura />;
   const avisosRecentes = avisos.filter((v) => v.publico === 'associados').slice(0, 5);
   return (
     <>
