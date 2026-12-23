@@ -1,6 +1,7 @@
 // Convite para instalar o app. O Chrome só mostra o convite dele quando quer; aqui guardamos o pedido
 // para o nosso botão funcionar sempre que o aparelho permitir.
 import { useEffect, useState } from 'react';
+import { ehCelular } from './telaCelular';
 
 interface PedidoInstalacao extends Event {
   prompt(): Promise<void>;
@@ -25,15 +26,9 @@ window.addEventListener('appinstalled', () => {
 const ua = navigator.userAgent;
 /** Aberto pelo ícone do app (não pelo navegador). */
 const noApp = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-/** screen.width é o tamanho real do aparelho, mesmo no modo "Site para computador". */
-const celular = () => window.screen.width < 600;
-
-/** O navegador está em "Site para computador": ignora o tamanho do celular e desenha tudo pequeno (980 px de largura). */
-const telaDeComputador = () => celular() && document.documentElement.clientWidth >= 900;
-
 export type ComoInstalar = 'botao' | 'iphone' | 'embutido' | 'menu';
 function comoInstalar(): ComoInstalar | null {
-  if (noApp() || instalou || !celular()) return null;
+  if (noApp() || instalou || !ehCelular()) return null;
   if (pedido) return 'botao';
   if (/FBAN|FBAV|Instagram|; wv\)/.test(ua)) return 'embutido';
   if (/iPhone|iPad|iPod/.test(ua)) return 'iphone';
@@ -60,10 +55,10 @@ export async function instalarApp() {
 }
 
 export function useInstalar() {
-  const ler = () => ({ como: dispensado() ? null : comoInstalar(), pequena: telaDeComputador(), noApp: noApp() });
-  const [estado, setEstado] = useState(ler);
+  const ler = () => (dispensado() ? null : comoInstalar());
+  const [como, setComo] = useState(ler);
   useEffect(() => {
-    const fn = () => setEstado(ler());
+    const fn = () => setComo(ler());
     fn();
     subs.add(fn);
     window.addEventListener('resize', fn);
@@ -72,5 +67,5 @@ export function useInstalar() {
       window.removeEventListener('resize', fn);
     };
   }, []);
-  return estado;
+  return como;
 }

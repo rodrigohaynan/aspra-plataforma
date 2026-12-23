@@ -8,21 +8,10 @@ const PASSOS: Record<Exclude<ComoInstalar, 'botao'>, string> = {
   embutido: 'Abra este site no Chrome (Android) ou no Safari (iPhone) e toque em Instalar.',
 };
 
-/** Convite para instalar o app e aviso quando o navegador está em "Site para computador". Só no celular. */
+/** Convite para instalar o app. Só no celular e fora do app. */
 export function ConviteApp() {
-  const { como, pequena, noApp } = useInstalar();
+  const como = useInstalar();
   const [passos, setPassos] = useState(false);
-  if (pequena)
-    return (
-      <div className="tela-pequena" role="alert">
-        <b>A tela está pequena?</b>
-        <p>
-          O navegador está no modo "Site para computador".{' '}
-          {noApp ? 'Abra o site da ASPRA-MS no navegador' : 'Aqui no navegador'}, toque nos três pontinhos (⋮) e desmarque <b>Site para computador</b>.
-          {noApp && ' Depois feche o app e abra de novo.'}
-        </p>
-      </div>
-    );
   if (!como) return null;
   return (
     <aside className="convite-app" aria-label="Instalar o aplicativo">

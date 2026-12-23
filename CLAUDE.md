@@ -25,9 +25,8 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Fundo branco do começo ao fim: `background_color` do manifest, `#abertura-inicial` no `index.html` e `src/components/Abertura.tsx` têm o mesmo desenho (mudou um, mude o outro). Com fundo verde o Android mostrava o ícone num quadrado branco e o nome em preto.
 - Enquanto espera a sessão ou os dados no app e no painel, mostrar `<Abertura />`, nunca `return null` (tela vazia). O site público não tem tela de abertura.
 - `public/sw.js`: `/assets/` vem do aparelho; `/brand/` e `/artes-parceiros/` mostram a cópia e atualizam para a próxima abertura; a página vem da internet primeiro. Mudou a regra, subir o número do `CACHE`.
-
 - Convite para instalar: `src/lib/instalar.ts` + `src/components/ConviteApp.tsx`, no topo do site, do login e da Área do Associado, só no celular e fora do app. "Agora não" esconde por 7 dias.
-- Tela minúscula no celular (980 px) é o modo "Site para computador" do navegador, que ignora a etiqueta `viewport`. O código não consegue desligar; o mesmo componente mostra como desligar.
+- Tela minúscula no celular (980 px) é o modo "Site para computador" do navegador, que ignora a etiqueta `viewport`. `src/lib/telaCelular.ts` devolve o tamanho do celular (zoom + `@media` e vw/vh refeitos). Por isso: larguras no CSS só com `max-width`/`min-width` em px, nada de vw/vh em `style=` no TSX, e sem animação nesse modo.
 
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.

@@ -5,10 +5,11 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { telaAjustada } from '../lib/telaCelular';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const semMovimento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const semMovimento = () => typeof window !== 'undefined' && (telaAjustada() || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const celular = () => window.matchMedia('(max-width: 640px)').matches;
 
 /** Elementos que entram em sequência ao aparecer na tela. */

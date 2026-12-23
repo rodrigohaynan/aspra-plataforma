@@ -8,6 +8,9 @@ import '@fontsource/montserrat/latin-900.css';
 import '@fontsource/montserrat/latin-800-italic.css';
 import './styles.css';
 import App from './App';
+import { ajustarTelaCelular } from './lib/telaCelular';
+
+ajustarTelaCelular();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
