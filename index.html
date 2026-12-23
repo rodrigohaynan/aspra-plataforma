@@ -42,6 +42,8 @@
     <script>
       // O site público não tem tela de abertura.
       if (/^#\/(associado|painel)/.test(location.hash)) document.documentElement.classList.add('abre-app');
+      // "Site para computador" no celular: abertura no tamanho certo (o resto em src/lib/telaCelular.ts).
+      if (screen.width < 600 && innerWidth >= 900) document.documentElement.style.zoom = innerWidth / screen.width;
     </script>
   </head>
   <body>

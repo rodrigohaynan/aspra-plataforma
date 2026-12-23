@@ -196,7 +196,9 @@ export function EditorFoto({ inicial, onSalvar, onClose }: { inicial?: string; o
             }}
             onPointerMove={(e) => {
               const d = arrasto.current;
-              if (d) setPos(limitar(d.px + e.clientX - d.x, d.py + e.clientY - d.y));
+              if (!d) return;
+              const k = e.currentTarget.getBoundingClientRect().width / VW; // página aumentada: o dedo anda k vezes mais
+              setPos(limitar(d.px + (e.clientX - d.x) / k, d.py + (e.clientY - d.y) / k));
             }}
             onPointerUp={() => (arrasto.current = null)}
             onWheel={(e) => img && setZoom((z) => Math.min(4, Math.max(1, z - e.deltaY * 0.0015)))}
