@@ -1,3 +1,4 @@
+import { LigarAvisos } from '../components/AvisosCelular';
 import { useState } from 'react';
 import { ArrowRight, Bell, Gavel, KeyRound, LayoutDashboard, LogOut, MessageCircle } from 'lucide-react';
 import { TrocarSenha } from '../components/Senha';
@@ -78,6 +79,7 @@ export function AreaAssociado() {
                 ))}
               </div>
               {!avisosRecentes.length && <p className="muted peq-txt" role="status">{carregandoAvisos ? 'Carregando avisos…' : erroAvisos ? 'Não foi possível carregar os avisos.' : 'Nenhum aviso no momento.'}</p>}
+              <LigarAvisos />
             </div>
             <div className="linha area-associado-acoes">
               {sessao.tipo === 'equipe' && <a className="btn" href={href('/painel')}><LayoutDashboard size={16} /> Meu painel de gestão</a>}

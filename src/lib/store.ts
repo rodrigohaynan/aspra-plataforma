@@ -6,7 +6,7 @@ import { seed } from './seed';
 import { SIMULACAO,PERFIS_TESTE } from './preview';
 import type { Dependente, UsuarioEquipe } from './types';
 import { MSG_VER_COMO, verComoAtivo } from './verComo';
-import { nowIso, uid } from './format';
+import { compressImage, nowIso, uid } from './format';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -18,7 +18,7 @@ export const DEMO = !configured;
 
 // Modo "Ver como" (admin vendo como outro usuário): toda escrita no banco, arquivos e funções é bloqueada.
 if (supabase) {
-  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha', 'associados_contato', 'rol_mulheres', 'rol_mulheres_contatos', 'rol_mulheres_triagem']);
+  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha', 'associados_contato', 'produtos_ja_lancados', 'fass_buscar_associado', 'rol_mulheres', 'rol_mulheres_contatos', 'rol_mulheres_triagem']);
   const deFrom = supabase.from.bind(supabase);
   (supabase as unknown as { from: unknown }).from = (t: string) => {
     const q = deFrom(t) as unknown as Record<string, unknown>;
@@ -76,7 +76,12 @@ export type Tabela =
   | 'juridico_pedidos'
   | 'advogados'
   | 'sugestoes'
-  | 'contatos_historico';
+  | 'contatos_historico'
+  | 'sugestoes_midia'
+  | 'fass_materiais'
+  | 'fass_cautelas'
+  | 'despesas_mensais'
+  | 'caixa_config';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -130,6 +135,7 @@ const ORDER: Partial<Record<Tabela, string>> = {
   parceiros: 'nome',
   oficios: 'numero',
   pagamento_config: 'id',
+  caixa_config: 'id',
 };
 
 export async function list<T>(t: Tabela): Promise<T[]> {
@@ -357,6 +363,25 @@ export async function uploadBoleto(file: File, associadoId: string): Promise<str
   const { error } = await supabase!.storage.from('boletos').upload(path, file, { contentType: 'application/pdf' });
   if (error) throw error;
   return path;
+}
+/** Nota, recibo ou orçamento do diretor (PDF ou foto) no bucket privado "comprovantes", na pasta dele. */
+export async function uploadComprovante(file: File, equipeId: string): Promise<string> {
+  const pdf = await file.slice(0, 5).text() === '%PDF-';
+  if (!pdf && !file.type.startsWith('image/')) throw new Error('Envie um PDF ou uma foto.');
+  const dados = pdf ? file : await (await fetch(await compressImage(file, 1600))).blob();
+  if (dados.size > 5 * 1024 * 1024) throw new Error('O arquivo deve ter até 5 MB.');
+  const tipo = pdf ? 'application/pdf' : 'image/jpeg';
+  if (DEMO) return new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(new Blob([dados], { type: tipo })); });
+  const path = `${equipeId}/${uid()}.${pdf ? 'pdf' : 'jpg'}`;
+  const { error } = await supabase!.storage.from('comprovantes').upload(path, dados, { contentType: tipo });
+  if (error) throw error;
+  return path;
+}
+export async function linkComprovante(ref: string): Promise<string> {
+  if (DEMO || ref.startsWith('data:')) return ref;
+  const { data, error } = await supabase!.storage.from('comprovantes').createSignedUrl(ref, 600);
+  if (error) throw error;
+  return data.signedUrl;
 }
 /** Link temporário do boleto (só o dono e o Financeiro conseguem gerar). */
 export async function linkBoleto(ref: string): Promise<string> {

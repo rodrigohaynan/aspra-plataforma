@@ -430,6 +430,23 @@ function despesas() {
   return lista;
 }
 
+/** Contas mensais fictícias. As descrições iguais às de despesas() já aparecem como lançadas; limpeza e sistema ficam para lançar. */
+function despesasMensais() {
+  const inicio = new Date(new Date().getFullYear(), new Date().getMonth() - 2, 1, 12).toLocaleDateString('sv-SE');
+  const c = (id: string, descricao: string, grupo: string, categoria: string, fornecedor_id: string | null, valor: number, dia_vencimento: number, variavel = false) => ({ id, descricao, grupo, categoria, fornecedor_id, valor, variavel, dia_vencimento, vence_mes_seguinte: false, forma_pagamento: 'Pix', inicio, fim: null, ativo: true, criado_por: 'Secretaria (exemplo)', criado_em: diasAtras(60) });
+  return [
+    c('dm1', 'Salário · auxiliar administrativa', 'Pessoal', 'Salários', 'f5', 2350, 5),
+    c('dm2', 'Salário · serviços gerais', 'Pessoal', 'Salários', 'f6', 1850, 5),
+    c('dm3', 'Encargos sobre a folha (INSS e FGTS)', 'Pessoal', 'Encargos (INSS, FGTS, IRRF)', null, 1290, 20, true),
+    c('dm4', 'Energia elétrica da sede', 'Ocupação da sede', 'Energia elétrica', 'f1', 780, 12, true),
+    c('dm5', 'Água e esgoto da sede', 'Ocupação da sede', 'Água e esgoto', 'f2', 210, 15, true),
+    c('dm6', 'Internet e telefone', 'Ocupação da sede', 'Telefone e internet', 'f7', 189.9, 10),
+    c('dm7', 'Honorários contábeis', 'Serviços de terceiros', 'Contabilidade', 'f4', 1500, 10),
+    c('dm8', 'Insumos de limpeza e copa', 'Administrativas', 'Limpeza e copa', null, 350, 28, true),
+    c('dm9', 'Licença do sistema de escritório', 'Administrativas', 'Sistemas e softwares', null, 120, 30),
+  ];
+}
+
 /** Mensalidades fictícias: três meses para todos, com situações variadas. */
 function mensalidades() {
   const mes = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - n, 1, 12).toLocaleDateString('sv-SE').slice(0, 7); };
@@ -464,8 +481,15 @@ export function seed(): Record<string, unknown[]> {
     financeiro_lancamentos: lancamentosFinanceiros(),
     financeiro_econsig: folhasEconsig(),
     financeiro_relatorios: relatoriosContabeis(),
-    despesas: despesas(),
+    despesas: [
+      ...despesas(),
+      { id: 'pd0', tipo: 'compra', descricao: '20 garrafões de água mineral', categoria: 'Limpeza e copa', grupo: 'Administrativas', valor: 240, competencia: dataFrente(-40).slice(0, 7) + '-01', setor_solicitante: 'secretaria', justificativa: 'Consumo da sede (exemplo).', status: 'paga', solicitado_por: 'Secretaria (exemplo)', pago_em: dataFrente(-38), criado_em: diasAtras(40) },
+      { id: 'pd1', tipo: 'compra', descricao: 'Bolas de futebol para o torneio', categoria: 'Eventos e confraternizações', grupo: 'Atividades associativas', valor: 360, competencia: todayIso().slice(0, 7) + '-01', setor_solicitante: 'eventos', justificativa: 'Torneio entre as unidades (exemplo).', status: 'recusada', motivo_recusa: 'Falta o orçamento.', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(2) },
+      { id: 'pd2', tipo: 'reembolso', descricao: 'Combustível da visita às unidades', categoria: 'Combustível e transporte', grupo: 'Administrativas', valor: 180, competencia: todayIso().slice(0, 7) + '-01', gasto_em: todayIso(), chave_pix: 'exemplo@simulacao.invalid', comprovante: 'data:text/plain;charset=utf-8,' + encodeURIComponent('Recibo de exemplo da simulação.'), setor_solicitante: 'eventos', justificativa: 'Visita às unidades (exemplo).', forma_pagamento: 'Pix', status: 'aguardando', solicitado_por: 'Diretor de Eventos (exemplo)', solicitante_id: 'sim-eventos', criado_em: diasAtras(1) },
+    ],
     financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
+    despesas_mensais: despesasMensais(),
+    caixa_config: [{ id: 1, saldo: 18500, saldo_em: dataFrente(-1), receita_mensal: 28000, receita_dia: 10, reserva: 10000, atualizado_por: 'Diretor Financeiro (exemplo)', atualizado_em: diasAtras(1) }],
     auditoria: [],
     mensalidades: mensalidades(),
     pagamento_config: [{ id: 1, pix_chave: 'exemplo@simulacao.invalid', pix_titular: 'Chave de exemplo (simulação)', instrucao: '' }],
@@ -479,6 +503,19 @@ export function seed(): Record<string, unknown[]> {
       { id: 'sg2', associado_id: 'a7', tipo: 'sugestao', texto: 'Seria bom ter um torneio de futebol entre as unidades.', lida: false, criado_em: diasAtras(1) },
     ],
     contatos_historico: [],
+    sugestoes_midia: [
+      { id: 'sm1', autor_id: 'sim-eventos', autor_nome: 'Diretor de Eventos (exemplo)', tipo: 'noticia', titulo: 'Torneio de futebol entre as unidades', texto: 'Divulgar as inscrições do torneio. Texto de exemplo da simulação.', link: '', status: 'nova', criado_em: diasAtras(1) },
+      { id: 'sm2', autor_id: 'sim-mulheres', autor_nome: 'Diretora de Mulheres (exemplo)', tipo: 'alteracao', titulo: 'Trocar a foto da campanha', texto: 'A foto atual é do ano passado. Texto de exemplo da simulação.', link: '', status: 'atendida', resposta: 'Foto trocada.', respondido_por: 'Comunicação (exemplo)', criado_em: diasAtras(6) },
+    ],
+    fass_materiais: [
+      { id: 'fm1', nome: 'Cadeira de rodas', codigo: 'FASS-01', quantidade: 3, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm2', nome: 'Par de muletas', codigo: 'FASS-02', quantidade: 5, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+      { id: 'fm3', nome: 'Bota ortopédica', codigo: '', quantidade: 1, observacao: 'Exemplo', ativo: true, criado_em: diasAtras(90) },
+    ],
+    fass_cautelas: [
+      { id: 'fc1', material_id: 'fm1', quantidade: 1, associado_id: 'a3', associado_nome: NOMES[2][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-40), devolver_ate: dataFrente(-10), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(40) },
+      { id: 'fc2', material_id: 'fm3', quantidade: 1, associado_id: 'a7', associado_nome: NOMES[6][0], telefone: '', retirado_por: '', retirado_em: dataFrente(-5), devolver_ate: dataFrente(25), observacao: '', entregue_por: 'FASS (exemplo)', devolucao_obs: '', criado_em: diasAtras(5) },
+    ],
   };
 }
 
