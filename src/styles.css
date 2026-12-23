@@ -2066,3 +2066,15 @@ i.sai { background: #e39a3b; }
   .caixa-detalhe li { grid-template-columns: 1fr auto; }
   .caixa-detalhe li > span:first-child { grid-column: 1 / -1; color: var(--cinza); margin-bottom: -8px; }
 }
+
+/* Convite para instalar o app (só no celular) */
+.convite-app { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; padding: 10px 6px 10px 14px; background: #fff; border-bottom: 1px solid var(--linha); }
+.convite-app img { border-radius: 10px; border: 1px solid var(--linha); }
+.convite-app > div { display: grid; }
+.convite-app b { font-size: 13.5px; line-height: 1.25; }
+.convite-app small { font-size: 11.5px; line-height: 1.3; color: var(--cinza); }
+.convite-app p { grid-column: 1 / -1; margin: 4px 8px 2px 0; font-size: 13px; line-height: 1.45; }
+.convite-fechar { width: 40px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--cinza); cursor: pointer; }
+/* No modo "Site para computador" a página tem 980 px no celular: letras grandes para dar para ler */
+.tela-pequena { background: var(--ouro-claro); border-bottom: 3px solid var(--ouro); padding: 26px 34px; font-size: 33px; line-height: 1.35; }
+.tela-pequena p { margin: 6px 0 0; }

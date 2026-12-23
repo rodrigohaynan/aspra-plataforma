@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Abertura } from './components/Abertura';
+import { ConviteApp } from './components/ConviteApp';
 import { Login } from './components/Login';
 import { FlashHost } from './components/ui';
 import { Agenda } from './crm/Agenda';
@@ -49,6 +50,7 @@ export default function App() {
   const { path, query } = useRoute();
   return (
     <>
+      {!path.startsWith('/painel') && !path.startsWith('/validar/') && <ConviteApp />}
       {path.startsWith('/painel') ? <Crm path={path} query={query} /> : path === '/associado' ? <AreaAssociado /> : path.startsWith('/validar/') ? <ValidarCartao token={decodeURIComponent(path.slice(9))} /> : (
         <SiteLayout path={path}>
           <Site path={path} query={query} />
