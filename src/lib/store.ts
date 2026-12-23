@@ -18,7 +18,7 @@ export const DEMO = !configured;
 
 // Modo "Ver como" (admin vendo como outro usuário): toda escrita no banco, arquivos e funções é bloqueada.
 if (supabase) {
-  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha', 'associados_contato', 'produtos_ja_lancados', 'fass_buscar_associado', 'rol_mulheres', 'rol_mulheres_contatos', 'rol_mulheres_triagem']);
+  const LEITURA_RPC = new Set(['diretorio_agenda', 'minha_conta', 'validar_carteirinha', 'associados_contato', 'produtos_ja_lancados', 'fass_buscar_associado', 'alojamento_opcoes', 'rol_mulheres', 'rol_mulheres_contatos', 'rol_mulheres_triagem']);
   const deFrom = supabase.from.bind(supabase);
   (supabase as unknown as { from: unknown }).from = (t: string) => {
     const q = deFrom(t) as unknown as Record<string, unknown>;
@@ -81,7 +81,11 @@ export type Tabela =
   | 'fass_materiais'
   | 'fass_cautelas'
   | 'despesas_mensais'
-  | 'caixa_config';
+  | 'caixa_config'
+  | 'alojamento_config'
+  | 'alojamento_quartos'
+  | 'alojamento_bloqueios'
+  | 'alojamento_reservas';
 
 type Row = { id: string } & Record<string, unknown>;
 
@@ -136,6 +140,7 @@ const ORDER: Partial<Record<Tabela, string>> = {
   oficios: 'numero',
   pagamento_config: 'id',
   caixa_config: 'id',
+  alojamento_config: 'id',
 };
 
 export async function list<T>(t: Tabela): Promise<T[]> {

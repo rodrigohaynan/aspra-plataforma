@@ -9,6 +9,7 @@ import { errMsg, fmtDate, fmtMoney, fmtTime } from '../lib/format';
 import { useRoute } from '../lib/router';
 import { linkBoleto, useFiltrado, useTable } from '../lib/store';
 import type { Associado } from '../lib/types';
+import { MeuAlojamento } from './MeuAlojamento';
 
 /** Mensalidades, pedidos ao Jurídico e sugestões: cada associado vê só o que é dele (regra no servidor). */
 export function ServicosAssociado({ a }: { a: Associado }) {
@@ -22,6 +23,7 @@ export function ServicosAssociado({ a }: { a: Associado }) {
     <div className="cont aa-servicos">
       <MinhasMensalidades a={a} />
       <MeuJuridico a={a} abrirNovo={ir === 'juridico'} />
+      <MeuAlojamento a={a} />
       <MinhasSugestoes a={a} />
     </div>
   );

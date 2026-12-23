@@ -73,3 +73,10 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Diário Oficial (dez/2026)
 - `src/crm/DiarioOficial.tsx` + `src/lib/diarioOficial.ts`: a pessoa escolhe o PDF do dia e o navegador procura os associados pelo nome e confere a matrícula. Nada é enviado nem guardado; vê quem tem o módulo Associados.
 - A leitura automática diária não foi feita: o site do Diário Oficial ainda não foi testado. A função gratuita do Supabase (2 s de CPU) provavelmente não dá conta do PDF.
+
+## Alojamento (dez/2026)
+- Associado: `src/site/MeuAlojamento.tsx`; painel (Administrativo e Secretaria): `src/crm/Alojamento.tsx`; regras no servidor em `20261225090000_alojamento_reservas.sql` (aplicar depois das `20261222*`). `src/lib/alojamento.ts` repete a conta para o mapa e a simulação.
+- Começa fechado e vazio: o associado só vê a seção quando a equipe abre em Regras. Vagas, valores e regras são da diretoria, nunca presumidos no código.
+- `modo` decide ocupação e cobrança: `quarto` (quarto inteiro) ou `vaga` (por pessoa). Pedido sem resposta não ocupa vaga; a noite da saída fica livre.
+- Substitui a ferramenta "Alojamento" de `crm_operacoes`, que estava vazia no banco real em 23/12/2026. Conferir de novo antes de publicar.
+- Pagamento e aviso automático ainda não existem.

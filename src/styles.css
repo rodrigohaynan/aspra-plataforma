@@ -2063,3 +2063,27 @@ i.sai { background: #e39a3b; }
   .caixa-detalhe li { grid-template-columns: 1fr auto; }
   .caixa-detalhe li > span:first-child { grid-column: 1 / -1; color: var(--cinza); margin-bottom: -8px; }
 }
+
+/* ---------- Alojamento: mapa de ocupação (painel) e pedido (Área do Associado) ---------- */
+.aloj-aviso { margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; background: var(--ouro-claro); font-size: 14px; }
+.aloj-rolagem { overflow-x: auto; margin-top: 12px; }
+.aloj-mapa { border-collapse: separate; border-spacing: 3px; min-width: 760px; width: 100%; font-size: 12px; }
+.aloj-mapa th { font-weight: 600; padding: 4px; text-align: center; color: var(--cinza); }
+.aloj-mapa th:first-child { position: sticky; left: 0; background: #fff; text-align: left; min-width: 96px; color: var(--tinta); }
+.aloj-mapa td { text-align: center; padding: 10px 2px; border-radius: 6px; font-weight: 600; min-width: 44px; }
+.aloj-mapa .livre { background: var(--verde-claro); color: var(--verde-escuro); }
+.aloj-mapa .parcial { background: var(--ouro-claro); color: #6b4e00; }
+.aloj-mapa .cheio { background: #fbe3e3; color: #8f1f1f; }
+.aloj-mapa .fechado { background: #e9edeb; color: var(--cinza); }
+.aloj-opcoes { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.aloj-opcoes legend { font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.aloj-opcoes p { margin: 0; }
+.aloj-opcoes label { display: flex; align-items: center; gap: 12px; border: 1px solid var(--linha); border-radius: 10px; padding: 11px 12px; cursor: pointer; }
+.aloj-opcoes label:has(input:checked) { border-color: var(--verde); background: var(--verde-claro); }
+.aloj-opcoes label.sem-vaga { opacity: .6; cursor: not-allowed; }
+.aloj-opcoes input { width: auto; flex-shrink: 0; margin: 0; }
+.aloj-opcoes span { display: grid; flex: 1; min-width: 0; }
+.aloj-valor { font-size: 13px; text-align: right; }
+.aloj-regras { border: 1px solid var(--linha); border-radius: 10px; padding: 12px; font-size: 14px; }
+.aloj-regras p { margin: 6px 0 10px; white-space: pre-line; }
+.aloj-regras input { width: auto; }

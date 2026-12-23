@@ -23,7 +23,7 @@ import {
   UserPlus,
   Receipt,
   Sparkles,
-  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper, TrendingUp } from 'lucide-react';
+  Users, UserCheck, Cake, Eye, Gavel, MessageSquareHeart, Wallet, HandCoins, Lightbulb, Accessibility, Newspaper, TrendingUp, BedDouble } from 'lucide-react';
 import { BRASAO } from '../lib/config';
 import { JURIDICO_URL } from '../lib/config';
 import { podeEditar, podeVer, sair } from '../lib/auth';
@@ -33,6 +33,7 @@ import { aprovaDespesa, veFinancas, type Despesa } from '../lib/financas';
 import { SIMULACAO,PERFIS_TESTE,PERFIL_TESTE,urlTeste } from '../lib/preview';
 import { atendeJuridico, editaAdvogados, noticiasParaAprovar, situacaoContato, veSugestoes, type PedidoJuridico, type Sugestao } from '../lib/atendimento';
 import { cautelaVencida, cuidaFass, cuidaSugestoesMidia, eDiretor, type Cautela, type SugestaoMidia } from '../lib/pedidos';
+import { cuidaAlojamento, type Reserva } from '../lib/alojamento';
 import { DEMO, resetDemo, useTable } from '../lib/store';
 import { SETORES, type ContatoSite, type Filiacao, type ModuloId, type Noticia, type UsuarioEquipe } from '../lib/types';
 
@@ -71,6 +72,8 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
   const pendSugMidia = sugMidia.filter((s) => s.status === 'nova').length;
   const { rows: cautelas } = useTable<Cautela>('fass_cautelas', cuidaFass(u));
   const pendFass = cautelas.filter(cautelaVencida).length;
+  const { rows: reservas } = useTable<Reserva>('alojamento_reservas', cuidaAlojamento(u));
+  const pendAloj = reservas.filter((r) => r.status === 'solicitada').length;
   const { rows: midias } = useTable<ItemImpl>('aprovacoes_midia', u.admin || ['presidencia', 'secretaria'].includes(u.setor));
   const { rows: tramites } = useTable<Tramite>('tramites', veTramites(u));
   const pendTram = tramites.filter((t) => minhaVez(t, u)).length;
@@ -102,6 +105,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           {eDiretor(u)&&<a href={href('/painel/meus-pedidos')} className={path==='/painel/meus-pedidos'?'ativo':''}><HandCoins size={18}/> Meus pedidos ao Financeiro{!!pendMeus&&<span className="badge">{pendMeus}</span>}</a>}
           {(eDiretor(u)||cuidaSugestoesMidia(u))&&<a href={href('/painel/sugestoes-midia')} className={path==='/painel/sugestoes-midia'?'ativo':''}><Lightbulb size={18}/> Sugestões de mídia{!!pendSugMidia&&<span className="badge">{pendSugMidia}</span>}</a>}
           {cuidaFass(u)&&<a href={href('/painel/materiais-fass')} className={path==='/painel/materiais-fass'?'ativo':''}><Accessibility size={18}/> Materiais ortopédicos{!!pendFass&&<span className="badge">{pendFass}</span>}</a>}
+          {cuidaAlojamento(u)&&<a href={href('/painel/alojamento')} className={path==='/painel/alojamento'?'ativo':''}><BedDouble size={18}/> Alojamento{!!pendAloj&&<span className="badge">{pendAloj}</span>}</a>}
           {veFinancas(u)&&(u.admin||u.setor!=='financeiro')&&<a href={href('/painel/financeiro')} className={path==='/painel/financeiro'?'ativo':''}><FileSpreadsheet size={18}/> Gestão financeira</a>}
           {veFinancas(u)&&<a href={href('/painel/despesas')} className={path==='/painel/despesas'||path==='/painel/despesas-mensais'?'ativo':''}><Receipt size={18}/> Despesas e fornecedores{!!pendDesp&&aprovaDespesa(u)&&<span className="badge">{pendDesp}</span>}</a>}
           {veFinancas(u)&&<a href={href('/painel/caixa-futuro')} className={path==='/painel/caixa-futuro'?'ativo':''}><TrendingUp size={18}/> Caixa futuro</a>}

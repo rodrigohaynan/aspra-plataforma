@@ -1,5 +1,6 @@
 import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
-import { Accessibility, HandCoins, Lightbulb, Gavel, AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet, UserCheck, CalendarClock } from 'lucide-react';
+import { cuidaAlojamento, type Reserva } from '../lib/alojamento';
+import { Accessibility, BedDouble, HandCoins, Lightbulb, Gavel, AlertCircle, Cake, CalendarDays, Inbox, Receipt, ShieldCheck, UserPlus, Wallet, UserCheck, CalendarClock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { diaLocal, fmtTime, isBirthdayToday, todayIso, waLink } from '../lib/format';
 import { podeEditar, podeVer } from '../lib/auth';
@@ -24,6 +25,7 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   const { rows: despesas, loading: lendoDesp } = useTable<Despesa>('despesas', veFinancas(u) || eDiretor(u));
   const { rows: sugMidia } = useTable<SugestaoMidia>('sugestoes_midia', cuidaSugestoesMidia(u));
   const { rows: cautelas } = useTable<Cautela>('fass_cautelas', cuidaFass(u));
+  const { rows: reservas } = useTable<Reserva>('alojamento_reservas', cuidaAlojamento(u));
   const aprovaMidia = u.admin || ['presidencia', 'secretaria'].includes(u.setor);
   const { rows: midias } = useTable<{ status: string }>('aprovacoes_midia', aprovaMidia);
   const { rows: eventos } = useTable<Evento>('eventos', podeVer(u, 'agenda'));
@@ -63,6 +65,7 @@ export function Hoje({ u }: { u: UsuarioEquipe }) {
   { const n = despesas.filter((d) => d.solicitante_id === u.id && d.status === 'recusada').length; if (n) cards.push({ ic: <HandCoins size={20} />, n, titulo: 'Pedidos seus recusados para corrigir', link: '/painel/meus-pedidos', alerta: true }); }
   { const n = sugMidia.filter((s) => s.status === 'nova').length; if (n) cards.push({ ic: <Lightbulb size={20} />, n, titulo: 'Sugestões de mídia novas', link: '/painel/sugestoes-midia', alerta: true }); }
   if (cuidaFass(u)) { const n = cautelas.filter(cautelaVencida).length; cards.push({ ic: <Accessibility size={20} />, n, titulo: 'Materiais com devolução vencida', link: '/painel/materiais-fass', alerta: n > 0 }); }
+  { const n = reservas.filter((r) => r.status === 'solicitada').length; if (n) cards.push({ ic: <BedDouble size={20} />, n, titulo: 'Pedidos de alojamento', link: '/painel/alojamento', alerta: true }); }
 
   const dataExtenso = new Date(hoje + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   if (!cards.length && !agenda.length && !niver.length) return null;
