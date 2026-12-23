@@ -49,3 +49,27 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
 - O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá (exceção: o botão do carrossel abre o WhatsApp, a pedido, até o Rodrigo liberar a troca), nunca para o painel dos advogados.
 - O número de sócio é gerado no banco e não muda depois.
+
+## Pedidos dos diretores, sugestões de mídia e FASS (dez/2026)
+- Regras no servidor: `supabase/migrations/20261223090000_pedidos_dos_diretores.sql` (aplicar depois das `20261222*`). No navegador, `src/lib/pedidos.ts`.
+- Pedido de despesa e reembolso (`src/crm/MeusPedidos.tsx`) são linhas de `despesas` com `solicitante_id`: o Financeiro aprova na mesma fila. Reembolso exige recibo (bucket privado `comprovantes`) e, por ora, é só para diretores. Reembolso do próprio Financeiro precisa do aval do Presidente.
+- A busca de produtos (`produtos_ja_lancados`) devolve só nome e categoria de compras: diretor não vê valores nem salários.
+- Sugestões (`src/crm/SugestoesMidia.tsx`): Comunicação, Presidência e Secretaria respondem; "Criar notícia" abre o editor preenchido e segue a aprovação dupla.
+- Materiais ortopédicos (`src/crm/Cautelas.tsx`): só o FASS e o administrador leem. O estoque é conferido no banco. Não guardar dado de saúde.
+- Para mudar só alguns campos de uma linha, usar `atualizar`, nunca `save` (o upsert falha no banco real quando falta campo obrigatório).
+
+## Despesas mensais e caixa futuro (dez/2026)
+- `src/crm/DespesasMensais.tsx`, `src/crm/CaixaFuturo.tsx` e a conta em `src/lib/caixa.ts`; regras no servidor em `20261224090000_despesas_mensais_e_caixa.sql` (aplicar depois de `20261223090000`).
+- `despesas_mensais` guarda só o modelo da conta. "Lançar o mês" cria linhas comuns em `despesas` (`mensal_id`), na fila de aprovação de sempre; o banco impede lançar a mesma conta duas vezes no mês.
+- Saldo, receita mensal e reserva (`caixa_config`) só o Financeiro informa e começam vazios. Nunca colocar valor presumido no código.
+- Receita do mês na previsão = o maior entre a receita mensal e as receitas lançadas, nunca a soma.
+
+## Avisos no celular (dez/2026)
+- Web Push gratuito, sem serviço de terceiros: `src/lib/avisosCelular.ts`, `src/components/AvisosCelular.tsx`, fim de `public/sw.js`, função `avisar-celular` e migração `20261223100000_avisos_no_celular.sql`.
+- A pessoa liga na Área do Associado. No iPhone só funciona com o app na Tela de Início (iOS 16.4 ou mais novo).
+- O envio é sempre manual, pelo botão "Avisar no celular" da parceria ou do evento salvo; o texto sai do cadastro e cada item é avisado no máximo uma vez por dia.
+- O par de chaves é criado no banco no primeiro uso. Não trocar: quem já ligou os avisos deixaria de receber.
+
+## Diário Oficial (dez/2026)
+- `src/crm/DiarioOficial.tsx` + `src/lib/diarioOficial.ts`: a pessoa escolhe o PDF do dia e o navegador procura os associados pelo nome e confere a matrícula. Nada é enviado nem guardado; vê quem tem o módulo Associados.
+- A leitura automática diária não foi feita: o site do Diário Oficial ainda não foi testado. A função gratuita do Supabase (2 s de CPU) provavelmente não dá conta do PDF.

@@ -37,3 +37,14 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))),
   );
 });
+// Avisos no celular: o texto vem pronto do servidor (função avisar-celular).
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* aviso sem conteúdo */ }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'ASPRA-MS', { body: d.texto || '', icon: '/brand/icon-192.png', data: { link: d.link || '/#/associado' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const destino = new URL(e.notification.data?.link || '/#/associado', self.location.origin);
+  if (destino.origin === self.location.origin) e.waitUntil(self.clients.openWindow(destino.href));
+});

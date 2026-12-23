@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Plus,ChevronLeft,ChevronRight,Receipt,Wallet,ArrowRight,Printer } from 'lucide-react';
+import { Plus,ChevronLeft,ChevronRight,Receipt,Wallet,ArrowRight,Printer,TrendingUp } from 'lucide-react';
 import type { Despesa } from '../lib/financas';
 import { DelegacaoFin } from './DelegacaoFin';
 import { Indicacoes } from './Indicacoes';
@@ -56,6 +56,7 @@ export function Financeiro({u,embutido=false}:{u:UsuarioEquipe;embutido?:boolean
  return <>{embutido?<div className="bloco-titulo fin-embutido-titulo"><h2>Gestão financeira</h2>{pode&&<div className="linha"><button className="btn" onClick={()=>setImportar(true)}>Importar Econsig</button><button className="btn primario" onClick={()=>setEdit({tipo:'despesa',titulo:'',categoria:'Outros',vencimento:todayIso(),status:'previsto',observacao:''})}><Plus size={16}/> Lançar conta</button></div>}</div>:<Barra titulo="Gestão financeira" sub="Receitas, contas, Econsig e relatórios contábeis.">{pode&&<><button className="btn" onClick={()=>setImportar(true)}>Importar Econsig</button><button className="btn primario" onClick={()=>setEdit({tipo:'despesa',titulo:'',categoria:'Outros',vencimento:todayIso(),status:'previsto',observacao:''})}><Plus size={16}/> Lançar conta</button></>}</Barra>}
  <a className="bloco fin-atalho-despesas" href={href('/painel/mensalidades')}><Wallet size={22}/><div><b>Mensalidades e boletos</b><small>Lançar o mês, dar baixa, anexar boleto e cadastrar o Pix</small></div><ArrowRight size={16}/></a>
  <a className="bloco fin-atalho-despesas" href={href('/painel/despesas')}><Receipt size={22}/><div><b>Despesas e compras</b><small>{aguardando.length?`${aguardando.length} aguardando aprovação · `:''}{aPagar.length} aprovada(s) a pagar · fornecedores e relatório</small></div><ArrowRight size={16}/></a>
+ <a className="bloco fin-atalho-despesas" href={href('/painel/caixa-futuro')}><TrendingUp size={22}/><div><b>Caixa futuro</b><small>O que deve entrar e sair nos próximos meses e o saldo previsto</small></div><ArrowRight size={16}/></a>
  <div className="linha especial-filtros" style={{alignItems:'end'}}><Campo label="Competência"><input type="month" value={mes} onChange={e=>setMes(e.target.value)}/></Campo><button className="btn" disabled={loading} onClick={()=>relatorioMensal(mes,realizados,despPagas,previstos,aPagar,folha,u.nome)}><Printer size={15}/> Relatório mensal</button></div>{(error||erroFolha)&&<p className="erro">{error||erroFolha}</p>}
  <div className="grade especial-kpis">{[['Receitas realizadas',receitas],['Despesas pagas',despesas],['Resultado registrado',receitas-despesas],['Contas a pagar no mês',soma(previstos.filter(x=>x.tipo==='despesa'))+aPagar.filter(d=>(d.vencimento||d.competencia).startsWith(mes)).reduce((a,d)=>a+Number(d.valor),0)],['Econsig informado',folha?Number(folha.valor):null]].map(([k,v])=><div className="kpi" key={String(k)}><small>{k}</small><b>{loading||v===null?'—':fmtMoney(Number(v))}</b></div>)}</div>
  <DelegacaoFin u={u}/>
