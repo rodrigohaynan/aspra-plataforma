@@ -286,9 +286,9 @@ function modelos(): Modelo[] {
 function usuarios(): UsuarioEquipe[] {
   const c = diasAtras(100);
   return [
-    { id: 'u1', nome: 'Ferreira', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
-    { id: 'u2', nome: 'Subtenente Neves', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
-    { id: 'u3', nome: 'Rodrigo Haynan Passos Amaral', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
+    { id: 'u1', nome: 'Presidente (exemplo)', cpf: cpfFicticio(1), cargo: 'Presidente', setor: 'presidencia', admin: true, ativo: true, criado_em: c },
+    { id: 'u2', nome: 'Vice-presidente (exemplo)', cpf: cpfFicticio(2), cargo: 'Vice-Presidente', setor: 'vice', admin: false, ativo: true, criado_em: c },
+    { id: 'u3', nome: 'Jurídico (exemplo)', cpf: cpfFicticio(3), cargo: 'Diretor Jurídico', setor: 'juridico', admin: true, ativo: true, criado_em: c },
     { id: 'u4', nome: 'Secretaria ASPRA', cpf: cpfFicticio(4), cargo: 'Secretária', setor: 'secretaria', admin: false, ativo: true, criado_em: c },
     { id: 'u5', nome: 'Tesouraria ASPRA', cpf: cpfFicticio(5), cargo: 'Diretor Financeiro', setor: 'financeiro', admin: false, ativo: true, criado_em: c },
     { id: 'u6', nome: 'Conselho Fiscal', cpf: cpfFicticio(6), cargo: 'Conselheiro', setor: 'conselho_fiscal', admin: false, ativo: true, criado_em: c },
@@ -430,11 +430,25 @@ function despesas() {
   return lista;
 }
 
+/** Mensalidades fictícias: três meses para todos, com situações variadas. */
+function mensalidades() {
+  const mes = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - n, 1, 12).toLocaleDateString('sv-SE').slice(0, 7); };
+  return [0, 1, 2].flatMap((n) => associados().filter((a) => n > 0 || a.id !== 'a9').map((a, i) => {
+    const forma = a.id === 'a2' ? 'boleto' : a.forma_pagamento;
+    const paga = n > 0 && !(n === 1 && i % 6 === 5);
+    return { id: `ms${n}-${a.id}`, associado_id: a.id, competencia: mes(n) + '-01', valor: a.mensalidade, forma, situacao: paga ? 'paga' : 'em_aberto', vencimento: forma === 'econsig' ? null : mes(n) + '-28', pago_em: paga ? mes(n) + '-10' : null, boleto: a.id === 'a2' && !n ? 'data:application/pdf;base64,JVBERi0xLjQKJSBleGVtcGxvCg==' : null, criado_em: mes(n) + '-01T12:00:00Z' };
+  }));
+}
+
 export function seed(): Record<string, unknown[]> {
   return {
     associados: associados(),
     filiacoes: filiacoes(),
-    noticias: noticias(),
+    noticias: [
+      ...noticias(),
+      { ...noticias()[0], id: 'np1', slug: 'exemplo-aguardando-aprovacao', titulo: 'Exemplo: notícia aguardando as duas aprovações', destaque: false, publicada: false, enviada_aprovacao: true },
+      { ...noticias()[0], id: 'np2', slug: 'exemplo-falta-presidente', titulo: 'Exemplo: notícia que só falta o Presidente aprovar', destaque: false, publicada: false, enviada_aprovacao: true, aprov_comunicacao_id: 'sim-comunicacao', aprov_comunicacao_por: 'Perfil de teste · Comunicação', aprov_comunicacao_em: diasAtras(1) },
+    ],
     eventos: eventos(),
     parceiros: parceiros(),
     oficios: oficios(),
@@ -453,6 +467,18 @@ export function seed(): Record<string, unknown[]> {
     despesas: despesas(),
     financeiro_config: [{ id: 1, secretaria_ver: true, secretaria_lancar: true, secretaria_fornecedores: true, secretaria_relatorios: false, aval_acima: 5000 }],
     auditoria: [],
+    mensalidades: mensalidades(),
+    pagamento_config: [{ id: 1, pix_chave: 'exemplo@simulacao.invalid', pix_titular: 'Chave de exemplo (simulação)', instrucao: '' }],
+    juridico_pedidos: [
+      { id: 'jp1', associado_id: 'a2', assunto: 'Orientação sobre sindicância', descricao: 'Texto de exemplo da simulação.', preferencia: 'Terça à tarde', status: 'agendado', agendado_para: diasFrente(3, 14), atendente: 'Advogada (exemplo)', resposta: 'Leve os documentos que você recebeu.', criado_em: diasAtras(4) },
+      { id: 'jp2', associado_id: 'a4', assunto: 'Recurso de concurso interno', descricao: 'Texto de exemplo da simulação.', preferencia: '', status: 'solicitado', criado_em: diasAtras(1) },
+    ],
+    advogados: [1, 2, 3].map((n) => ({ id: 'adv' + n, nome: `Advogado(a) ${n} (exemplo)`, oab: 'OAB/MS 00000', area: 'Área de atuação', ordem: n, ativo: true, criado_em: diasAtras(30) })),
+    sugestoes: [
+      { id: 'sg1', associado_id: 'a2', tipo: 'elogio', texto: 'Atendimento muito bom da secretaria.', lida: true, resposta: 'Obrigado pelo carinho!', respondido_por: 'Presidente (exemplo)', criado_em: diasAtras(6) },
+      { id: 'sg2', associado_id: 'a7', tipo: 'sugestao', texto: 'Seria bom ter um torneio de futebol entre as unidades.', lida: false, criado_em: diasAtras(1) },
+    ],
+    contatos_historico: [],
   };
 }
 

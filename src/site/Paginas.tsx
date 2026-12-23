@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { BadgePercent, ChevronRight, Clock, Copy, Gavel, HeartHandshake, Landmark, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Target, Users, X } from 'lucide-react';
+import { Accessibility, BedDouble, BadgePercent, ChevronRight, Clock, Copy, Gavel, HeartHandshake, Landmark, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Target, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
-import { JURIDICO_URL, ORG, SITE_URL } from '../lib/config';
-import { arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
+import { ORG, SITE_URL } from '../lib/config';
+import { arteComLogoNoAlto, arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, usePublico } from '../lib/store';
@@ -54,7 +54,7 @@ export function ParceiroCard({ p, abrirInicial = false }: { p: Parceiro; abrirIn
         }
       }}>
         <span className="parceiro-logo">
-          {logo ? <img src={logo} alt="" loading="lazy" className={arte ? (arteEhLogo(arte) ? 'arte-parceiro arte-logo' : 'arte-parceiro') : undefined} style={arte ? (arteEhLogo(arte) ? { backgroundColor: fundoLogo(arte) } : undefined) : enquadramentoParceiro(p)} onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
+          {logo ? <img src={logo} alt="" loading="lazy" className={arte ? (arteEhLogo(arte) ? 'arte-parceiro arte-logo' : 'arte-parceiro') : undefined} style={arte ? (arteEhLogo(arte) ? { backgroundColor: fundoLogo(arte) } : arteComLogoNoAlto(arte) ? { objectPosition: 'center top' } : undefined) : enquadramentoParceiro(p)} onError={() => setLogoFalhou(true)} /> : <span>{p.nome}</span>}
         </span>
         <span className="corpo parceiro-card-corpo">
           {p.categoria && <span className="tag verde">{p.categoria}</span>}
@@ -214,7 +214,7 @@ export function BeneficiosPage() {
             <span className="ic"><Gavel /></span>
             <h3>Assessoria jurídica</h3>
             <p>Orientação, acompanhamento e defesa nas esferas administrativa e judicial: processos disciplinares, sindicâncias, recursos de concursos, ações coletivas e defesa criminal ligada à função.</p>
-            <a className="btn link" href={JURIDICO_URL} target="_blank" rel="noreferrer">Acessar o jurídico →</a>
+            <a className="btn link" href={href('/associado?ir=juridico')}>Falar com o jurídico →</a>
           </div>
           <div className="servico">
             <span className="ic"><BadgePercent /></span>
@@ -227,6 +227,18 @@ export function BeneficiosPage() {
             <h3>Representação da categoria</h3>
             <p>A diretoria acompanha pautas salariais, promoções, cursos e condições de trabalho dos praças.</p>
             <a className="btn link" href={href('/noticias')}>Ver notícias →</a>
+          </div>
+          <div className="servico">
+            <span className="ic"><BedDouble /></span>
+            <h3>Alojamento de trânsito</h3>
+            <p>Alojamento para o associado em trânsito. Consulte a disponibilidade e as condições com a secretaria.</p>
+            <a className="btn link" href={href('/contato?assunto=Alojamento de trânsito')}>Falar com a secretaria →</a>
+          </div>
+          <div className="servico">
+            <span className="ic"><Accessibility /></span>
+            <h3>Materiais ortopédicos</h3>
+            <p>Materiais ortopédicos para associados. Consulte os itens disponíveis e as condições com a secretaria.</p>
+            <a className="btn link" href={href('/contato?assunto=Materiais ortopédicos')}>Falar com a secretaria →</a>
           </div>
         </div>
       </section>
@@ -347,7 +359,7 @@ export function ContatoPage({ assunto }: { assunto?: string }) {
                 </div>
                 <Campo label="Assunto">
                   <select value={f.assunto} onChange={(e) => setF({ ...f, assunto: e.target.value })}>
-                    {['Dúvida', 'Filiação', 'Jurídico', 'Parceiros', 'Quero ser parceiro', 'Financeiro', 'Imprensa', 'Outro'].map((a) => <option key={a}>{a}</option>)}
+                    {['Dúvida', 'Filiação', 'Jurídico', 'Parceiros', 'Quero ser parceiro', 'Financeiro', 'Alojamento de trânsito', 'Materiais ortopédicos', 'Imprensa', 'Outro'].map((a) => <option key={a}>{a}</option>)}
                   </select>
                 </Campo>
                 <Campo label="Mensagem"><textarea required value={f.mensagem} onChange={(e) => setF({ ...f, mensagem: e.target.value })} /></Campo>

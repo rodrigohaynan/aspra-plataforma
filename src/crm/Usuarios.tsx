@@ -2,42 +2,31 @@ import { definirVerComo } from '../lib/verComo';
 import { useState } from 'react';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { Campo, flash, Modal, Vazio } from '../components/ui';
-import { nivel, PADRAO_SETOR, podeEditar, SENHA_INICIAL } from '../lib/auth';
+import { nivel, PADRAO_SETOR, podeEditar } from '../lib/auth';
+import { CodigoAcesso } from './CodigoAcesso';
 import { errMsg, fmtDate, fmtTime, maskCpf, onlyDigits, validCpf } from '../lib/format';
-import { DEMO, save, supabase, useTable } from '../lib/store';
+import { DEMO, save, useTable } from '../lib/store';
 import { MODULOS, SETORES, type Nivel, type RegistroAuditoria, type UsuarioEquipe } from '../lib/types';
 import { Barra } from './Layout';
-import { PERFIS_TESTE,urlTeste,usuarioTeste,SIMULACAO } from '../lib/preview';
+import { PERFIS_TESTE,TEM_SIMULACAO,urlTeste,usuarioTeste,SIMULACAO } from '../lib/preview';
 
 export function Usuarios({ u }: { u: UsuarioEquipe }) {
   const { rows } = useTable<UsuarioEquipe>('usuarios_equipe');
+  const emUso = rows.filter((x) => x.ativo && !x.id.startsWith('sim-')).length;
   const { rows: log } = useTable<RegistroAuditoria>('auditoria');
   const [aba, setAba] = useState<'equipe' | 'log'>('equipe');
   const [edit, setEdit] = useState<Partial<UsuarioEquipe> | null>(null);
   const pode = u.admin || podeEditar(u, 'usuarios');
   const pendentes = rows.filter((x) => x.ativo && !x.auth_user_id);
-  const [liberando, setLiberando] = useState(false);
-  const liberarTodos = async () => {
-    if (!confirm(`Criar o acesso de ${pendentes.length} pessoa(s) com a senha inicial ${SENHA_INICIAL}? No primeiro acesso cada uma será obrigada a criar a própria senha.`)) return;
-    setLiberando(true);
-    const falhas: string[] = [];
-    for (const x of pendentes) {
-      const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf: x.cpf, senha: SENHA_INICIAL, usuario_equipe_id: x.id } });
-      if (error) falhas.push(x.nome);
-    }
-    setLiberando(false);
-    flash(falhas.length ? `Não foi possível liberar: ${falhas.join(', ')}.` : 'Acessos liberados. Login: CPF + senha inicial.');
-    if (!falhas.length) window.location.reload();
-  };
   return (
     <>
       <Barra titulo="Usuários e acessos" sub="Pastas e órgãos da ASPRA. Permissões dos módulos existentes e acesso à pasta de trabalho. Até 12 usuários da equipe no plano.">
         {pode && <button className="btn primario" onClick={() => setEdit({ setor: 'secretaria', ativo: true, admin: false, permissoes: {} })}><Plus size={16} /> Novo usuário</button>}
       </Barra>
-      {u.admin&&!SIMULACAO&&<div className="bloco" style={{marginBottom:16}}><h2>Testar visão de uma diretoria</h2><p className="muted peq-txt">Abre uma sessão de demonstração em outra aba, sem acessar os dados reais nem alterar a sua conta. As alterações de teste desaparecem ao recarregar.</p><div className="grade perfis-teste-grade">{PERFIS_TESTE.map(p=><a className="btn perfil-teste-btn" key={p.id} href={urlTeste(p.id)} target="_blank" rel="noopener noreferrer"><span>{p.cargo}</span></a>)}</div></div>}
-      {u.admin && !DEMO && !SIMULACAO && pendentes.length > 0 && <div className="bloco" style={{ marginBottom: 16 }}><h2>Liberar acesso da equipe</h2><p className="muted peq-txt">{pendentes.length} pessoa(s) ainda sem login: {pendentes.map((x) => x.nome).join(', ')}. O login será o CPF com a senha inicial <b>{SENHA_INICIAL}</b>; no primeiro acesso cada um cria a própria senha.</p><button className="btn primario" disabled={liberando} onClick={liberarTodos}>{liberando ? 'Liberando…' : `Liberar ${pendentes.length} acesso(s)`}</button></div>}
+      {u.admin&&TEM_SIMULACAO&&!SIMULACAO&&<div className="bloco" style={{marginBottom:16}}><h2>Testar visão de uma diretoria</h2><p className="muted peq-txt">Abre uma sessão de demonstração em outra aba, sem acessar os dados reais nem alterar a sua conta. As alterações de teste desaparecem ao recarregar.</p><div className="grade perfis-teste-grade">{PERFIS_TESTE.map(p=><a className="btn perfil-teste-btn" key={p.id} href={urlTeste(p.id)} target="_blank" rel="noopener noreferrer"><span>{p.cargo}</span></a>)}</div></div>}
+      {u.admin && !DEMO && pendentes.length > 0 && <div className="bloco" style={{ marginBottom: 16 }}><h2>Liberar acesso da equipe</h2><p className="muted peq-txt">{pendentes.length} pessoa(s) ainda sem login: {pendentes.map((x) => x.nome).join(', ')}. Abra o cadastro de cada uma e toque em <b>Gerar código de acesso</b>. O código é individual e a própria pessoa cria a senha.</p></div>}
       <div className="seg" style={{ marginBottom: 16 }}>
-        <button className={aba === 'equipe' ? 'ativo' : ''} onClick={() => setAba('equipe')}>Equipe ({rows.length}/12)</button>
+        <button className={aba === 'equipe' ? 'ativo' : ''} onClick={() => setAba('equipe')}>Equipe ({emUso}/12)</button>
         <button className={aba === 'log' ? 'ativo' : ''} onClick={() => setAba('log')}>Quem fez o quê</button>
       </div>
       {aba === 'equipe' ? (
@@ -55,7 +44,7 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
                       <td>{x.cargo}</td>
                       <td><span className="tag" style={{ background: s?.cor + '1a', color: s?.cor }}>{s?.nome}</span>{x.setores_adicionais?.map(id=><span key={id} className="tag">{SETORES.find(y=>y.id===id)?.nome}</span>)}</td>
                       <td>{x.admin ? <span className="tag ouro"><ShieldCheck size={12} /> Administrador</span> : `${MODULOS.filter((m) => nivel(x, m.id) === 'editar').length} módulos editáveis`}</td>
-                      <td>{x.ativo ? <span className="tag verde">Ativo</span> : <span className="tag">Bloqueado</span>}</td><td>{x.auth_user_id?<span className="tag verde">Vinculado</span>:<span className="tag laranja">Senha pendente</span>}</td>{u.admin&&<td onClick={e=>e.stopPropagation()}>{usuarioTeste(x)&&<a className="btn peq" href={urlTeste(usuarioTeste(x)!.id)} target="_blank" rel="noopener noreferrer">Testar visão</a>}</td>}
+                      <td>{x.ativo ? <span className="tag verde">Ativo</span> : <span className="tag">Bloqueado</span>}</td><td>{x.auth_user_id?<span className="tag verde">Vinculado</span>:<span className="tag laranja">Sem login</span>}</td>{u.admin&&<td onClick={e=>e.stopPropagation()}>{usuarioTeste(x)&&<a className="btn peq" href={urlTeste(usuarioTeste(x)!.id)} target="_blank" rel="noopener noreferrer">Testar visão</a>}</td>}
                     </tr>
                   );
                 })}
@@ -83,7 +72,6 @@ export function Usuarios({ u }: { u: UsuarioEquipe }) {
 
 function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: UsuarioEquipe; todos: UsuarioEquipe[]; onClose: () => void }) {
   const [f, setF] = useState(x);
-  const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const up = (p: Partial<UsuarioEquipe>) => setF((y) => ({ ...y, ...p }));
   const perm = (m: (typeof MODULOS)[number]['id']): Nivel | '' => f.permissoes?.[m] ?? '';
@@ -92,13 +80,9 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
     if (!f.nome?.trim() || !f.cargo?.trim()) return setErro('Preencha nome e cargo.');
     if (!validCpf(cpf)) return setErro('CPF inválido.');
     if (todos.some((t) => t.cpf === cpf && t.id !== f.id)) return setErro('Já existe usuário com este CPF.');
-    if (!f.id && todos.length >= 12) return setErro('Limite de 12 usuários da equipe atingido.');
+    if (f.ativo && !todos.find((t) => t.id === f.id)?.ativo && todos.filter((t) => t.ativo && !t.id.startsWith('sim-')).length >= 12) return setErro('Limite de 12 usuários ativos da equipe atingido.');
     try {
-      const salvo = await save('usuarios_equipe', { ...f, cpf, setores_adicionais:(f.setores_adicionais??[]).filter(s=>s!==f.setor) }, u.nome);
-      if (!DEMO && senha) {
-        const { error } = await supabase!.functions.invoke('gerenciar-acesso', { body: { acao: 'definir_senha', cpf, senha, usuario_equipe_id: salvo.id } });
-        if (error) throw error;
-      }
+      await save('usuarios_equipe', { ...f, cpf, setores_adicionais:(f.setores_adicionais??[]).filter(s=>s!==f.setor) }, u.nome);
       flash('Usuário salvo.');
       onClose();
     } catch (e) {
@@ -116,7 +100,7 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
           <select value={f.setor} onChange={(e) => up({ setor: e.target.value as UsuarioEquipe['setor'] })}>{SETORES.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select>
         </Campo>
         <Campo label="Pastas adicionais" dica="Acesso às ferramentas e demandas das pastas selecionadas."><div className="grade" style={{maxHeight:150,overflowY:'auto',gap:4}}>{SETORES.filter(s=>s.id!==f.setor).map(s=><label className="check" key={s.id}><input type="checkbox" checked={!!f.setores_adicionais?.includes(s.id)} onChange={e=>up({setores_adicionais:e.target.checked?[...(f.setores_adicionais??[]),s.id]:(f.setores_adicionais??[]).filter(id=>id!==s.id)})}/>{s.nome}</label>)}</div></Campo>
-        {!DEMO && <Campo label={f.id ? 'Nova senha (opcional)' : 'Senha inicial'} dica={`Mínimo 8 caracteres. Com ${SENHA_INICIAL}, a pessoa cria a própria senha no primeiro acesso.`}><input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} /><button type="button" className="btn peq" style={{ marginTop: 6 }} onClick={() => setSenha(SENHA_INICIAL)}>Usar senha inicial</button></Campo>}
+        {!DEMO && <Campo label="Acesso ao sistema" dica="Para o primeiro acesso ou quando a pessoa esquecer a senha.">{f.id && u.admin ? <CodigoAcesso alvo={{ usuario_equipe_id: f.id }} nome={f.nome ?? ''} /> : <span className="muted peq-txt">Salve o cadastro e abra de novo para gerar o código.</span>}</Campo>}
         <div className="grade" style={{ gap: 8, alignContent: 'end' }}>
           <label className="check"><input type="checkbox" checked={!!f.admin} onChange={(e) => up({ admin: e.target.checked })} /> Administrador (acesso total)</label>
           <label className="check"><input type="checkbox" checked={!!f.ativo} onChange={(e) => up({ ativo: e.target.checked })} /> Acesso liberado</label>

@@ -7,4 +7,5 @@ netlify/generated/
 public/artes-parceiros/*
 !public/artes-parceiros/escola-amarelinha.webp
 !public/artes-parceiros/a-banca.webp
+!public/artes-parceiros/tenis-clube-piscina.webp
 public/tesseract/

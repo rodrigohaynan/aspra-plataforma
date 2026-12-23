@@ -164,3 +164,6 @@ export function campoParaIso(v?: string | null): string | null {
 }
 /** Dia (AAAA-MM-DD) e hora no horário de MS -> ISO. */
 export const isoMS = (dia: string, h = 9, m = 0) => new Date(`${dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00${OFFSET_MS}`).toISOString();
+
+/** Regra mínima da senha pessoal (a mesma do servidor): 8 ou mais caracteres, com letras e números. */
+export const senhaBoa = (s: string) => s.length >= 8 && /[a-z]/i.test(s) && /\d/.test(s) && !/^aspra(ms)?\d*$/i.test(s);

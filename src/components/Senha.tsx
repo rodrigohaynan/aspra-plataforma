@@ -1,14 +1,14 @@
 // Recuperar senha (tela de login) e trocar a própria senha (já dentro do sistema).
 // Os logins usam um e-mail técnico (CPF@login.asprams.com.br), então a recuperação
-// passa pela secretaria: o pedido chega em "Fale conosco" e ela define uma senha
-// provisória na ficha da pessoa; depois a própria pessoa troca por uma senha dela.
+// passa pela secretaria: o pedido chega em "Fale conosco", ela gera um código individual
+// e a própria pessoa cria a nova senha com ele.
 import { useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, KeyRound, MessageCircle } from 'lucide-react';
 import { Campo, flash, Modal } from './ui';
 import { ORG } from '../lib/config';
-import { errMsg, maskCpf, maskPhone, onlyDigits, validCpf } from '../lib/format';
+import { errMsg, maskCpf, maskPhone, onlyDigits, senhaBoa, validCpf } from '../lib/format';
 import { DEMO, insertPublic, supabase } from '../lib/store';
-import { SENHA_INICIAL, sair, senhaPessoalCriada } from '../lib/auth';
+import { sair, senhaPessoalCriada } from '../lib/auth';
 
 export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onClose: () => void }) {
   const [cpf, setCpf] = useState(cpfInicial ?? '');
@@ -17,13 +17,13 @@ export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onC
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
   const [enviado, setEnviado] = useState(false);
-  const texto = `Olá, ASPRA-MS! Esqueci minha senha de acesso. Nome: ${nome || '—'} · CPF: ${maskCpf(cpf)}. Pode me enviar uma senha provisória?`;
+  const texto = `Olá, ASPRA-MS! Esqueci minha senha de acesso. Nome: ${nome || '—'} · CPF: ${maskCpf(cpf)}. Pode me enviar um código de acesso?`;
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!validCpf(cpf)) return setErro('Confira o CPF.');
-    if (onlyDigits(telefone).length < 10) return setErro('Informe um WhatsApp com DDD para receber a senha provisória.');
+    if (onlyDigits(telefone).length < 10) return setErro('Informe um WhatsApp com DDD para receber o código.');
     setBusy(true);
     setErro('');
     try {
@@ -31,7 +31,7 @@ export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onC
         nome: nome.trim() || `CPF ${maskCpf(cpf)}`,
         telefone: onlyDigits(telefone),
         assunto: 'Recuperar senha',
-        mensagem: `Pedido de nova senha pelo site. CPF ${maskCpf(cpf)}. Conferir o cadastro e definir uma senha provisória na ficha (Associados ou Usuários e acessos), depois avisar pelo WhatsApp informado.`,
+        mensagem: `Pedido de nova senha pelo site. CPF ${maskCpf(cpf)}. Conferir a identidade, tocar em Gerar código de acesso na ficha (Associados ou Usuários e acessos) e enviar somente ao WhatsApp que já está no cadastro.`,
         lida: false,
       });
       setEnviado(true);
@@ -49,8 +49,8 @@ export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onC
           <span className="ic"><CheckCircle2 size={34} /></span>
           <h3 style={{ margin: 0 }}>Pedido enviado à secretaria</h3>
           <p className="muted" style={{ margin: 0 }}>
-            Por segurança, a secretaria confere o seu cadastro e envia uma <b>senha provisória</b> no WhatsApp {maskPhone(telefone)}.
-            Depois de entrar, troque por uma senha sua em <b>Trocar minha senha</b>.
+            Por segurança, a secretaria confere o seu cadastro e envia um <b>código de acesso</b> pelo WhatsApp do seu cadastro.
+            Com ele, crie a nova senha em <b>Primeiro acesso ou nova senha</b>.
           </p>
           <a className="btn primario" href={`https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer">
             <MessageCircle size={16} /> Agilizar pelo WhatsApp
@@ -60,7 +60,7 @@ export function EsqueciSenha({ cpfInicial, onClose }: { cpfInicial?: string; onC
       ) : (
         <form className="grade" onSubmit={enviar}>
           <p className="muted" style={{ margin: 0 }}>
-            Informe seu CPF e o WhatsApp onde quer receber a senha provisória. A secretaria confere seus dados antes de liberar.
+            Informe seu CPF e um WhatsApp para contato. A secretaria confere seus dados e envia um código para você criar a nova senha.
           </p>
           <Campo label="CPF">
             <input value={maskCpf(cpf)} onChange={(e) => setCpf(e.target.value)} inputMode="numeric" autoComplete="username" placeholder="000.000.000-00" required />
@@ -90,7 +90,7 @@ export function TrocarSenha({ onClose, obrigatoria = false }: { onClose: () => v
     e.stopPropagation();
     if (nova.length < 8) return setErro('Use pelo menos 8 caracteres.');
     if (nova !== confirma) return setErro('As duas senhas não são iguais.');
-    if (nova === SENHA_INICIAL) return setErro('Crie uma senha diferente da senha inicial.');
+    if (!senhaBoa(nova)) return setErro('Use letras e números na senha.');
     setBusy(true);
     setErro('');
     try {

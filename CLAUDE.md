@@ -14,7 +14,12 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Respeitar `prefers-reduced-motion` (desliga tudo) e usar animações mais curtas no celular (`max-width: 640px`).
 - Entradas em sequência: lista `ENTRADAS` em `animacoes.ts`. Hover leve só em dispositivos com mouse.
 - A faixa de números com brasão e lema foi removida a pedido (achou com "cara de IA"); não recolocar sem pedido.
-- Carteirinha girando: `src/site/CarteiraGirando.tsx` usa os mesmos desenhos de `src/lib/cartao.ts` com dados fictícios.
+- Vantagens em destaque na página inicial: `src/site/CarrosselVantagens.tsx` (1 Wellhub, 2 Jurídico conforme a arte enviada pelo Rodrigo em 22/12: verde-escuro, divisas e o punho com a balança do brasão em `public/brand/juridico-punho.svg`; o slide de Notícias foi removido a pedido). As fotos dos advogados vêm da tabela `advogados`, cadastrada em `src/crm/TimeJuridico.tsx`; sem foto cadastrada, aparece o punho (não usar silhuetas nem foto de gente que não seja da equipe). No celular o carrossel é baixo e horizontal, na altura da notícia principal. Nunca inventar nome ou OAB.
+- Carteirinha girando: `src/site/CarteiraGirando.tsx` mostra as imagens `public/brand/carteirinha-exemplo-*.webp` (modelo da diretoria, sem dados de associado). A carteirinha real usa o mesmo modelo em `src/lib/cartao.ts`: fundo em `public/brand/cartao-*.webp` e os dados desenhados por cima. O modelo foi aprovado pelo Rodrigo; mudar só com nova aprovação.
+
+## Escala única no celular (site público)
+- Bloco "Escala única do site público no celular" no fim de `src/styles.css`: variáveis `--m-*` (página 20, seção 18, cartão 15, texto 14, legenda 12, canto 14). Vale só em `main.site` e no rodapé (`SiteLayout`), até 640px.
+- A Área do Associado e o app instalado (abre em `#/associado`) foram aprovados como estão: não aplicar esta escala lá sem pedido.
 
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
@@ -32,3 +37,15 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Inclusão, desfiliação e leitura de ficha
 - Trâmites em `tramites` (`src/crm/Tramites.tsx`, regras no gatilho `tg_tramites`): inclusão → Presidente assina + Financeiro inclui no Econsig; desfiliação → Jurídico confere demandas → Presidente assina (sócio vira desligado) → Financeiro exclui do Econsig.
 - "Ler ficha" (`src/crm/LerFicha.tsx` + `src/lib/fichaInclusao.ts`): PDF digital lê o texto; foto/PDF escaneado usa Tesseract no navegador, servido de `public/tesseract` (copiado no build por `scripts/copiar-ocr.mjs`, sem CDN e sem custo).
+
+## Acesso e segurança
+- Não existe senha inicial comum. O painel gera um código individual (`src/crm/CodigoAcesso.tsx` + função `gerenciar-acesso`) e a pessoa cria a senha em `PrimeiroAcesso.tsx` (função `ativar-associado`).
+- Quem não tem o módulo Associados lê só `associados_contato()` (sem CPF). Tabela nova: RLS por setor e nada para `anon`.
+- Simulação (`?simular=`) só no desenvolvimento e nas prévias do Netlify (`VITE_SIMULACAO`), com nomes fictícios.
+
+## Mensalidades, jurídico, notícias e Fale conosco (dez/2026)
+- Regras no servidor: `supabase/migrations/20261222110000_entrega_associado_e_diretoria.sql`. No navegador, `src/lib/atendimento.ts` repete a regra só para a simulação.
+- Notícia só vai ao site com a aprovação do Presidente **e** da Comunicação (pessoas diferentes; o administrador não passa por cima). Mudar o conteúdo pede nova aprovação. "Ocultar" não exclui.
+- Mensalidades em `src/crm/Mensalidades.tsx`: o Financeiro lança o mês, dá baixa, anexa boleto (bucket privado `boletos`) e cadastra a chave Pix. Nunca colocar a chave no código.
+- O associado usa `src/site/ServicosAssociado.tsx`; `#/associado?ir=juridico` abre o pedido. Links públicos do Jurídico apontam para lá (exceção: o botão do carrossel abre o WhatsApp, a pedido, até o Rodrigo liberar a troca), nunca para o painel dos advogados.
+- O número de sócio é gerado no banco e não muda depois.
