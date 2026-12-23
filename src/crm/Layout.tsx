@@ -1,7 +1,9 @@
 import { definirVerComo } from '../lib/verComo';
 import { veAniversarios } from '../lib/aniversarios';
 import { minhaVez, veTramites, type Tramite } from '../lib/tramites';
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { Sininho } from '../components/Sininho';
+import { useAvisosEquipe, useSino, type Sino } from '../lib/sininho';
 import { TrocarSenha } from '../components/Senha';
 import {
   CalendarDays,
@@ -50,6 +52,9 @@ const NAV: { grupo?: string; id: ModuloId; nome: string; ic: ReactNode; path: st
   { grupo: 'Administração', id: 'usuarios', nome: 'Usuários e acessos', ic: <ShieldCheck size={18} />, path: '/painel/usuarios' },
 ];
 
+/** O sininho fica no topo do celular e, no computador, ao lado do título de cada tela (Barra). */
+const SinoCtx = createContext<Sino | null>(null);
+
 export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path: string; children: ReactNode; real?: UsuarioEquipe }) {
   const admin = real ?? (u.admin ? u : undefined);
   const { rows: equipeVer } = useTable<UsuarioEquipe>('usuarios_equipe', !!admin && !SIMULACAO);
@@ -82,6 +87,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
     noticias: noticiasParaAprovar(u, noticias).length,
   };
   const setor = SETORES.find((s) => s.id === u.setor);
+  const sino = useSino(u.id, useAvisosEquipe(u));
   return (
     <div className="crm">
       {aberta && <div className="lateral-fundo" onClick={() => setAberta(false)} aria-hidden="true" />}
@@ -154,6 +160,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
             <Menu size={18} />
           </button>
           <b>ASPRA-MS · Painel</b>
+          <Sininho key={path} sino={sino} />
         </div>
         {real&&<div className="aviso-demo simulacao-banner ver-como-banner"><div><b>VENDO COMO · {u.nome}</b><br/><small>{u.cargo || u.setor} · menus e telas iguais aos dele, com dados reais. Somente leitura.</small></div><select aria-label="Ver como outro usuário" value={u.id} onChange={(e)=>definirVerComo(e.target.value)}>{opcoesVer.map((x)=><option key={x.id} value={x.id}>{x.nome.split(' ')[0]} · {x.cargo || x.setor}</option>)}</select><button className="btn peq" onClick={()=>definirVerComo(null)}><span className="so-desk">Voltar ao meu acesso</span><span className="so-mob">Sair</span></button></div>}
         {SIMULACAO&&<div className="aviso-demo simulacao-banner"><div><b>SIMULAÇÃO · {PERFIL_TESTE?.cargo}</b><br/><small>Dados fictícios; alterações não chegam ao sistema real.</small></div><select aria-label="Trocar perfil de teste" value={PERFIL_TESTE?.id} onChange={e=>window.location.assign(urlTeste(e.target.value))}>{PERFIS_TESTE.map(p=><option key={p.id} value={p.id}>{p.cargo}</option>)}<option value="associado">Associado (Área do Associado)</option></select><a className="btn peq" href="/#/painel/usuarios"><span className="so-desk">Voltar à administração</span><span className="so-mob">Sair</span></a></div>}
@@ -165,7 +172,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
             </button>
           </div>
         )}
-        {children}
+        <SinoCtx.Provider value={sino}>{children}</SinoCtx.Provider>
       </div>
       <nav className="crm-tabbar" aria-label="Atalhos do painel">
         <a href={href('/painel/pastas')} className={path === '/painel/pastas' || path === '/painel' ? 'ativo' : ''}>
@@ -199,13 +206,14 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
 }
 
 export function Barra({ titulo, sub, children }: { titulo: string; sub?: string; children?: ReactNode }) {
+  const sino = useContext(SinoCtx);
   return (
     <div className="barra">
       <div>
         <h1>{titulo}</h1>
         {sub && <p>{sub}</p>}
       </div>
-      <div className="linha">{children}</div>
+      <div className="linha">{children}{sino && <Sininho sino={sino} className="sino-desk" />}</div>
     </div>
   );
 }

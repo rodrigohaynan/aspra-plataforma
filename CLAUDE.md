@@ -73,3 +73,9 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Diário Oficial (dez/2026)
 - `src/crm/DiarioOficial.tsx` + `src/lib/diarioOficial.ts`: a pessoa escolhe o PDF do dia e o navegador procura os associados pelo nome e confere a matrícula. Nada é enviado nem guardado; vê quem tem o módulo Associados.
 - A leitura automática diária não foi feita: o site do Diário Oficial ainda não foi testado. A função gratuita do Supabase (2 s de CPU) provavelmente não dá conta do PDF.
+
+## Sininho de avisos (painel e Área do Associado)
+- `src/lib/sininho.ts` (o que conta) + `src/components/Sininho.tsx` (botão e lista). No painel aparece no topo do celular e na `Barra` do computador; quem é da equipe vê as pendências também na Área do Associado, por onde o app abre.
+- Pendência (com `n`) conta até ser resolvida; novidade conta até a pessoa abrir o sininho. O que foi visto fica só no aparelho (`localStorage`). Cobranças de mensalidade e despesas mensais a lançar ficam de fora de propósito, para não inflar o número.
+- Módulo novo com fila de trabalho: acrescentar um `poe(...)` em `useAvisosEquipe`, com a mesma regra de quem resolve.
+- Aviso com público "Diretoria e equipe" sai só no sininho; o de associados sai também no bloco Avisos.

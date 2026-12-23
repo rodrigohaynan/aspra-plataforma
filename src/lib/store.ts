@@ -123,8 +123,11 @@ const listeners = new Set<(t: string) => void>();
 // Cache curto das leituras: várias telas pedem a mesma tabela; assim o Supabase recebe uma consulta só.
 const CACHE_MS = 2 * 60 * 1000;
 const cache = new Map<string, { em: number; dados: Promise<unknown[]> }>();
+// Leituras filtradas pedidas ao mesmo tempo (ex.: sininho e lista da mesma tela) viram uma consulta só.
+const filtrados = new Map<string, { em: number; dados: Promise<unknown[]> }>();
 export function emit(t: string) {
-  if (t === '*') cache.clear(); else cache.delete(t);
+  if (t === '*') { cache.clear(); filtrados.clear(); }
+  else { cache.delete(t); for (const k of filtrados.keys()) if (k.startsWith(t + '|')) filtrados.delete(k); }
   listeners.forEach((fn) => fn(t));
 }
 
@@ -399,6 +402,26 @@ export async function linkDocumento(ref: string): Promise<string> {
   return data.signedUrl;
 }
 
+function listaFiltrada<T>(t: Tabela, coluna: string, valor: string): Promise<T[]> {
+  const k = `${t}|${coluna}|${valor}`;
+  const c = filtrados.get(k);
+  if (c && Date.now() - c.em < 10_000) return c.dados as Promise<T[]>;
+  const dados = (async () => {
+    if (DEMO) return demoRead<Row>(t).filter((x) => x[coluna] === valor) as unknown as T[];
+    const r: T[] = [];
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await supabase!.from(t).select('*').eq(coluna, valor).order('criado_em', { ascending: false }).order('id').range(de, de + 999);
+      if (error) throw error;
+      r.push(...((data ?? []) as T[]));
+      if (!data || data.length < 1000) break;
+    }
+    return r;
+  })();
+  filtrados.set(k, { em: Date.now(), dados });
+  dados.catch(() => filtrados.delete(k));
+  return dados;
+}
+
 /** Só as linhas de uma coluna com certo valor (ex.: um mês, um associado), sem trazer a tabela inteira. */
 export function useFiltrado<T>(t: Tabela, coluna: string, valor: string | undefined) {
   const [rows, setRows] = useState<T[]>([]);
@@ -409,14 +432,7 @@ export function useFiltrado<T>(t: Tabela, coluna: string, valor: string | undefi
     const ler = async () => {
       if (!valor) return;
       try {
-        let r: T[] = [];
-        if (DEMO) r = demoRead<Row>(t).filter((x) => x[coluna] === valor) as unknown as T[];
-        else for (let de = 0; ; de += 1000) {
-          const { data, error: e } = await supabase!.from(t).select('*').eq(coluna, valor).order('criado_em', { ascending: false }).order('id').range(de, de + 999);
-          if (e) throw e;
-          r.push(...((data ?? []) as T[]));
-          if (!data || data.length < 1000) break;
-        }
+        const r = await listaFiltrada<T>(t, coluna, valor);
         if (vivo) { setRows(structuredClone(r)); setError(undefined); }
       } catch (e) { if (vivo) setError(String((e as Error)?.message ?? e)); }
       finally { if (vivo) setLoading(false); }
