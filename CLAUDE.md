@@ -71,6 +71,10 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Saldo, receita mensal e reserva (`caixa_config`) só o Financeiro informa e começam vazios. Nunca colocar valor presumido no código.
 - Receita do mês na previsão = o maior entre a receita mensal e as receitas lançadas, nunca a soma.
 
+## Importar Econsig (planilha ou PDF)
+- Janela `FolhaForm` em `src/crm/Especializados.tsx`; o PDF é lido no navegador por `src/lib/econsigPdf.ts` (modelo real: "Relatório de Movimento Financeiro"). Salva só mês, total, quantidade e nome do arquivo. Nunca colocar um relatório real no repositório: tem nome e CPF.
+- O valor descontado é "VLR. PARC."; "VLR. ADE" é o do contrato. A soma e a quantidade são conferidas com o total impresso no PDF.
+
 ## Avisos no celular (dez/2026)
 - Web Push gratuito, sem serviço de terceiros: `src/lib/avisosCelular.ts`, `src/components/AvisosCelular.tsx`, fim de `public/sw.js`, função `avisar-celular` e migração `20261223100000_avisos_no_celular.sql`.
 - A pessoa liga na Área do Associado. No iPhone só funciona com o app na Tela de Início (iOS 16.4 ou mais novo).
