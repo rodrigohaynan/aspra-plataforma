@@ -5,7 +5,7 @@ import { BRASAO } from '../lib/config';
 export function Abertura() {
   return (
     <div className="abertura" role="status">
-      <img src={BRASAO} alt="" width={112} height={112} />
+      <img src={BRASAO} alt="" width={121} height={112} />
       <b>ASPRA-MS</b>
       <span className="abertura-barra" aria-hidden="true" />
       <span className="abertura-texto">Abrindo…</span>

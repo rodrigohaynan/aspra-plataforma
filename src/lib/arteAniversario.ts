@@ -80,7 +80,7 @@ export async function desenharArte(nome: string, base?: string | null, cfg: Arte
     g.addColorStop(0, '#0a5a2c'); g.addColorStop(1, '#042e16');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#d4a72c'; ctx.lineWidth = 6; ctx.strokeRect(40, 40, W - 80, H - 80);
-    try { const b = await carregar('/brand/brasao-contorno-512.png'); ctx.drawImage(b, W / 2 - 210, 150, 420, 420); } catch { /* sem brasão */ }
+    try { const b = await carregar('/brand/brasao-contorno-512.png'); const h = 420 * b.height / b.width; ctx.drawImage(b, W / 2 - 210, 360 - h / 2, 420, h); } catch { /* sem brasão */ }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff'; ctx.font = '700 64px Montserrat, system-ui, sans-serif';
     ctx.fillText((cfg.titulo || 'Feliz aniversário!').replace(/,$/, '!'), W / 2, 720);
