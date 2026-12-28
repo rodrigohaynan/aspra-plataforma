@@ -90,3 +90,8 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Pendência (com `n`) conta até ser resolvida; novidade conta até a pessoa abrir o sininho. O que foi visto fica só no aparelho (`localStorage`). Cobranças de mensalidade e despesas mensais a lançar ficam de fora de propósito, para não inflar o número.
 - Módulo novo com fila de trabalho: acrescentar um `poe(...)` em `useAvisosEquipe`, com a mesma regra de quem resolve.
 - Aviso com público "Diretoria e equipe" sai só no sininho; o de associados sai também no bloco Avisos.
+
+## Obrigações do Estatuto nas pastas (dez/2026)
+- `src/crm/Obrigacoes.tsx`: cada atribuição de `competencias.ts` com atalho (`ONDE`), registro curto (grava em `demandas_setoriais`) e relatório da pasta. Atribuição nova precisa entrar também em `ONDE`.
+- `PRAZOS` só tem o que o texto do Estatuto no sistema diz com periodicidade. Não inventar prazo; o único dia fixo é o balancete (dia 15).
+- O que já foi concluído na ferramenta conta como feito (balancete enviado, relatório jurídico encaminhado, parecer emitido).

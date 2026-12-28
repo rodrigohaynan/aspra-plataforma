@@ -759,6 +759,22 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .estatuto-texto p{margin:8px 0}
 @media(max-width:640px){.crm-ferramentas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.crm-ferramenta{padding:10px;gap:7px}.crm-ferramenta>svg:first-child{width:18px}.crm-ferramenta>svg:last-child{display:none}.crm-ferramenta b{font-size:12px}.crm-ferramenta small{font-size:10px}.pasta-recolhivel>summary small{margin-left:0}}
 
+/* Obrigações do Estatuto em cada pasta (src/crm/Obrigacoes.tsx) */
+.obrigacoes{margin-bottom:16px;min-width:0}
+.obrigacoes .bloco-titulo p{margin:4px 0 0}
+.obr-lista{display:grid}
+.obr-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--linha);min-width:0}
+.obr-texto{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.obr-texto h3{font-size:15px;line-height:1.35;margin:0}
+.obr-situacao{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.obr-situacao svg{flex-shrink:0}
+.obr-situacao.feito{color:#176136}.obr-situacao.falta{color:#8a5a00}.obr-situacao.vencido{color:var(--vermelho)}
+.obr-acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.obr-outras>summary{cursor:pointer;padding:12px 0;border-top:1px solid var(--linha)}
+.obr-outras:first-child>summary{border-top:0}
+.crm-ferramentas{scroll-margin-top:90px}
+@media(max-width:760px){.obr-item{flex-direction:column;align-items:stretch}.obr-acoes{justify-content:flex-start}}
+
 /* Agenda permanente no painel de todas as diretorias. */
 .pasta-agenda-card{margin-bottom:18px;min-width:0}
 .pasta-agenda-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}

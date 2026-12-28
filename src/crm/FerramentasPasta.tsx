@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Plus, ClipboardList, Boxes, BedDouble, Download, Search, ChevronRight, Camera, FileUp } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtMoney, fmtDate, todayIso } from '../lib/format';
@@ -9,7 +9,7 @@ import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 
 type Valor=string|number;
 type Dados=Record<string,Valor>;
-type Operacao={id:string;ferramenta:string;dados:Dados;criado_em:string};
+export type Operacao={id:string;ferramenta:string;dados:Dados;criado_em:string};
 type CampoDef={id:string;label:string;tipo?:'data'|'mes'|'numero'|'valor'|'texto'|'select'|'foto';opcoes?:string[];obrigatorio?:boolean};
 type Def={nome:string;sub:string;novo:string;campos:CampoDef[];colunas:string[];status?:string[];metricas?:{label:string;campo:string;moeda?:boolean}[];prazo?:string;capacidade?:boolean;nota?:string};
 const campo=(id:string,label:string,tipo:CampoDef['tipo']='texto',obrigatorio=false,opcoes?:string[]):CampoDef=>({id,label,tipo,obrigatorio,opcoes});
@@ -38,10 +38,12 @@ const ativo=(d:Dados)=>!encerrados.includes(String(d.status));
 const formatar=(v:Valor|undefined,c?:CampoDef)=>v===undefined||v===''?'—':c?.tipo==='valor'?fmtMoney(Number(v)):c?.tipo==='data'?fmtDate(String(v)):String(v);
 const cel=(v:unknown)=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 function baixar(nome:string,linhas:unknown[][]){const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=nome+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export function FerramentasPasta({setor,u}:{setor:SetorId;u:UsuarioEquipe}){
- const ids=[...new Set(ferramentas[setor])];const [atual,setAtual]=useState('');
+export function FerramentasPasta({setor,u,pedido}:{setor:SetorId;u:UsuarioEquipe;pedido?:{id:string}|null}){
+ const ids=[...new Set(ferramentas[setor])];const [atual,setAtual]=useState('');const caixa=useRef<HTMLDivElement>(null);
+ // Aberta pelo bloco Obrigações do Estatuto: seleciona e leva a tela até ela.
+ useEffect(()=>{if(!pedido)return;setAtual(pedido.id);caixa.current?.scrollIntoView({block:'start'});},[pedido]);
  if(!ids.length)return null;
- return <div className="crm-ferramentas">
+ return <div className="crm-ferramentas" ref={caixa}>
  <h2>Ferramentas da pasta</h2>
  <div className="crm-ferramentas-grid">
  {ids.map(id=>{const Icon=id==='patrimonio'?Boxes:id==='alojamento'?BedDouble:ClipboardList;return <button className={'bloco crm-ferramenta'+(atual===id?' selecionada':'')} type="button" aria-pressed={atual===id} key={id} onClick={()=>setAtual(atual===id?'':id)}><Icon size={22}/><div><b>{defs[id].nome}</b><small>{atual===id?'Ferramenta aberta':'Abrir ferramenta'}</small></div><ChevronRight size={16}/></button>})}
@@ -71,4 +73,17 @@ function OperacaoForm({id,inicial,todos,u,somenteLeitura,onClose}:{id:string;ini
 function FotoCampo({valor,onChange,onBusy}:{valor:string;onChange:(v:string)=>void;onBusy:(b:boolean)=>void}){
  const [enviando,setEnviando]=useState(false);
  return <div className="linha" style={{gap:10,alignItems:'center',flexWrap:'wrap'}}>{valor&&<a href={valor} target="_blank" rel="noreferrer"><img src={miniatura(valor)} alt="Foto do bem" style={{width:72,height:72,objectFit:'cover',borderRadius:8}}/></a>}<label className="btn peq"><Camera size={14}/> {enviando?'Enviando…':valor?'Trocar foto':'Adicionar foto'}<input type="file" accept="image/*" capture="environment" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;setEnviando(true);onBusy(true);try{onChange(await uploadImagem(await compressImage(file,1600),'patrimonio'));}catch(err){flash(errMsg(err));}finally{setEnviando(false);onBusy(false);}}}/></label>{valor&&<button type="button" className="btn peq" onClick={()=>onChange('')}>Remover</button>}</div>;
+}
+
+export const temFerramenta=(setor:SetorId,id:string)=>ferramentas[setor].includes(id);
+export const nomeFerramenta=(id:string)=>defs[id].nome;
+/** Resumo para o relatório da pasta. Alojamento fica de fora: tem nome de hóspede. */
+export function resumoOperacoes(setor:SetorId,rows:Operacao[],de:string,ate:string){
+ return ferramentas[setor].filter(id=>id!=='alojamento').map(id=>{
+  const d=defs[id];const quando=(r:Operacao)=>String(r.dados.mes||r.dados.data||r.criado_em);
+  const lista=rows.filter(r=>r.ferramenta===id&&quando(r).slice(0,7)>=de&&quando(r).slice(0,7)<=ate).sort((a,b)=>quando(a).localeCompare(quando(b)));
+  const mes=(m:string)=>m.slice(5,7)+'/'+m.slice(0,4);
+  return {nome:d.nome,totais:(d.metricas??[]).map(m=>{const n=lista.filter(r=>!['Baixado','Cancelado','Cancelada'].includes(String(r.dados.status))).reduce((s,r)=>s+Number(r.dados[m.campo]||0),0);return [m.label,m.moeda?fmtMoney(n):String(n)] as [string,string];}),
+   linhas:lista.map(r=>({titulo:String(r.dados.titulo||(r.dados.mes?'Competência '+mes(String(r.dados.mes)):'')),data:r.dados.mes?mes(String(r.dados.mes)):fmtDate(quando(r)),status:String(r.dados.status||'')}))};
+ }).filter(f=>f.linhas.length);
 }
