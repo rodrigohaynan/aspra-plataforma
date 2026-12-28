@@ -73,7 +73,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 
 ## Importar Econsig (planilha ou PDF)
 - Janela `FolhaForm` em `src/crm/Especializados.tsx`; o PDF é lido no navegador por `src/lib/econsigPdf.ts` (modelo real: "Relatório de Movimento Financeiro"). Salva só mês, total, quantidade e nome do arquivo. Nunca colocar um relatório real no repositório: tem nome e CPF.
-- O valor descontado é "VLR. PARC."; "VLR. ADE" é o do contrato. A soma e a quantidade são conferidas com o total impresso no PDF.
+- O valor que vale é "VLR. ADE" (R$ 89,18), confirmado pelo Rodrigo em 28/12; "VLR. PARC." vem em dobro. A soma e a quantidade são conferidas com o total impresso no PDF para a coluna escolhida.
 
 ## Avisos no celular (dez/2026)
 - Web Push gratuito, sem serviço de terceiros: `src/lib/avisosCelular.ts`, `src/components/AvisosCelular.tsx`, fim de `public/sw.js`, função `avisar-celular` e migração `20261223100000_avisos_no_celular.sql`.
