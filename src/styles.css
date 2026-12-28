@@ -1824,7 +1824,8 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagem .btn svg { width: 14px; height: 14px; }
   .vantagem.wellhub, .vantagem.juridico { padding: 14px 0 14px 16px; gap: 10px 0; }
   .vantagem-time { gap: 5px; }
-  .vantagem-time:is(.n2, .n3, .n4) { display: grid; grid-template-columns: repeat(2, minmax(0, 54px)); }
+  .vantagem-time:is(.n2, .n3, .n4) { display: grid; grid-template-columns: repeat(2, minmax(0, 54px)); justify-content: end; padding-right: 8px; }
+  .vantagem-time.n3 li:last-child { grid-column: 1 / -1; justify-self: center; width: 54px; }
   .vantagem-time li { border-radius: 9px; }
   .vantagem-time.n1 li { flex: 0 1 100px; }
   .jur-fundo { left: 5%; }
