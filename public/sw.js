@@ -1,10 +1,10 @@
 // Service worker simples: abre o app sem internet com a última versão carregada.
-const CACHE = 'aspra-plataforma-v4';
+const CACHE = 'aspra-plataforma-v5';
 // Imagens públicas (notícias e parceiros) do Supabase Storage: guardadas no aparelho, para não baixar de novo.
 const MIDIA = 'aspra-midia-v1';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './brand/brasao-contorno-256.png', './brand/cartao-frente.webp', './brand/cartao-verso.webp'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './brand/brasao-contorno-256.png', './brand/cartao-verde-frente.webp', './brand/cartao-verde-verso.webp'])));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MIDIA).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
