@@ -115,7 +115,8 @@ export function useAnimacoesSite(path: string) {
     };
     const ctx = gsap.context(aplicar, raiz);
     const obs = new MutationObserver((ms) => {
-      if (!ms.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1))) return; // ignora troca de texto (contadores)
+      // Saída de elementos também conta: ao filtrar, os cartões que sobram sobem e precisam aparecer. Troca de texto (contadores) é ignorada.
+      if (!ms.some((m) => [...m.addedNodes, ...m.removedNodes].some((n) => n.nodeType === 1))) return;
       window.clearTimeout(t);
       t = window.setTimeout(() => ctx.add(aplicar), 120);
     });
