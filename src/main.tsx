@@ -5,6 +5,7 @@ import '@fontsource/montserrat/latin-600.css';
 import '@fontsource/montserrat/latin-700.css';
 import '@fontsource/montserrat/latin-800.css';
 import '@fontsource/montserrat/latin-900.css';
+import '@fontsource/inter/latin-700.css'; // dados do cartão de sócio
 import '@fontsource/montserrat/latin-800-italic.css';
 import './styles.css';
 import App from './App';
