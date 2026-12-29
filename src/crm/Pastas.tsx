@@ -8,6 +8,7 @@ import { PASTAS, type Atividade } from './competencias';
 import { Barra } from './Layout';
 import { FerramentasPasta } from './FerramentasPasta';
 import { Hoje } from './Hoje';
+import { Obrigacoes } from './Obrigacoes';
 import { AgendaSetorial, Financeiro } from './Especializados';
 import { veFinancas } from '../lib/financas';
 type Status = 'pendente' | 'andamento' | 'concluida' | 'arquivada';
@@ -35,7 +36,8 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  const categorias=info?[...new Set([...info.atividades.map(a=>a.nome),...visiveis.map(d=>d.categoria)])]:[...new Set(visiveis.map(d=>d.categoria))].sort();
  const lista=visiveis.filter(d=>(filtro==='todas'?d.status!=='arquivada':filtro==='atrasadas'?atrasada(d):d.status===filtro)&&(!categoria||d.categoria===categoria)&&[d.titulo,d.descricao,d.referencia_documental,d.resultado].join(' ').toLocaleLowerCase('pt-BR').includes(busca.trim().toLocaleLowerCase('pt-BR'))).sort((a,b)=>Number(atrasada(b))-Number(atrasada(a))||(a.prazo||'9999').localeCompare(b.prazo||'9999')||b.criado_em.localeCompare(a.criado_em));
  const nome=setor==='todas'?'Todas as pastas':nomeSetor(setor);
- const trocar=(s:SetorId|'todas')=>{setEscolha(s);setFiltro('todas');setCategoria('');setBusca('');};
+ const [pedido,setPedido]=useState<{id:string}|null>(null);
+ const trocar=(s:SetorId|'todas')=>{setEscolha(s);setPedido(null);setFiltro('todas');setCategoria('');setBusca('');};
  const nova=(a?:Atividade)=>{const s=setor==='todas'?u.setor:setor;const t=a||PASTAS[s].atividades[0];const periodo=mes||todayIso().slice(0,7);setEdit({setor:s,categoria:t.nome,titulo:'',descricao:'',prioridade:'normal',status:'pendente',competencia:periodo+'-01',prazo:t.prazo==='dia15'?prazo15(periodo):null,referencia_documental:'',resultado:''});};
  return <>
  <Barra titulo={nome} sub={info?info.missao:'Pendências e demandas de todos os setores.'}></Barra>
@@ -43,7 +45,8 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  {setor==='financeiro'&&veFinancas(u)&&<section className="pasta-financeiro" aria-label="Gestão financeira"><Financeiro u={u} embutido/></section>}
  {(u.admin||setoresPermitidos.length>1)&&<div className="bloco pasta-seletor"><Campo label="Pasta de trabalho"><select value={setor} onChange={e=>trocar(e.target.value as SetorId|'todas')}>{u.admin&&<option value="todas">Todas as pastas</option>}{setoresPermitidos.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></Campo>
  {setor==='todas'&&<div className="grade pastas-grade">{SETORES.map(s=><button key={s.id} className="bloco pasta-atalho" onClick={()=>trocar(s.id)}><b>{s.nome}</b><small className="muted">{PASTAS[s.id].artigo}</small><span>{loading?'—':rows.filter(d=>d.setor===s.id&&aberta(d)).length} em aberto <ArrowRight size={14}/></span></button>)}</div>}</div>}
- {setor!=='todas'&&<FerramentasPasta key={'ferramentas-'+setor} setor={setor} u={u}/>} 
+ {setor!=='todas'&&<FerramentasPasta key={'ferramentas-'+setor} setor={setor} u={u} pedido={pedido}/>}
+ {setor!=='todas'&&<Obrigacoes key={'obrigacoes-'+setor} setor={setor} u={u} rows={rows} loading={loading} abrirFerramenta={id=>setPedido({id})}/>}
  <section className="bloco pasta-agenda-card" aria-label="Minha agenda"><AgendaSetorial key={u.id} u={u} compacto/></section>
  <details key={'demandas-'+setor} className="bloco pasta-recolhivel"><summary><b>Demandas e relatórios administrativos</b><small>{rows.filter(d=>(setor==='todas'||d.setor===setor)&&aberta(d)).length} em aberto</small></summary>
  <div className="linha" style={{margin:'12px 0'}}><button className="btn primario" onClick={()=>nova()}><Plus size={16}/> Nova demanda</button></div>
