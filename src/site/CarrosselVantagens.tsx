@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Bike, Dumbbell, FileText, Gavel, HeartPulse, ShieldCheck, UserRound, Waves } from 'lucide-react';
+import { ArrowRight, Bike, Dumbbell, FileText, Gavel, HeartPulse, ShieldCheck, Waves } from 'lucide-react';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
-import { ADVOGADOS_NO_SITE, ordenarAdvogados, type Advogado } from '../lib/atendimento';
 import { href } from '../lib/router';
-import { miniatura, useTable } from '../lib/store';
 import type { Parceiro } from '../lib/types';
 
 const TEMPO = 4000;
 
 type Slide = { id: string; corpo: ReactNode; chamada: string; botao: string; curto: string; link: string };
 
-/** Principais vantagens em cartões grandes: Wellhub e Jurídico. O do Wellhub segue a arte enviada pela diretoria e só sai se o parceiro for ocultado no painel; os advogados vêm de "Time jurídico no site". */
+/** Principais vantagens em cartões grandes: Wellhub e Jurídico. O do Wellhub segue a arte enviada pela diretoria e só sai se o parceiro for ocultado no painel. */
 export function CarrosselVantagens({ parceiros }: { parceiros: Parceiro[] }) {
-  const { rows: advogados } = useTable<Advogado>('advogados');
-  const time = ordenarAdvogados(advogados.filter((a) => a.ativo && a.foto)).slice(0, ADVOGADOS_NO_SITE);
   const wellhub = parceiros.filter((p) => /wellhub/i.test(p.nome));
   const p = wellhub.find((x) => x.ativo);
   const slides: Slide[] = [
@@ -22,7 +18,7 @@ export function CarrosselVantagens({ parceiros }: { parceiros: Parceiro[] }) {
     }] : []),
     {
       id: 'juridico', chamada: 'Jurídico', botao: 'Falar com o Jurídico', curto: 'Pedir ajuda', link: `https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent('Olá! Quero falar com o Jurídico da ASPRA-MS.')}` /* por enquanto; depois da publicação, trocar por /associado?ir=juridico com o OK do Rodrigo */,
-      corpo: <Juridico time={time} />,
+      corpo: <Juridico />,
     },
   ];
   const trilho = useRef<HTMLDivElement>(null);
@@ -83,8 +79,8 @@ function Wellhub() {
   );
 }
 
-/** Arte aprovada pelo Rodrigo: verde-escuro, divisas e o punho com a balança do brasão. Com foto de advogado no painel, os retratos entram no lugar do punho. */
-function Juridico({ time }: { time: Advogado[] }) {
+/** Arte aprovada pelo Rodrigo: verde-escuro, divisas e o punho com a balança do brasão. As fotos da equipe ficam em EquipeJuridica, nunca aqui. */
+function Juridico() {
   return (
     <>
       <svg className="jur-fundo" viewBox="0 0 1160 420" preserveAspectRatio="none" aria-hidden="true">
@@ -96,11 +92,7 @@ function Juridico({ time }: { time: Advogado[] }) {
         <path d="M578 0h31l132 210-132 210h-31l132-210z" fill="#f5c22b" />
       </svg>
       <div className="jur-lado">
-        {time.length ? (
-          <ul className={'vantagem-time n' + time.length}>{time.map((a) => (
-            <li key={a.id}><FotoAdvogado src={miniatura(a.foto ?? undefined)} nome={a.nome} /><span><b>{a.nome}</b>{(a.oab || a.area) && <small>{[a.oab, a.area].filter(Boolean).join(' · ')}</small>}</span></li>
-          ))}</ul>
-        ) : <img src="/brand/juridico-punho.svg" alt="" loading="lazy" decoding="async" />}
+        <img src="/brand/juridico-punho.svg" alt="" loading="lazy" decoding="async" />
       </div>
       <div className="jur-texto">
         <small>Assessoria jurídica</small>
@@ -114,9 +106,4 @@ function Juridico({ time }: { time: Advogado[] }) {
       </div>
     </>
   );
-}
-
-export function FotoAdvogado({ src, nome = '' }: { src?: string; nome?: string }) {
-  const [falhou, setFalhou] = useState('');
-  return src && falhou !== src ? <img className="adv-foto" src={src} alt={nome} loading="lazy" decoding="async" onError={() => setFalhou(src)} /> : <span className="adv-foto vazia"><UserRound aria-hidden="true" /></span>;
 }

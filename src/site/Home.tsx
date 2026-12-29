@@ -3,6 +3,7 @@ import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gave
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { CarrosselVantagens } from './CarrosselVantagens';
 import { CarteiraGirando } from './CarteiraGirando';
+import { EquipeJuridica } from './EquipeJuridica';
 import { Modal } from '../components/ui';
 import { href } from '../lib/router';
 import { usePublico } from '../lib/store';
@@ -95,6 +96,8 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <EquipeJuridica />
 
       <section className="secao carteira-secao">
         <div className="cont carteira-layout">
