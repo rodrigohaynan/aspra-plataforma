@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Plus, ClipboardList, Boxes, BedDouble, Download, Search, ChevronRight, Camera, FileUp } from 'lucide-react';
+import { ArrowRight, Plus, ClipboardList, Boxes, BedDouble, Users, CalendarHeart, Download, Search, ChevronRight, Camera, FileUp } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtMoney, fmtDate, todayIso } from '../lib/format';
 import { miniatura, save, uploadImagem, useTable } from '../lib/store';
 import { compressImage } from '../lib/format';
 import { ImportarPatrimonio } from './ImportarPatrimonio';
+import { ProximasDatasMulheres } from './DatasMulheres';
+import { href } from '../lib/router';
 import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 
 type Valor=string|number;
@@ -46,8 +48,10 @@ export function FerramentasPasta({setor,u,pedido}:{setor:SetorId;u:UsuarioEquipe
  return <div className="crm-ferramentas" ref={caixa}>
  <h2>Ferramentas da pasta</h2>
  <div className="crm-ferramentas-grid">
+ {setor==='mulheres'&&([['/painel/mulheres','Rol de mulheres',Users],['/painel/mulheres-datas','Datas comemorativas',CalendarHeart]] as const).map(([l,n,Icon])=><a className="bloco crm-ferramenta" key={l} href={href(l)}><Icon size={22}/><div><b>{n}</b><small>Abrir ferramenta</small></div><ChevronRight size={16}/></a>)}
  {ids.map(id=>{const Icon=id==='patrimonio'?Boxes:id==='alojamento'?BedDouble:ClipboardList;return <button className={'bloco crm-ferramenta'+(atual===id?' selecionada':'')} type="button" aria-pressed={atual===id} key={id} onClick={()=>setAtual(atual===id?'':id)}><Icon size={22}/><div><b>{defs[id].nome}</b><small>{atual===id?'Ferramenta aberta':'Abrir ferramenta'}</small></div><ChevronRight size={16}/></button>})}
  </div>
+ {setor==='mulheres'&&!atual&&<ProximasDatasMulheres/>}
  {atual&&ids.includes(atual)&&<Operacoes key={atual+':'+setor} id={atual} u={u} somenteLeitura={!u.admin&&u.setor==='conselho_fiscal'&&atual==='patrimonio'}/>}
  </div>;
 }
@@ -64,7 +68,7 @@ function Operacoes({id,u,somenteLeitura}:{id:string;u:UsuarioEquipe;somenteLeitu
  {d.nota&&<p className="muted peq-txt">{d.nota}</p>}
  {importar&&<ImportarPatrimonio u={u} existentes={base} onClose={()=>setImportar(false)}/>}{edit&&<OperacaoForm key={edit.id||'nova'} id={id} inicial={edit} todos={base} u={u} somenteLeitura={somenteLeitura} onClose={()=>setEdit(null)}/>}</section>;
 }
-function OperacaoForm({id,inicial,todos,u,somenteLeitura,onClose}:{id:string;inicial:Partial<Operacao>;todos:Operacao[];u:UsuarioEquipe;somenteLeitura:boolean;onClose:()=>void}){
+export function OperacaoForm({id,inicial,todos,u,somenteLeitura,onClose}:{id:string;inicial:Partial<Operacao>;todos:Operacao[];u:UsuarioEquipe;somenteLeitura:boolean;onClose:()=>void}){
  const d=defs[id];const [f,setF]=useState<Dados>(inicial.dados||{});const [busy,setBusy]=useState(false);const [erro,setErro]=useState('');const up=(k:string,v:Valor)=>setF(p=>({...p,[k]:v}));
  const gravar=async()=>{if(busy||somenteLeitura)return;setErro('');for(const c of d.campos){const v=f[c.id];if(c.obrigatorio&&(v===undefined||String(v).trim()===''))return setErro('Preencha: '+c.label);if((c.tipo==='numero'||c.tipo==='valor')&&v!==undefined&&v!==''&&(!Number.isFinite(Number(v))||Number(v)<0||(c.tipo==='numero'&&!Number.isInteger(Number(v)))))return setErro('Confira: '+c.label);}if(f.data&&f.prazo&&String(f.prazo)<String(f.data)&&(id==='delegacoes'||id==='alojamento'))return setErro(id==='alojamento'?'A saída deve ser depois da entrada.':'O término deve ser posterior ao início.');if(id==='alojamento'&&!['Cancelado','Concluído'].includes(String(f.status))){const q=String(f.quarto).trim().toLowerCase();const choque=todos.find(r=>r.id!==inicial.id&&!['Cancelado','Concluído'].includes(String(r.dados.status))&&String(r.dados.quarto).trim().toLowerCase()===q&&String(r.dados.data)<String(f.prazo)&&String(f.data)<String(r.dados.prazo));if(choque)return setErro(`Quarto ocupado: ${choque.dados.hospede} de ${fmtDate(String(choque.dados.data))} a ${fmtDate(String(choque.dados.prazo))}.`);}setBusy(true);try{await save('crm_operacoes',{id:inicial.id,ferramenta:id,dados:f},u.nome);flash('Informações salvas.');onClose();}catch(e){setErro(errMsg(e));}finally{setBusy(false);}};
  return <Modal titulo={inicial.id?d.nome:d.novo} onClose={()=>{if(!busy)onClose()}} base={<><button className="btn" onClick={onClose} disabled={busy}>Fechar</button>{!somenteLeitura&&<button className="btn primario" disabled={busy} onClick={gravar}>{busy?'Salvando…':'Salvar'}</button>}</>}><fieldset disabled={somenteLeitura||busy} className="grade" style={{border:0,padding:0,margin:0}}>{d.campos.map(c=><Campo key={c.id} label={c.label+(c.obrigatorio?' *':'')}>{c.tipo==='foto'?<FotoCampo valor={f[c.id]?String(f[c.id]):''} onChange={v=>up(c.id,v)} onBusy={setBusy}/>:c.tipo==='select'?<select value={f[c.id]??''} onChange={e=>up(c.id,e.target.value)}><option value="">Selecione</option>{c.opcoes?.map(s=><option key={s}>{s}</option>)}</select>:<input maxLength={c.tipo==='texto'?500:undefined} type={c.tipo==='data'?'date':c.tipo==='mes'?'month':c.tipo==='numero'||c.tipo==='valor'?'number':'text'} min={c.tipo==='numero'||c.tipo==='valor'?0:undefined} step={c.tipo==='valor'?'0.01':c.tipo==='numero'?1:undefined} value={f[c.id]??''} onChange={e=>up(c.id,e.target.value)}/>}</Campo>)}<Campo label="Situação"><select value={f.status??''} onChange={e=>up('status',e.target.value)}>{d.status?.map(s=><option key={s}>{s}</option>)}</select></Campo></fieldset>{erro&&<p className="erro" role="alert">{erro}</p>}{d.nota&&<p className="muted peq-txt">{d.nota}</p>}</Modal>;

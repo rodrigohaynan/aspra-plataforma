@@ -95,3 +95,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - `src/crm/Obrigacoes.tsx`: cada atribuição de `competencias.ts` com atalho (`ONDE`), registro curto (grava em `demandas_setoriais`) e relatório da pasta. Atribuição nova precisa entrar também em `ONDE`.
 - `PRAZOS` só tem o que o texto do Estatuto no sistema diz com periodicidade. Não inventar prazo; o único dia fixo é o balancete (dia 15).
 - O que já foi concluído na ferramenta conta como feito (balancete enviado, relatório jurídico encaminhado, parecer emitido).
+
+## Diretoria de Mulheres (dez/2026)
+- Rol em `src/crm/RolMulheres.tsx`: só entra quem tem `genero = 'mulher'` no cadastro. **Nunca deduzir pelo nome.** Quem está sem o dado aparece em "Sexo não informado" e a diretora preenche (funções `associados_sem_genero` e `informar_genero_associado`, migração `20261229090000`). Sem a migração, a tela funciona e só esconde esse cartão.
+- Datas em `src/lib/datasMulheres.ts`, com fonte e link em cada uma. Data nova só com fonte conferida; se a fonte só traz o mês, usar `soMes`. "Planejar ação" grava em `crm_operacoes` (`acoes_mulheres`).
