@@ -1785,14 +1785,15 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .jur-texto li { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 700; }
 .jur-texto li svg { width: 21px; height: 21px; color: #f5c22b; }
 @media (max-width: 1160px) { .jur-texto h2 { font-size: 38px; } .jur-texto ul { gap: 8px 14px; } .jur-texto li { font-size: 14px; } }
-.equipe-juridica { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 270px)); justify-content: center; gap: 24px; }
-.equipe-juridica.n1 { grid-template-columns: minmax(0, 270px); }
-.equipe-juridica.n2 { grid-template-columns: repeat(2, minmax(0, 270px)); }
-.equipe-juridica.n3 { grid-template-columns: repeat(3, minmax(0, 270px)); }
-.equipe-juridica li { min-width: 0; border-radius: 18px; overflow: hidden; background: #fff; border-bottom: 4px solid var(--verde); box-shadow: var(--sombra); }
-.equipe-juridica li > div { padding: 16px 14px 18px; text-align: center; overflow-wrap: anywhere; }
-.equipe-juridica h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; line-height: 1.25; }
-.equipe-juridica p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--cinza); }
+.equipe-juridica-intro { margin: 0 0 16px; }
+.equipe-juridica-nota { margin: 16px 0 0; }
+.equipe-juridica { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.equipe-juridica:is(.n1, .n2, .n4) { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; }
+.equipe-juridica.n1 { grid-template-columns: minmax(0, 220px); }
+.equipe-juridica li { min-width: 0; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #e3ebe5; border-bottom: 3px solid var(--verde); }
+.equipe-juridica li > div { padding: 10px 4px 12px; text-align: center; overflow-wrap: anywhere; }
+.equipe-juridica h3 { margin: 0 0 3px; font-size: 15px; font-weight: 800; line-height: 1.25; }
+.equipe-juridica p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--cinza); }
 .adv-foto { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: center top; display: block; background: #e6f0f7; }
 .adv-foto.vazia { display: grid; place-items: end center; color: #93b3c9; }
 .adv-foto.vazia svg { width: 74%; height: auto; stroke-width: 1.2; }
@@ -1939,13 +1940,12 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .site .servico.servico .btn.link { font-size: var(--m-texto); padding: 4px 0 0; justify-content: flex-start; }
   .site .toque-abre.toque-abre::after { font-size: var(--m-legenda) !important; }
 
-  /* Diretoria Jurídica: todos lado a lado (quatro pessoas ficam em duas linhas) */
-  .site .equipe-juridica { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-espaco); }
-  .site .equipe-juridica:is(.n1, .n2, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site .equipe-juridica li { border-radius: var(--m-canto); border-bottom-width: 3px; }
-  .site .equipe-juridica li > div { padding: 8px 6px 10px; }
-  .site .equipe-juridica h3 { font-size: var(--m-texto); margin-bottom: 2px; }
-  .site .equipe-juridica p { font-size: var(--m-legenda); }
+  /* Janela da Diretoria Jurídica */
+  .site .equipe-juridica { gap: 8px; }
+  .site .equipe-juridica li > div { padding: 8px 2px 10px; }
+  .site .equipe-juridica h3 { font-size: var(--m-legenda); letter-spacing: -.2px; }
+  .site .equipe-juridica p { font-size: var(--m-legenda); letter-spacing: -.2px; }
+  .site .equipe-juridica-intro { font-size: var(--m-texto); line-height: 1.5; }
 
   /* A ASPRA */
   .site .bloco, .site .aspra-compromisso, .site .aspra-registro { border-radius: var(--m-canto); padding: 12px 14px; }

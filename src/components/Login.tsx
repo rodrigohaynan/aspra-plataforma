@@ -32,7 +32,8 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
     setErro('');
     try {
       const sessao = await entrar(c, s);
-      go(sessao.tipo === 'equipe' && destino === 'painel' ? '/painel' : '/associado');
+      // na Área do Associado o endereço já é o certo: mantém o ?ir=, que abre o que a pessoa veio pedir
+      if (destino === 'painel') go(sessao.tipo === 'equipe' ? '/painel' : '/associado');
     } catch (err) {
       setErro(errMsg(err));
     } finally {

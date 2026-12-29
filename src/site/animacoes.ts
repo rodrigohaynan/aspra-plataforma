@@ -23,7 +23,6 @@ const ENTRADAS = [
   '.agenda-lista > *',
   '.carrossel-caixa',
   '.faixa-cta',
-  '.equipe-juridica > li',
   '.vantagens',
   '.numeros-item',
   '.aspra-marco',

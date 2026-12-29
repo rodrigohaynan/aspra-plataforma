@@ -7,6 +7,7 @@ import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format
 import { href } from '../lib/router';
 import { insertPublic, usePublico } from '../lib/store';
 import type { Evento, Parceiro } from '../lib/types';
+import { useEquipeJuridica } from './EquipeJuridica';
 import { PaginaTopo } from './Layout';
 import { COMPOSICAO_INSTITUCIONAL } from '../lib/diretoria';
 
@@ -205,16 +206,18 @@ export function SobrePage() {
 }
 
 export function BeneficiosPage() {
+  const juridico = useEquipeJuridica();
   return (
     <>
       <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Mensalidade por desconto em folha (Econsig). Situações excepcionais são analisadas pela Diretoria Financeira." />
+      {juridico.janela}
       <section className="secao">
         <div className="cont cartoes beneficios-grade">
           <div className="servico">
             <span className="ic"><Gavel /></span>
             <h3>Assessoria jurídica</h3>
             <p>Orientação, acompanhamento e defesa nas esferas administrativa e judicial: processos disciplinares, sindicâncias, recursos de concursos, ações coletivas e defesa criminal ligada à função.</p>
-            <a className="btn link" href={href('/associado?ir=juridico')}>Falar com o jurídico →</a>
+            <a className="btn link" {...juridico.link}>Falar com o jurídico →</a>
           </div>
           <div className="servico">
             <span className="ic"><BadgePercent /></span>
