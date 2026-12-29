@@ -8,14 +8,14 @@ import type { UsuarioEquipe } from '../lib/types';
 import { FotoAdvogado } from '../site/EquipeJuridica';
 import { Barra } from './Layout';
 
-/** Advogados que aparecem na seção Diretoria Jurídica da página inicial. */
+/** Advogados que aparecem ao tocar em Assessoria jurídica no site. */
 export function TimeJuridico({ u }: { u: UsuarioEquipe }) {
   const { rows, loading, error } = useTable<Advogado>('advogados');
   const [edit, setEdit] = useState<Partial<Advogado> | null>(null);
   const lista = ordenarAdvogados(rows);
   return (
     <>
-      <Barra titulo="Time jurídico no site" sub={`Os ${ADVOGADOS_NO_SITE} primeiros marcados para aparecer, com foto, ficam na seção Diretoria Jurídica da página inicial.`}>
+      <Barra titulo="Time jurídico no site" sub={`Os ${ADVOGADOS_NO_SITE} primeiros marcados para aparecer, com foto, aparecem ao tocar em Assessoria jurídica no site.`}>
         <button className="btn primario" onClick={() => setEdit({ ordem: lista.length + 1, ativo: true })}><Plus size={16} /> Novo advogado</button>
       </Barra>
       <div className="bloco">

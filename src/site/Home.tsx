@@ -3,7 +3,7 @@ import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gave
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { CarrosselVantagens } from './CarrosselVantagens';
 import { CarteiraGirando } from './CarteiraGirando';
-import { EquipeJuridica } from './EquipeJuridica';
+import { useEquipeJuridica } from './EquipeJuridica';
 import { Modal } from '../components/ui';
 import { href } from '../lib/router';
 import { usePublico } from '../lib/store';
@@ -15,6 +15,7 @@ export function Home() {
   const [fotoPronta, setFotoPronta] = useState(false);
   const [escolhaCarteira, setEscolhaCarteira] = useState(false);
   const { noticias } = usePublicadas();
+  const juridico = useEquipeJuridica();
   const { rows: parceiros } = usePublico<Parceiro>('parceiros');
   const { rows: eventos } = usePublico<Evento>('eventos');
   const proximos = eventos
@@ -87,17 +88,16 @@ export function Home() {
             </div>
           </div>
           <div className="cartoes servicos-grade">
-            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={href('/associado?ir=juridico')} />
+            <Servico ic={<Gavel />} t="Assessoria jurídica" d="Advogadas da associação para defesa disciplinar, criminal e administrativa, com acompanhamento do seu processo." link={juridico.link.href} onClick={juridico.link.onClick} />
             <Servico ic={<BadgePercent />} t="Clube de vantagens" d="Descontos em academias, escolas, lazer e serviços. É só mostrar a carteirinha digital." link={href('/parceiros')} />
             <Servico ic={<Landmark />} t="Representação" d="A diretoria leva as demandas dos praças ao Comando, ao Governo e à Assembleia Legislativa." link={href('/noticias')} />
             <Servico ic={<CalendarDays />} t="Eventos e sede" d="Arraiaspra, confraternizações, sorteios e a sede da associação aberta aos associados e famílias." link={href('/agenda')} />
             <Servico ic={<IdCard />} t="Carteirinha digital" d="No celular, com QR Code para validar a situação em parceiros e eventos." link={href('/associado')} />
             <Servico ic={<Users />} t="Dependentes inclusos" d="Cônjuge e filhos aproveitam os benefícios dos parceiros conveniados." link={href('/beneficios')} />
           </div>
+          {juridico.janela}
         </div>
       </section>
-
-      <EquipeJuridica />
 
       <section className="secao carteira-secao">
         <div className="cont carteira-layout">
@@ -174,9 +174,9 @@ export function Home() {
   );
 }
 
-function Servico({ ic, t, d, link }: { ic: React.ReactNode; t: string; d: string; link: string }) {
+function Servico({ ic, t, d, link, onClick }: { ic: React.ReactNode; t: string; d: string; link: string; onClick?: (e: React.MouseEvent) => void }) {
   return (
-    <a className="servico" href={link} style={{ textDecoration: 'none' }} {...(link.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+    <a className="servico" href={link} onClick={onClick} style={{ textDecoration: 'none' }} {...(link.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
       <span className="ic">{ic}</span>
       <h3>{t}</h3>
       <p>{d}</p>
