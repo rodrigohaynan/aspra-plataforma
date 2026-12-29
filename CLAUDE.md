@@ -90,3 +90,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Pendência (com `n`) conta até ser resolvida; novidade conta até a pessoa abrir o sininho. O que foi visto fica só no aparelho (`localStorage`). Cobranças de mensalidade e despesas mensais a lançar ficam de fora de propósito, para não inflar o número.
 - Módulo novo com fila de trabalho: acrescentar um `poe(...)` em `useAvisosEquipe`, com a mesma regra de quem resolve.
 - Aviso com público "Diretoria e equipe" sai só no sininho; o de associados sai também no bloco Avisos.
+
+## Diretoria de Mulheres (dez/2026)
+- Rol em `src/crm/RolMulheres.tsx`: só entra quem tem `genero = 'mulher'` no cadastro. **Nunca deduzir pelo nome.** Quem está sem o dado aparece em "Sexo não informado" e a diretora preenche (funções `associados_sem_genero` e `informar_genero_associado`, migração `20261229090000`). Sem a migração, a tela funciona e só esconde esse cartão.
+- Datas em `src/lib/datasMulheres.ts`, com fonte e link em cada uma. Data nova só com fonte conferida; se a fonte só traz o mês, usar `soMes`. "Planejar ação" grava em `crm_operacoes` (`acoes_mulheres`).

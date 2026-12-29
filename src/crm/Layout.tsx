@@ -121,6 +121,7 @@ export function CrmLayout({ u, path, children, real }: { u: UsuarioEquipe; path:
           {veAprovacoes(u)&&<a href={href('/painel/aprovacoes')} className={path==='/painel/aprovacoes'?'ativo':''}><ShieldCheck size={18}/> Aprovação de mídia{!!pendMidia&&<span className="badge">{pendMidia}</span>}</a>}
           {veImplantacao(u)&&<a href={href('/painel/implantacao')} className={path==='/painel/implantacao'?'ativo':''}><Sparkles size={18}/> Futuras implantações</a>}
           {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres')} className={path==='/painel/mulheres'?'ativo':''}><Users size={18}/> Rol de mulheres</a>}
+          {(u.admin||u.setor==='mulheres')&&<a href={href('/painel/mulheres-datas')} className={path==='/painel/mulheres-datas'?'ativo':''}><CalendarDays size={18}/> Datas das mulheres</a>}
           {NAV.filter((n) => (n.id === 'contatos' ? vejoFale : podeVer(u, n.id)) && (n.id !== 'painel' || u.admin)).map((n) => (
             <div key={n.id} style={{ display: 'contents' }}>
               {n.grupo && <div className="grupo">{n.grupo}</div>}
