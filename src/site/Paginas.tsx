@@ -209,7 +209,7 @@ export function BeneficiosPage() {
   const juridico = useEquipeJuridica();
   return (
     <>
-      <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Mensalidade por desconto em folha (Econsig). Situações excepcionais são analisadas pela Diretoria Financeira." />
+      <PaginaTopo kicker="Benefícios" titulo="Tudo o que a ASPRA-MS oferece" texto="Assessoria jurídica, convênios com desconto, alojamento e representação para os praças associados." />
       {juridico.janela}
       <section className="secao">
         <div className="cont cartoes beneficios-grade">
