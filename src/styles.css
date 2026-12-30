@@ -1844,10 +1844,10 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
   .vantagens-pontos button::before { width: 8px; height: 8px; }
   .vantagens-pontos button.ativo::before { width: 22px; }
 }
-/* textos longos justificados; no celular ficam à esquerda, sem buracos entre as palavras */
-@media (min-width: 641px) {
-  .artigo .texto p, .beneficios-grade .servico p, .aspra-intro p:not(.aspra-lead), .aspra-marco p, .aspra-pilar p, .aspra-eixo p, .aspra-governanca p, .aspra-compromisso p, .parceiro-dialog-texto p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-}
+/* textos corridos do site público justificados, no computador e no celular (pedido do Rodrigo em 30/12).
+   A divisão de sílabas evita buracos entre as palavras. Ficam de fora: títulos, endereço, contatos e textos centralizados. */
+.site :is(.artigo .lead, .artigo .texto p, .cartao .corpo > p, .destaque .corpo > p, .hero-inicio p, .pagina-topo p, .servicos-grade .servico p, .beneficios-grade .servico p, .aspra-intro p, .aspra-historia p, .aspra-pilar p, .aspra-eixo p, .aspra-governanca p, .aspra-compromisso p, .carteira-texto p, .faixa-cta p, .evento-item p, .filiacao-termo p, .parceiro-dialog-texto p, .equipe-juridica-intro) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.site .aspra-fundadora b { hyphens: none; -webkit-hyphens: none; }
 /* botões da Área do Associado: quebram a linha em vez de vazar em telas médias */
 @media (min-width: 641px) and (max-width: 1240px) {
   .area-associado-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

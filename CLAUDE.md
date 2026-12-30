@@ -21,6 +21,9 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Regra única em `src/lib/router.ts` (`useAbrirNoTopo`, ligado no `App`): salto imediato, nunca suave. A rolagem suave era cortada pelo ScrollTrigger e a página abria no fim. Tocar no link da página atual também volta ao topo.
 - Tela que troca inteira sem mudar o endereço (pasta, login) chama `irAoTopo()`. Exceções de propósito: Associe-se desce até a ficha e `?ir=juridico` até o Jurídico.
 
+## Textos justificados (site público)
+- Textos corridos justificados no computador **e no celular**, com divisão de sílabas (pedido do Rodrigo em 30/12): regra única em `src/styles.css` ("textos corridos do site público justificados"). Texto corrido novo: acrescentar o seletor nela. Títulos, endereço, contatos e textos centralizados ficam de fora.
+
 ## Escala única no celular (site público)
 - Bloco "Escala única do site público no celular" no fim de `src/styles.css`: variáveis `--m-*` (página 20, seção 18, cartão 15, texto 14, legenda 12, canto 14). Vale só em `main.site` e no rodapé (`SiteLayout`), até 640px.
 - A Área do Associado e o app instalado (abre em `#/associado`) foram aprovados como estão: não aplicar esta escala lá sem pedido.
