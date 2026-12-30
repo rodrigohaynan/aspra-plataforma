@@ -38,6 +38,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Imagens dos parceiros
 - `src/lib/parceirosArtes.ts` + `scripts/baixar-parceiros.mjs` (baixa no build) e arquivos fixos em `public/artes-parceiros/`.
 - Prioridade: arte definida em `parceirosArtes.ts` > imagem do cadastro (painel ou antiga). Se a arte falhar ao carregar, usa a do cadastro. Para um parceiro usar a imagem do painel, tirar ele da lista `ARTES`.
+- Wellhub: `wellhub-militar.webp` (homem de corte militar treinando, pessoa fictícia criada por IA, com a logo no alto), pedida pelo Rodrigo em 30/12. Arte fixa nova precisa de exceção no `.gitignore`.
 
 ## Regras gerais
 - Não contratar nem instalar nada pago sem autorização do Rodrigo.
