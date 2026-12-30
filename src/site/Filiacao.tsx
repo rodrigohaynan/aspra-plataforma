@@ -90,6 +90,14 @@ export function FiliacaoPage() {
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [avisoCep, setAvisoCep] = useState('');
   const [retryCep, setRetryCep] = useState(0);
+  // etapa nova (ou pedido enviado) começa do alto da ficha: o botão "Continuar" fica no fim da anterior
+  const etapa = protocolo ? 'fim' : passo;
+  const etapaAnterior = useRef<number | string>(etapa);
+  useEffect(() => {
+    if (etapaAnterior.current === etapa) return;
+    etapaAnterior.current = etapa;
+    document.querySelector('.filiacao-secao')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, [etapa]);
   const cep = onlyDigits(f.cep ?? '');
   useEffect(() => {
     if (cep.length !== 8) { setBuscandoCep(false); setAvisoCep(''); return; }

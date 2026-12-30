@@ -37,7 +37,7 @@ import { useTable } from './lib/store';
 import { definirVerComo, useVerComo } from './lib/verComo';
 import { podeVer, useSessao } from './lib/auth';
 import { TrocarSenha } from './components/Senha';
-import { useRoute } from './lib/router';
+import { useAbrirNoTopo, useRoute } from './lib/router';
 import type { ModuloId, UsuarioEquipe } from './lib/types';
 import { AreaAssociado } from './site/AreaAssociado';
 import { ValidarCartao } from './site/Validar';
@@ -48,7 +48,9 @@ import { NoticiaPage, NoticiasPage } from './site/Noticias';
 import { AgendaPage, BeneficiosPage, ContatoPage, ParceiroPage, ParceirosPage, SobrePage } from './site/Paginas';
 
 export default function App() {
-  const { path, query } = useRoute();
+  const rota = useRoute();
+  useAbrirNoTopo(rota);
+  const { path, query } = rota;
   return (
     <>
       {!path.startsWith('/painel') && !path.startsWith('/validar/') && <ConviteApp />}
