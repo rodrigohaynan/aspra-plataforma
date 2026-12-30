@@ -12,12 +12,13 @@ import type { Associado } from '../lib/types';
 
 /** Mensalidades, pedidos ao Jurídico e sugestões: cada associado vê só o que é dele (regra no servidor). */
 export function ServicosAssociado({ a }: { a: Associado }) {
-  const ir = useRoute().query.get('ir');
+  const rota = useRoute();
+  const ir = rota.query.get('ir');
   useEffect(() => {
     if (!ir) return;
     const t = setTimeout(() => document.getElementById('aa-' + ir)?.scrollIntoView({ block: 'start' }), 250);
     return () => clearTimeout(t);
-  }, [ir]);
+  }, [rota, ir]); // rota: tocar de novo no mesmo link volta à seção
   return (
     <div className="cont aa-servicos">
       <MinhasMensalidades a={a} />

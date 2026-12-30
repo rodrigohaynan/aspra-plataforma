@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Plus, CalendarDays, ClipboardList, CheckCircle2, Clock, Archive, Download, AlertCircle, FileText } from 'lucide-react';
 import { Campo, flash, Modal } from '../components/ui';
 import { errMsg, fmtDate, todayIso } from '../lib/format';
+import { irAoTopo } from '../lib/router';
 import { save, useTable } from '../lib/store';
 import { SETORES, type SetorId, type UsuarioEquipe } from '../lib/types';
 import { PASTAS, type Atividade } from './competencias';
@@ -37,7 +38,7 @@ export function Pastas({u}:{u:UsuarioEquipe}){
  const lista=visiveis.filter(d=>(filtro==='todas'?d.status!=='arquivada':filtro==='atrasadas'?atrasada(d):d.status===filtro)&&(!categoria||d.categoria===categoria)&&[d.titulo,d.descricao,d.referencia_documental,d.resultado].join(' ').toLocaleLowerCase('pt-BR').includes(busca.trim().toLocaleLowerCase('pt-BR'))).sort((a,b)=>Number(atrasada(b))-Number(atrasada(a))||(a.prazo||'9999').localeCompare(b.prazo||'9999')||b.criado_em.localeCompare(a.criado_em));
  const nome=setor==='todas'?'Todas as pastas':nomeSetor(setor);
  const [pedido,setPedido]=useState<{id:string}|null>(null);
- const trocar=(s:SetorId|'todas')=>{setEscolha(s);setPedido(null);setFiltro('todas');setCategoria('');setBusca('');};
+ const trocar=(s:SetorId|'todas')=>{setEscolha(s);setPedido(null);setFiltro('todas');setCategoria('');setBusca('');irAoTopo();};
  const nova=(a?:Atividade)=>{const s=setor==='todas'?u.setor:setor;const t=a||PASTAS[s].atividades[0];const periodo=mes||todayIso().slice(0,7);setEdit({setor:s,categoria:t.nome,titulo:'',descricao:'',prioridade:'normal',status:'pendente',competencia:periodo+'-01',prazo:t.prazo==='dia15'?prazo15(periodo):null,referencia_documental:'',resultado:''});};
  return <>
  <Barra titulo={nome} sub={info?info.missao:'Pendências e demandas de todos os setores.'}></Barra>

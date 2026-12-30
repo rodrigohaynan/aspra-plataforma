@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Campo } from './ui';
 import { EsqueciSenha } from './Senha';
@@ -6,7 +6,7 @@ import { PrimeiroAcesso } from './PrimeiroAcesso';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { entrar, SENHA_DEMO } from '../lib/auth';
 import { errMsg, maskCpf } from '../lib/format';
-import { go, href } from '../lib/router';
+import { go, href, irAoTopo } from '../lib/router';
 import { DEMO } from '../lib/store';
 import { CONTAS_DEMO } from '../lib/seed';
 
@@ -20,6 +20,8 @@ export function Login({ destino }: { destino: 'painel' | 'associado' }) {
   const [verSenha, setVerSenha] = useState(false);
   const [esqueci, setEsqueci] = useState(false);
   const campoSenha = useRef<HTMLInputElement>(null);
+  // entrou: o painel ou a Área do Associado começa do topo, mesmo com a tela de login rolada pelo teclado
+  useLayoutEffect(() => irAoTopo, []);
   // no celular, mantém o campo visível acima do teclado
   const aoFocar = (e: React.FocusEvent<HTMLInputElement>) => {
     const el = e.currentTarget;
