@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Accessibility, BedDouble, BadgePercent, ChevronRight, Clock, Copy, Gavel, HeartHandshake, Landmark, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Target, Users, X } from 'lucide-react';
 import { Campo, flash, Vazio } from '../components/ui';
 import { ORG, SITE_URL } from '../lib/config';
-import { arteComLogoNoAlto, arteEhLogo, artePadraoParceiro, fundoLogo } from '../lib/parceirosArtes';
+import { arteComLogoNoAlto, arteEhLogo, artePadraoParceiro, fundoLogo, ordenarParceiros } from '../lib/parceirosArtes';
 import { enquadramentoParceiro, errMsg, fmtTime, maskPhone } from '../lib/format';
 import { href } from '../lib/router';
 import { insertPublic, usePublico } from '../lib/store';
@@ -258,7 +258,7 @@ export function ParceiroPage({id}: {id: string}) {
 }
 export function ParceirosPage() {
   const { rows, loading } = usePublico<Parceiro>('parceiros');
-  const ativos = rows.filter((p) => p.ativo);
+  const ativos = ordenarParceiros(rows.filter((p) => p.ativo));
   const cats = [...new Set(ativos.map((p) => p.categoria))];
   const [cat, setCat] = useState('');
   return (

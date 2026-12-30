@@ -30,3 +30,8 @@ export function artePadraoParceiro(nome: string): string | undefined {
   const achado = ARTES.find(([chave]) => n.includes(' ' + chave + ' '));
   return achado ? `/artes-parceiros/${achado[1]}.webp` : undefined;
 }
+/** Ordem de exibição no site e na Área do Associado (pedida pelo Rodrigo em 30/12). Quem não está aqui vem depois, em ordem alfabética. */
+const ORDEM = ['wellhub', 'tenis clube', 'resultados', 'eco ?park', 'maranatha', 'visao'].map((c) => new RegExp(`\\b${c}\\b`));
+const posicao = (nome: string) => { const i = ORDEM.findIndex((r) => r.test(norm(nome))); return i < 0 ? ORDEM.length : i; };
+export const ordenarParceiros = <T extends { nome: string }>(lista: T[]): T[] =>
+  [...lista].sort((a, b) => posicao(a.nome) - posicao(b.nome) || a.nome.localeCompare(b.nome, 'pt-BR'));

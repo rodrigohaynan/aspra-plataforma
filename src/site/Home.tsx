@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BadgePercent, CalendarDays, ChevronLeft, ChevronRight, Gavel, IdCard, Landmark, LogIn, UserPlus, Users } from 'lucide-react';
 import { BRASAO_GRANDE, ORG } from '../lib/config';
 import { CarrosselVantagens } from './CarrosselVantagens';
+import { ordenarParceiros } from '../lib/parceirosArtes';
 import { CarteiraGirando } from './CarteiraGirando';
 import { useEquipeJuridica } from './EquipeJuridica';
 import { Modal } from '../components/ui';
@@ -188,7 +189,8 @@ function Servico({ ic, t, d, link, onClick }: { ic: React.ReactNode; t: string; 
  * Faixa de parceiros que passa sozinha, bem devagar, e também anda com o dedo
  * (arrastar para o lado) ou pelas setas. Ao tocar, para; volta a andar sozinha logo depois.
  */
-export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
+export function CarrosselParceiros({ parceiros: lista }: { parceiros: Parceiro[] }) {
+  const parceiros = ordenarParceiros(lista);
   const faixa = useRef<HTMLDivElement>(null);
   const pausa = useRef(0); // até quando fica parado (ms)
   const segurando = useRef(false);
@@ -206,6 +208,14 @@ export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
     let ultimo = performance.now();
     let raf = 0;
     const metade = () => el.scrollWidth / 2;
+    // só começa a andar depois de aparecer na tela, para o primeiro parceiro ser visto primeiro
+    pausa.current = Infinity;
+    const visto = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      visto.disconnect();
+      if (pausa.current === Infinity) pausa.current = performance.now() + 3000;
+    }, { threshold: 0.5 });
+    visto.observe(el);
     const passo = (agora: number) => {
       const dt = Math.min(64, agora - ultimo);
       ultimo = agora;
@@ -236,6 +246,7 @@ export function CarrosselParceiros({ parceiros }: { parceiros: Parceiro[] }) {
     raf = requestAnimationFrame(passo);
     return () => {
       cancelAnimationFrame(raf);
+      visto.disconnect();
       el.removeEventListener('scroll', aoRolar);
     };
   }, [parceiros.length]);
