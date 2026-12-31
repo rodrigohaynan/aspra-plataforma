@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Download, Maximize2, RefreshCw, RotateCw, Share2, ZoomIn } from 'lucide-react';
+import { Camera, Download, Maximize2, RefreshCw, RotateCw, Share2, X, ZoomIn } from 'lucide-react';
 import { flash, Modal } from './ui';
 import { CH, CW, cartaoCompleto, desenharFrente, desenharVerso, FOTO_H, FOTO_W } from '../lib/cartao';
 import { errMsg } from '../lib/format';
@@ -22,7 +22,8 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
   const verso = useRef<HTMLCanvasElement>(null);
   const [lado, setLado] = useState<'frente' | 'verso'>('verso');
   const [editar, setEditar] = useState(false);
-  const [cheia, setCheia] = useState(false);
+  const [cheia, setCheia] = useState(''); // imagem aberta em tela cheia
+  const [girada, setGirada] = useState(false);
   const [atual, setAtual] = useState(a);
   useEffect(() => setAtual(a), [a]);
   useEffect(() => {
@@ -32,6 +33,18 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
     if (verso.current) desenharVerso(verso.current, atual).catch(() => undefined);
   }, [atual]);
 
+  useEffect(() => {
+    if (!cheia) return;
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setCheia('');
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [cheia]);
+
+  const abrirCheia = () => {
+    setLado('verso');
+    setGirada(false);
+    setCheia(verso.current?.toDataURL('image/jpeg', 0.92) ?? '');
+  };
   const baixar = async () => {
     const blob = await cartaoCompleto(atual);
     const link = document.createElement('a');
@@ -58,7 +71,7 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
         <div className="cartao-face frente" style={{ backgroundImage: 'url(/brand/cartao-verde-frente.webp)' }}><canvas ref={frente} width={CW} height={CH} aria-label="Frente do cartão de sócio" /></div>
       </div>
       <div className="linha cartao-acoes" style={{ justifyContent: 'center', marginTop: 12 }}>
-        {!compacto && <button className="btn peq primario acao-parceiro" onClick={() => { setLado('verso'); setCheia(true); }}><Maximize2 size={14} /> Abrir em tela cheia</button>}
+        {!compacto && <button className="btn peq primario acao-parceiro" onClick={abrirCheia}><Maximize2 size={14} /> Abrir em tela cheia</button>}
         <button className="btn peq" onClick={() => setLado(lado === 'frente' ? 'verso' : 'frente')}><RotateCw size={14} /> Virar</button>
         <button className="btn peq" onClick={() => setEditar(true)}><Camera size={14} /> <span className="so-desk">{atual.foto ? 'Trocar foto' : 'Enviar foto'}</span><span className="so-mob">Foto</span></button>
         <button className="btn peq" onClick={compartilhar}><Share2 size={14} /> <span className="so-desk">Compartilhar</span><span className="so-mob">Enviar</span></button>
@@ -81,9 +94,12 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
         />
       )}
       {cheia && (
-        <div className="cartao-cheia" onClick={() => setCheia(false)}>
-          <img src={verso.current?.toDataURL('image/jpeg', 0.92)} alt="Cartão de sócio" />
-          <small>Toque para fechar · o parceiro lê o QR Code para conferir se você está ativo</small>
+        <div className={'cartao-cheia' + (girada ? ' girada' : '')} role="dialog" aria-modal="true" aria-label="Carteirinha em tela cheia" onClick={() => setCheia('')}>
+          <button className="cartao-cheia-girar" autoFocus aria-label="Girar a carteirinha" onClick={(e) => { e.stopPropagation(); setGirada(!girada); }}>
+            <img src={cheia} alt="Cartão de sócio" />
+          </button>
+          <button className="cartao-cheia-fechar" onClick={() => setCheia('')}><X size={18} /> Fechar</button>
+          <small>Toque na carteirinha para girar. O parceiro lê o QR Code para conferir se você está ativo.</small>
         </div>
       )}
     </div>
