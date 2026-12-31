@@ -368,21 +368,21 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
 .cartao-face.frente { transform: rotateY(180deg); }
 .cartao-flip.mostra-frente .verso { transform: rotateY(-180deg); }
 .cartao-flip.mostra-frente .frente { transform: rotateY(0deg); }
-/* tela cheia: abre deitada no celular em pé e reta na tela larga; o toque na carteirinha (.girada) troca a posição */
-.cartao-cheia { position: fixed; inset: 0; z-index: 300; background: #000; }
-.cartao-cheia-girar { position: absolute; top: 50%; left: 50%; width: min(96vw, 1000px, calc(158vh - 140px)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 18px; transform: translate(-50%, -50%); transition: transform 0.35s ease, width 0.35s ease; -webkit-tap-highlight-color: transparent; }
-.cartao-cheia-girar img { display: block; width: 100%; border-radius: 18px; }
-.cartao-cheia-girar:focus { outline: none; }
-.cartao-cheia-girar:focus-visible { outline: 2px solid #ffcb05; outline-offset: 3px; }
-.cartao-cheia.girada .cartao-cheia-girar { width: min(1000px, calc(100vh - 88px)); transform: translate(-50%, -50%) rotate(90deg); }
+/* tela cheia: deitada no celular em pé, reta na tela larga; o toque vira sobre o próprio eixo, com as mesmas .cartao-face de fora */
+.cartao-cheia { position: fixed; inset: 0; z-index: 300; background: #000; overflow: hidden; }
+.cartao-cheia-virar { position: absolute; top: 50%; left: 50%; width: min(96vw, 1000px, calc(158vh - 140px)); aspect-ratio: 2024 / 1276; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 18px; transform: translate(-50%, -50%); perspective: 3800px; -webkit-tap-highlight-color: transparent; }
+.cartao-cheia-virar .cartao-face { width: 100%; height: 100%; border-radius: 18px; }
+.cartao-cheia-virar.mostra-frente .verso { transform: rotateY(-180deg); }
+.cartao-cheia-virar.mostra-frente .frente { transform: rotateY(0deg); }
+.cartao-cheia-virar:focus { outline: none; }
+.cartao-cheia-virar:focus-visible { outline: 2px solid #ffcb05; outline-offset: 3px; }
 .cartao-cheia-fechar { position: absolute; top: calc(6px + env(safe-area-inset-top, 0px)); right: 10px; display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border: 0; border-radius: 21px; background: rgba(255, 255, 255, 0.16); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .cartao-cheia small { position: absolute; bottom: 12px; left: 16px; right: 16px; color: #9fb3a8; text-align: center; }
 @media (orientation: portrait) and (max-width: 700px) {
-  .cartao-cheia-girar { width: min(calc(100vh - 116px), 148vw); transform: translate(-50%, -50%) rotate(90deg); }
-  .cartao-cheia.girada .cartao-cheia-girar { width: 94vw; transform: translate(-50%, -50%); }
+  .cartao-cheia-virar { width: min(calc(100vh - 116px), 148vw); transform: translate(-50%, -50%) rotate(90deg); perspective: 2300px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cartao-cheia-girar { transition: none; }
+  .cartao-cheia-virar .cartao-face { transition: none; }
 }
 .editor-foto { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; }
 .editor-foto-tela { border-radius: 10px; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--linha), 0 10px 24px rgba(0, 0, 0, 0.15); display: block; }

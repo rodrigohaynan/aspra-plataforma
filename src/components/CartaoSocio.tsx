@@ -22,8 +22,8 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
   const verso = useRef<HTMLCanvasElement>(null);
   const [lado, setLado] = useState<'frente' | 'verso'>('verso');
   const [editar, setEditar] = useState(false);
-  const [cheia, setCheia] = useState(''); // imagem aberta em tela cheia
-  const [girada, setGirada] = useState(false);
+  const [cheia, setCheia] = useState<{ verso: string; frente: string } | null>(null); // imagens abertas em tela cheia
+  const [viradaCheia, setViradaCheia] = useState(false);
   const [atual, setAtual] = useState(a);
   useEffect(() => setAtual(a), [a]);
   useEffect(() => {
@@ -35,15 +35,16 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
 
   useEffect(() => {
     if (!cheia) return;
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setCheia('');
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setCheia(null);
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   }, [cheia]);
 
   const abrirCheia = () => {
     setLado('verso');
-    setGirada(false);
-    setCheia(verso.current?.toDataURL('image/jpeg', 0.92) ?? '');
+    setViradaCheia(false);
+    const img = (c: HTMLCanvasElement | null) => c?.toDataURL('image/jpeg', 0.92) ?? '';
+    setCheia({ verso: img(verso.current), frente: img(frente.current) });
   };
   const baixar = async () => {
     const blob = await cartaoCompleto(atual);
@@ -94,12 +95,13 @@ export function CartaoVirtual({ a, porEquipe = null, compacto }: { a: Associado;
         />
       )}
       {cheia && (
-        <div className={'cartao-cheia' + (girada ? ' girada' : '')} role="dialog" aria-modal="true" aria-label="Carteirinha em tela cheia" onClick={() => setCheia('')}>
-          <button className="cartao-cheia-girar" autoFocus aria-label="Girar a carteirinha" onClick={(e) => { e.stopPropagation(); setGirada(!girada); }}>
-            <img src={cheia} alt="Cartão de sócio" />
+        <div className="cartao-cheia" role="dialog" aria-modal="true" aria-label="Carteirinha em tela cheia" onClick={() => setCheia(null)}>
+          <button className={'cartao-cheia-virar' + (viradaCheia ? ' mostra-frente' : '')} autoFocus aria-label="Virar a carteirinha" onClick={(e) => { e.stopPropagation(); setViradaCheia(!viradaCheia); }}>
+            <img className="cartao-face verso" src={cheia.verso} alt="Verso do cartão de sócio, com o QR Code" />
+            <img className="cartao-face frente" src={cheia.frente} alt="Frente do cartão de sócio" />
           </button>
-          <button className="cartao-cheia-fechar" onClick={() => setCheia('')}><X size={18} /> Fechar</button>
-          <small>Toque na carteirinha para girar. O parceiro lê o QR Code para conferir se você está ativo.</small>
+          <button className="cartao-cheia-fechar" onClick={() => setCheia(null)}><X size={18} /> Fechar</button>
+          <small>Toque na carteirinha para virar. O parceiro lê o QR Code para conferir se você está ativo.</small>
         </div>
       )}
     </div>
