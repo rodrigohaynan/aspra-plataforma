@@ -115,7 +115,7 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
               <label key={m.id} className="peq-txt">
                 <span>{m.nome}</span>
                 <select className="input" value={perm(m.id)} onChange={(e) => up({ permissoes: { ...(f.permissoes ?? {}), [m.id]: (e.target.value || undefined) as Nivel | undefined } })}>
-                  <option value="">Padrão ({padrao?.[m.id] ?? 'nenhum'})</option>
+                  <option value="">Padrão ({m.id === 'associados' && f.setor === 'financeiro' ? 'ver e editar a ficha' : padrao?.[m.id] ?? 'nenhum'})</option>
                   <option value="editar">Edita</option>
                   <option value="ver">Só consulta</option>
                   <option value="nenhum">Sem acesso</option>
