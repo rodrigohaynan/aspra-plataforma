@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Download, FileText, IdCard, MessageCircle, Plus, Search, Trash2, UserMinus } from 'lucide-react';
 import { Campo, flash, Modal, Situacao, Vazio } from '../components/ui';
-import { podeEditar } from '../lib/auth';
+import { editaFicha, podeEditar } from '../lib/auth';
 import { errMsg, fmtDate, maskCpf, maskPhone, normalizarCelularAssociado, normName, nowIso, onlyDigits, validCpf, waLink, uid } from '../lib/format';
 import { DEMO, linkDocumento, remove, save, supabase, uploadFicha, useDiretores, useTable } from '../lib/store';
 import type { Associado, Dependente, EnvioMensagem, Situacao as Sit, UsuarioEquipe } from '../lib/types';
@@ -145,7 +145,7 @@ export function Associados({ u, filtroInicial }: { u: UsuarioEquipe; filtroInici
           </div>
         )}
       </div>
-      {edit && <AssociadoForm a={edit} pode={pode} u={u} todos={rows} onClose={() => setEdit(null)} />}
+      {edit && <AssociadoForm a={edit} pode={edit.id ? editaFicha(u) : pode} u={u} todos={rows} onClose={() => setEdit(null)} />}
       {cart && (
         <Modal
           titulo={`Cartão de sócio · ${cart.nome}`}
@@ -178,6 +178,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [desfiliar, setDesfiliar] = useState(false);
+  const completo = podeEditar(u, 'associados'); // o Financeiro edita a ficha, mas não desfilia nem gera acesso
   const diretores = useDiretores();
   const up = (p: Partial<Associado>) => setF((x) => ({ ...x, ...p }));
   const deps = f.dependentes ?? [];
@@ -230,7 +231,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
       largo
       base={
         <>
-          {f.id && pode && !conferencia && f.situacao !== 'desligado' && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={() => setDesfiliar(true)}><UserMinus size={15} /> Desfiliar</button>}
+          {f.id && pode && completo && !conferencia && f.situacao !== 'desligado' && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={() => setDesfiliar(true)}><UserMinus size={15} /> Desfiliar</button>}
           {f.id && u.admin && !conferencia && f.situacao === 'desligado' && <button className="btn perigo" style={{ marginRight: 'auto' }} onClick={excluir}><Trash2 size={15} /> Excluir cadastro</button>}
           <button className="btn" disabled={salvando} onClick={onClose}>Cancelar</button>
           {pode && <button className="btn primario" disabled={salvando} onClick={salvar}>{salvando?'Salvando…':'Salvar'}</button>}
@@ -268,7 +269,7 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
             <Campo label="Cidade"><input value={f.cidade ?? ''} onChange={(e) => up({ cidade: e.target.value })} /></Campo>
             <Campo label="Endereço" className="col2"><input value={f.endereco ?? ''} onChange={(e) => up({ endereco: e.target.value })} /></Campo>
             <Campo label="Situação na associação">
-              <select value={f.situacao} onChange={(e) => up({ situacao: e.target.value as Sit })}>{SITUACOES.map((s) => <option key={s}>{s}</option>)}</select>
+              <select value={f.situacao} onChange={(e) => up({ situacao: e.target.value as Sit })}>{SITUACOES.filter((s) => completo || s !== 'desligado' || a.situacao === 'desligado').map((s) => <option key={s}>{s}</option>)}</select>
             </Campo>
             <Campo label="Forma de pagamento">
               <select value={pagamentoAtual??''} onChange={(e) => up({ forma_pagamento: e.target.value as Associado['forma_pagamento'] })}>
@@ -278,10 +279,10 @@ export function AssociadoForm({ a, pode, u, todos, onClose, conferencia = false,
             <Campo label="Mensalidade (R$)" dica={historico?'Valor histórico':mantenedor(f)?'Sócio mantenedor · Pix ou boleto':'Valor padrão vigente'}><input type="number" step="0.01" value={mensalidadeAtual ?? ''} readOnly={!historico} onChange={(e) => up({ mensalidade: Number(e.target.value) })} /></Campo>
             <Campo label="Filiado em"><input type="date" value={f.filiado_em ?? ''} onChange={(e) => up({ filiado_em: e.target.value })} /></Campo>
             <Campo label="Indicado por" dica="Diretor que trouxe o associado"><select value={f.indicado_por ?? ''} onChange={(e) => up({ indicado_por: e.target.value || null })}><option value="">Ninguém / não informado</option>{f.indicado_por && !diretores.some((d) => d.nome === f.indicado_por) && <option>{f.indicado_por}</option>}{diretores.map((d) => <option key={d.id}>{d.nome}</option>)}</select></Campo>
-            <Campo label="Ficha de filiação (PDF)" dica="Ficha em papel assinada e escaneada"><FichaPdf valor={f.ficha_filiacao} onChange={(v) => up({ ficha_filiacao: v })} /></Campo>
+            <Campo label="Ficha de filiação (PDF)" dica="Ficha em papel assinada e escaneada"><FichaPdf valor={f.ficha_filiacao} anexa={completo} onChange={(v) => up({ ficha_filiacao: v })} /></Campo>
             {f.situacao === 'desligado' && f.desfiliado_em && <Campo label="Desfiliação" className="col2"><div className="peq-txt">{fmtDate(f.desfiliado_em)}{f.motivo_desfiliacao ? ' · ' + f.motivo_desfiliacao : ''} {f.ficha_desfiliacao && <AbrirFicha valor={f.ficha_desfiliacao} rotulo="Abrir ficha de desfiliação" />}</div></Campo>}
             <Campo label="Observações" className="col2"><input value={f.observacoes ?? ''} onChange={(e) => up({ observacoes: e.target.value })} /></Campo>
-            {!DEMO && !conferencia && f.id && pode && (
+            {!DEMO && !conferencia && f.id && pode && completo && (
               <Campo label="Acesso ao app" dica="Para o primeiro acesso ou quando o associado esquecer a senha."><CodigoAcesso alvo={{ associado_id: f.id }} nome={f.nome ?? ''} telefone={a.telefone} /></Campo>
             )}
             <Campo label="Nº carteirinha" dica="Gerado ao salvar; não muda depois"><input readOnly value={f.numero_carteirinha ?? ''} /></Campo>
@@ -316,11 +317,12 @@ function AbrirFicha({ valor, rotulo = 'Abrir ficha' }: { valor: string; rotulo?:
   return <button type="button" className="btn peq" onClick={async () => { try { window.open(await linkDocumento(valor), '_blank', 'noopener'); } catch (e) { flash(errMsg(e)); } }}><FileText size={14} /> {rotulo}</button>;
 }
 
-function FichaPdf({ valor, onChange }: { valor?: string | null; onChange: (v: string | null) => void }) {
+function FichaPdf({ valor, onChange, anexa = true }: { anexa?: boolean; valor?: string | null; onChange: (v: string | null) => void }) {
   const [enviando, setEnviando] = useState(false);
   return (
     <div className="linha" style={{ gap: 6, flexWrap: 'wrap' }}>
-      <label className="btn peq">{enviando ? 'Enviando…' : valor ? 'Trocar PDF' : 'Anexar PDF'}<input type="file" accept="application/pdf" hidden disabled={enviando} onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setEnviando(true); try { onChange(await uploadFicha(file)); flash('Ficha anexada. Clique em Salvar.'); } catch (err) { flash(errMsg(err)); } finally { setEnviando(false); } }} /></label>
+      {!anexa && !valor && <span className="muted peq-txt">Nenhum PDF anexado</span>}
+      {anexa && <label className="btn peq">{enviando ? 'Enviando…' : valor ? 'Trocar PDF' : 'Anexar PDF'}<input type="file" accept="application/pdf" hidden disabled={enviando} onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setEnviando(true); try { onChange(await uploadFicha(file)); flash('Ficha anexada. Clique em Salvar.'); } catch (err) { flash(errMsg(err)); } finally { setEnviando(false); } }} /></label>}
       {valor && <AbrirFicha valor={valor} />}
     </div>
   );

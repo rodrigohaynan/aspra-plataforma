@@ -180,3 +180,7 @@ export function nivel(u: UsuarioEquipe, m: ModuloId): Nivel {
 }
 export const podeVer = (u: UsuarioEquipe, m: ModuloId) => nivel(u, m) !== 'nenhum';
 export const podeEditar = (u: UsuarioEquipe, m: ModuloId) => nivel(u, m) === 'editar';
+/** O Financeiro corrige a ficha de quem já é sócio (o banco permite pelo módulo Importar). Incluir, desfiliar, reemitir QR Code e gerar
+    código de acesso seguem com quem edita o módulo Associados. Uma exceção marcada em Usuários ("Só consulta") vale mais. */
+export const editaFicha = (u: UsuarioEquipe) => podeEditar(u, 'associados')
+  || (u.setor === 'financeiro' && !u.permissoes?.associados && podeEditar(u, 'importar'));

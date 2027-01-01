@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { CheckCircle2, Download, FileSpreadsheet, Trash2, Upload, Wand2 } from 'lucide-react';
 import { flash, Vazio } from '../components/ui';
-import { podeEditar } from '../lib/auth';
+import { editaFicha, podeEditar } from '../lib/auth';
 import { errMsg, maskCpf, maskPhone, normalizarCelularAssociado, normName, nowIso, onlyDigits, validCpf, uid } from '../lib/format';
 import { saveMany, useTable } from '../lib/store';
 import { cpfFicticio } from '../lib/seed';
@@ -253,7 +253,7 @@ function exemplos(): Arquivo[] {
 export function Importar({ u }: { u: UsuarioEquipe }) {
   const { rows: existentes, reload } = useTable<Associado>('associados');
   const [edit, setEdit] = useState<Associado|null>(null);
-  const podeCadastro = podeEditar(u, 'associados');
+  const podeCadastro = editaFicha(u);
   const [arqs, setArqs] = useState<Arquivo[]>([]);
   const [busy, setBusy] = useState(false);
   const [feito, setFeito] = useState<number | null>(null);
