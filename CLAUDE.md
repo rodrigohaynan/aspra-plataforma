@@ -109,3 +109,6 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 ## Diretoria de Mulheres (dez/2026)
 - Rol em `src/crm/RolMulheres.tsx`: só entra quem tem `genero = 'mulher'` no cadastro. **Nunca deduzir pelo nome.** Quem está sem o dado aparece em "Sexo não informado" e a diretora preenche (funções `associados_sem_genero` e `informar_genero_associado`, migração `20261229090000`). Sem a migração, a tela funciona e só esconde esse cartão.
 - Datas em `src/lib/datasMulheres.ts`, com fonte e link em cada uma. Data nova só com fonte conferida; se a fonte só traz o mês, usar `soMes`. "Planejar ação" grava em `crm_operacoes` (`acoes_mulheres`).
+
+## Colunas nas janelas do painel
+- `.g2`, `.g3` e `.g4` viram uma coluna (ou duas) no celular pelo `@media` no alto de `src/styles.css`. Não criar regra geral como `.grade.g3 {…}` fora de `@media`: ela vence o ajuste do celular e espreme as janelas (erro corrigido em 01/01/2027). Para uma tela só, usar classe própria (ex.: `.usuario-permissoes`).
