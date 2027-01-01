@@ -1424,7 +1424,6 @@ button.parceiro-card { width: 100%; min-width: 0; padding: 0; text-align: left; 
 .desp-acoes { display: flex; gap: 6px; flex-shrink: 0; }
 .desp-historico { display: grid; gap: 3px; background: #f6f9f7; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
 .desp-historico .tag { justify-self: start; }
-.grade.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .forn-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; padding: 10px 0; }
 .forn-item { display: grid; gap: 4px; text-align: left; background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
 .forn-item:hover { border-color: var(--verde); }
@@ -2161,4 +2160,16 @@ a.sino-item:hover, button.sino-item:hover { background: var(--verde-claro); curs
   .tabela-rol td:first-child { flex: 1 1 100%; }
   .tabela-rol td:nth-child(5) { margin-top: 6px; }
   .tabela-rol td:last-child { margin: 6px 0 0 auto; }
+}
+
+/* ---------- cadastro de usuário da equipe ---------- */
+.usuario-campos .campo { align-content: start; }
+.usuario-pastas { grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 150px; overflow-y: auto; }
+.usuario-permissoes { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px 16px; }
+.usuario-permissoes label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.usuario-permissoes label span { flex: 1; min-width: 0; }
+.usuario-permissoes select { flex: none; width: 170px; padding: 5px 8px; }
+@media (max-width: 640px) {
+  .usuario-permissoes select { padding: 9px 10px; }
+  .usuario-pastas { max-height: 210px; gap: 8px; }
 }

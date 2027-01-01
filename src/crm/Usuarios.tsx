@@ -92,14 +92,14 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
   const padrao = f.setor ? PADRAO_SETOR[f.setor] : {};
   return (
     <Modal titulo={f.id ? f.nome ?? 'Usuário' : 'Novo usuário'} onClose={onClose} largo base={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primario" onClick={salvar}>Salvar</button></>}>
-      <div className="grade g3">
+      <div className="grade g3 usuario-campos">
         <Campo label="Nome"><input value={f.nome ?? ''} onChange={(e) => up({ nome: e.target.value })} /></Campo>
         <Campo label="CPF (login)"><input value={maskCpf(f.cpf ?? '')} onChange={(e) => up({ cpf: e.target.value })} /></Campo>
         <Campo label="Cargo"><input value={f.cargo ?? ''} onChange={(e) => up({ cargo: e.target.value })} placeholder="Ex.: Secretária, Diretor Financeiro" /></Campo>
         <Campo label="Setor">
           <select value={f.setor} onChange={(e) => up({ setor: e.target.value as UsuarioEquipe['setor'] })}>{SETORES.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select>
         </Campo>
-        <Campo label="Pastas adicionais" dica="Acesso às ferramentas e demandas das pastas selecionadas."><div className="grade" style={{maxHeight:150,overflowY:'auto',gap:4}}>{SETORES.filter(s=>s.id!==f.setor).map(s=><label className="check" key={s.id}><input type="checkbox" checked={!!f.setores_adicionais?.includes(s.id)} onChange={e=>up({setores_adicionais:e.target.checked?[...(f.setores_adicionais??[]),s.id]:(f.setores_adicionais??[]).filter(id=>id!==s.id)})}/>{s.nome}</label>)}</div></Campo>
+        <Campo label="Pastas adicionais" dica="Acesso às ferramentas e demandas das pastas selecionadas."><div className="grade usuario-pastas">{SETORES.filter(s=>s.id!==f.setor).map(s=><label className="check" key={s.id}><input type="checkbox" checked={!!f.setores_adicionais?.includes(s.id)} onChange={e=>up({setores_adicionais:e.target.checked?[...(f.setores_adicionais??[]),s.id]:(f.setores_adicionais??[]).filter(id=>id!==s.id)})}/>{s.nome}</label>)}</div></Campo>
         {!DEMO && <Campo label="Acesso ao sistema" dica="Para o primeiro acesso ou quando a pessoa esquecer a senha.">{f.id && u.admin ? <CodigoAcesso alvo={{ usuario_equipe_id: f.id }} nome={f.nome ?? ''} /> : <span className="muted peq-txt">Salve o cadastro e abra de novo para gerar o código.</span>}</Campo>}
         <div className="grade" style={{ gap: 8, alignContent: 'end' }}>
           <label className="check"><input type="checkbox" checked={!!f.admin} onChange={(e) => up({ admin: e.target.checked })} /> Administrador (acesso total)</label>
@@ -110,11 +110,11 @@ function UsuarioForm({ x, u, todos, onClose }: { x: Partial<UsuarioEquipe>; u: U
         <>
           <h3 style={{ margin: '22px 0 8px' }}>Permissões por módulo</h3>
           <p className="muted peq-txt" style={{ marginTop: 0 }}>“Padrão do setor” segue o perfil de {SETORES.find((s) => s.id === f.setor)?.nome}. Mude só o que for exceção.</p>
-          <div className="grade g3" style={{ gap: 8 }}>
+          <div className="grade usuario-permissoes">
             {MODULOS.map((m) => (
-              <label key={m.id} className="peq-txt" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ flex: 1 }}>{m.nome}</span>
-                <select className="input" style={{ width: 150, padding: '5px 8px' }} value={perm(m.id)} onChange={(e) => up({ permissoes: { ...(f.permissoes ?? {}), [m.id]: (e.target.value || undefined) as Nivel | undefined } })}>
+              <label key={m.id} className="peq-txt">
+                <span>{m.nome}</span>
+                <select className="input" value={perm(m.id)} onChange={(e) => up({ permissoes: { ...(f.permissoes ?? {}), [m.id]: (e.target.value || undefined) as Nivel | undefined } })}>
                   <option value="">Padrão ({padrao?.[m.id] ?? 'nenhum'})</option>
                   <option value="editar">Edita</option>
                   <option value="ver">Só consulta</option>
