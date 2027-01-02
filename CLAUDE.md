@@ -77,6 +77,7 @@ React 19 + Vite + TypeScript, rotas por hash (`#/...`), Supabase (banco/arquivos
 - Para mudar só alguns campos de uma linha, usar `atualizar`, nunca `save` (o upsert falha no banco real quando falta campo obrigatório).
 
 ## Despesas mensais e caixa futuro (dez/2026)
+- Abas "Segurança Cassems" e "Diretoria" em Despesas e compras (pedido do Financeiro em 01/01/2027): mesma `ListaDespesas`, filtrada pelo grupo do plano de contas (`GrupoComAba` em `financas.ts`). Continuam na lista geral, na aprovação e no Relatório. Pedido de diretor não oferece as categorias do grupo Diretoria.
 - `src/crm/DespesasMensais.tsx`, `src/crm/CaixaFuturo.tsx` e a conta em `src/lib/caixa.ts`; regras no servidor em `20261224090000_despesas_mensais_e_caixa.sql` (aplicar depois de `20261223090000`).
 - `despesas_mensais` guarda só o modelo da conta. "Lançar o mês" cria linhas comuns em `despesas` (`mensal_id`), na fila de aprovação de sempre; o banco impede lançar a mesma conta duas vezes no mês.
 - Saldo, receita mensal e reserva (`caixa_config`) só o Financeiro informa e começam vazios. Nunca colocar valor presumido no código.

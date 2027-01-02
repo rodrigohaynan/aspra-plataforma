@@ -119,7 +119,7 @@ function PedidoForm({ u, inicial, meus, onClose }: { u: UsuarioEquipe; inicial: 
           : <Campo label="Preciso até"><input type="date" value={f.vencimento ?? ''} onChange={(e) => up({ vencimento: e.target.value })} /></Campo>}
         <Campo label="Categoria" className="col2">
           <select value={f.categoria} onChange={(e) => up({ categoria: e.target.value })}>
-            {PLANO_DESPESAS.filter((g) => g.grupo !== 'Pessoal' || reembolso).map((g) => <optgroup key={g.grupo} label={g.grupo}>{g.categorias.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>)}
+            {PLANO_DESPESAS.filter((g) => g.grupo !== 'Diretoria' && (g.grupo !== 'Pessoal' || reembolso)).map((g) => <optgroup key={g.grupo} label={g.grupo}>{g.categorias.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>)}
           </select>
         </Campo>
         <Campo label="Para que é *" className="col2"><textarea rows={3} maxLength={1000} value={f.justificativa ?? ''} onChange={(e) => up({ justificativa: e.target.value })} /></Campo>
