@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { CalendarClock, Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, Stamp, Store, TrendingUp, Undo2, X } from 'lucide-react';
+import { CalendarClock, Check, CircleDollarSign, Clock, Download, FileText, Plus, Printer, Receipt, Search, ShieldCheck, Stamp, Store, TrendingUp, Undo2, Users, X } from 'lucide-react';
 import { Campo, Modal, flash } from '../components/ui';
 import { errMsg, fmtDate, fmtMoney, maskPhone, todayIso } from '../lib/format';
 import { atualizar, save, useTable } from '../lib/store';
@@ -9,7 +9,7 @@ import { href } from '../lib/router';
 import { SETORES, type UsuarioEquipe } from '../lib/types';
 import {
   FORMAS_PAGAMENTO, PLANO_DESPESAS, STATUS_DESPESA, TIPOS_FORNECEDOR, aprovaDespesa, cadastraFornecedor, daAval, grupoDaCategoria, lancaDespesa, precisaAval,
-  type Despesa, type Fornecedor, type StatusDespesa, type TipoFornecedor,
+  type Despesa, type Fornecedor, type GrupoComAba, type StatusDespesa, type TipoFornecedor,
 } from '../lib/financas';
 import { VerComprovante } from './Comprovante';
 import { faltaLancar, mesMais, type DespesaMensal } from '../lib/caixa';
@@ -17,7 +17,8 @@ import { CaixaFuturo } from './CaixaFuturo';
 import { DespesasMensais } from './DespesasMensais';
 import { Barra } from './Layout';
 
-export type AbaDespesas = 'despesas' | 'mensais' | 'caixa' | 'fornecedores' | 'relatorio';
+export type AbaDespesas = 'despesas' | 'mensais' | 'caixa' | 'fornecedores' | 'cassems' | 'diretoria' | 'relatorio';
+const ABA_GRUPO: Partial<Record<AbaDespesas, GrupoComAba>> = { cassems: 'Segurança Cassems', diretoria: 'Diretoria' };
 const mesLabel = (m: string) => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 const somaValor = (l: Despesa[]) => l.reduce((a, d) => a + Number(d.valor || 0), 0);
 const valida = (d: Despesa) => d.status !== 'cancelada' && d.status !== 'recusada';
@@ -42,10 +43,13 @@ export function Despesas({ u, aba }: { u: UsuarioEquipe; aba: AbaDespesas }) {
         <button className={aba === 'mensais' ? 'ativo' : ''} onClick={() => setAba('mensais')}><CalendarClock size={15} /> Despesas mensais{faltam > 0 && <b className="btn-contador">{faltam}</b>}</button>
         <button className={aba === 'caixa' ? 'ativo' : ''} onClick={() => setAba('caixa')}><TrendingUp size={15} /> Caixa futuro</button>
         <button className={aba === 'fornecedores' ? 'ativo' : ''} onClick={() => setAba('fornecedores')}><Store size={15} /> Fornecedores</button>
+        <button className={aba === 'cassems' ? 'ativo' : ''} onClick={() => setAba('cassems')}><ShieldCheck size={15} /> Segurança Cassems</button>
+        <button className={aba === 'diretoria' ? 'ativo' : ''} onClick={() => setAba('diretoria')}><Users size={15} /> Diretoria</button>
         <button className={aba === 'relatorio' ? 'ativo' : ''} onClick={() => setAba('relatorio')}><FileText size={15} /> Relatório</button>
       </div>
       {error && <p className="erro" role="alert">Não foi possível carregar as despesas. {error}</p>}
       {aba === 'despesas' && <ListaDespesas u={u} despesas={despesas} loading={loading} fornecedores={fornecedores} porId={porId} />}
+      {ABA_GRUPO[aba] && <ListaDespesas key={aba} grupo={ABA_GRUPO[aba]} u={u} despesas={despesas} loading={loading} fornecedores={fornecedores} porId={porId} />}
       {aba === 'mensais' && <DespesasMensais u={u} despesas={despesas} carregando={loading} fornecedores={fornecedores} />}
       {aba === 'caixa' && <CaixaFuturo u={u} despesas={despesas} carregando={loading} />}
       {aba === 'fornecedores' && <ListaFornecedores u={u} fornecedores={fornecedores} despesas={despesas} />}
@@ -55,7 +59,9 @@ export function Despesas({ u, aba }: { u: UsuarioEquipe; aba: AbaDespesas }) {
 }
 
 /* ============================ DESPESAS ============================ */
-function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: UsuarioEquipe; despesas: Despesa[]; loading: boolean; fornecedores: Fornecedor[]; porId: Map<string, Fornecedor> }) {
+/** Com `grupo`, a mesma lista mostra e lança só as despesas daquele grupo. */
+function ListaDespesas({ u, grupo, despesas: todas, loading, fornecedores, porId }: { grupo?: GrupoComAba; u: UsuarioEquipe; despesas: Despesa[]; loading: boolean; fornecedores: Fornecedor[]; porId: Map<string, Fornecedor> }) {
+  const despesas = useMemo(() => (grupo ? todas.filter((d) => grupoDaCategoria(d.categoria) === grupo) : todas), [todas, grupo]);
   const [mes, setMes] = useState(todayIso().slice(0, 7));
   const [filtro, setFiltro] = useState<'todas' | StatusDespesa>('todas');
   const [busca, setBusca] = useState('');
@@ -78,7 +84,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
     ['Pagas na competência', somaValor(doMes.filter((d) => d.status === 'paga')), doMes.filter((d) => d.status === 'paga').length + ' pagamento(s)', 'paga'],
     ['Total da competência', somaValor(doMes.filter(valida)), 'sem recusadas e canceladas', 'todas'],
   ];
-  const nova = () => setEdit({ tipo: 'despesa', descricao: '', grupo: 'Administrativas', categoria: 'Material de escritório', competencia: mes || todayIso().slice(0, 7), vencimento: todayIso(), status: 'aguardando', setor_solicitante: u.setor, forma_pagamento: 'Pix' });
+  const nova = () => setEdit({ tipo: 'despesa', descricao: '', ...(grupo ? { grupo, categoria: PLANO_DESPESAS.find((g) => g.grupo === grupo)!.categorias[0] } : { grupo: 'Administrativas', categoria: 'Material de escritório' }), competencia: mes || todayIso().slice(0, 7), vencimento: todayIso(), status: 'aguardando', setor_solicitante: u.setor, forma_pagamento: 'Pix' });
   const pedirAval = async (d: Despesa) => {
     if (!confirm(`Pedir o aval do Presidente para "${d.descricao}" (${fmtMoney(Number(d.valor))})?`)) return;
     try { await atualizar('despesas', d.id, { aval_status: 'pendente' }); flash('Pedido de aval enviado ao Presidente.'); } catch (e) { flash(errMsg(e), true); }
@@ -96,7 +102,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
       <div className="desp-topo">
         <Campo label="Competência"><span className="linha" style={{ gap: 6, flexWrap: 'nowrap' }}><input type="month" value={mes} onChange={(e) => setMes(e.target.value)} />{mes && <button className="btn peq" onClick={() => setMes('')} title="Ver todas as competências">Todas</button>}</span></Campo>
         <div className="crm-busca desp-busca"><Search size={15} /><input aria-label="Buscar despesa" placeholder="Buscar descrição, fornecedor ou nota" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
-        {lanca && <button className="btn primario" onClick={nova}><Plus size={16} /> Lançar despesa</button>}
+        {lanca && <button className="btn primario" onClick={nova}><Plus size={16} /> {grupo ? 'Lançar gasto' : 'Lançar despesa'}</button>}
       </div>
       {u.setor === 'conselho_fiscal' && !u.admin && <p className="muted peq-txt" style={{ margin: '0 0 10px' }}>Conselho Fiscal: acompanhamento dos registros lançados, somente leitura.</p>}
       {presidente && despesas.some((d) => d.aval_status === 'pendente') && <p className="bloco" style={{ margin: '0 0 10px', padding: '10px 14px', borderLeft: '4px solid var(--ouro, #d4a72c)' }}>{despesas.filter((d) => d.aval_status === 'pendente').length} despesa(s) aguardando o seu aval: estão no topo da lista.</p>}
@@ -159,7 +165,7 @@ function ListaDespesas({ u, despesas, loading, fornecedores, porId }: { u: Usuar
         )}
       </div>
       <p className="muted peq-txt">A aprovação no sistema não substitui as assinaturas exigidas pelo Estatuto.</p>
-      {edit && <DespesaForm key={edit.id || 'nova-' + (edit.descricao ?? '')} u={u} inicial={edit} fornecedores={fornecedores} lancadas={despesas} onRepetir={(d) => setEdit(copiaDespesa(d))} onClose={() => setEdit(null)} />}
+      {edit && <DespesaForm key={edit.id || 'nova-' + (edit.descricao ?? '')} grupo={edit.id ? undefined : grupo} u={u} inicial={edit} fornecedores={fornecedores} lancadas={despesas} onRepetir={(d) => setEdit(copiaDespesa(d))} onClose={() => setEdit(null)} />}
       {acao && <AcaoForm u={u} acao={acao} onClose={() => setAcao(null)} />}
     </>
   );
@@ -171,7 +177,7 @@ const copiaDespesa = (d: Despesa): Partial<Despesa> => ({
   setor_solicitante: d.setor_solicitante, justificativa: d.justificativa, competencia: todayIso().slice(0, 7), status: 'aguardando',
 });
 
-function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }: { lancadas: Despesa[]; onRepetir: (d: Despesa) => void; u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
+function DespesaForm({ u, grupo, inicial, fornecedores, lancadas, onRepetir, onClose }: { grupo?: GrupoComAba; lancadas: Despesa[]; onRepetir: (d: Despesa) => void; u: UsuarioEquipe; inicial: Partial<Despesa>; fornecedores: Fornecedor[]; onClose: () => void }) {
   const [f, setF] = useState<Partial<Despesa>>({ ...inicial, competencia: (inicial.competencia || todayIso()).slice(0, 7) });
   const [repetir, setRepetir] = useState(1);
   const [novoForn, setNovoForn] = useState(false);
@@ -216,7 +222,7 @@ function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }:
     } catch (e) { setErro(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <Modal titulo={nova ? 'Lançar despesa' : f.tipo === 'compra' ? 'Compra' : f.tipo === 'reembolso' ? 'Reembolso' : 'Despesa'} onClose={() => !busy && onClose()} largo base={<>
+    <Modal titulo={nova ? (grupo ? 'Lançar gasto · ' + grupo : 'Lançar despesa') : f.tipo === 'compra' ? 'Compra' : f.tipo === 'reembolso' ? 'Reembolso' : 'Despesa'} onClose={() => !busy && onClose()} largo base={<>
       {!nova && editavel && f.status !== 'paga' && f.status !== 'cancelada' && <button className="btn perigo" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => confirm('Cancelar esta despesa?') && salvar('cancelada')}>Cancelar despesa</button>}
       {!nova && aprova && f.status === 'cancelada' && <button className="btn" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => salvar('aguardando')}><Undo2 size={15} /> Reabrir</button>}
       {!nova && lancaDespesa(u) && <button className="btn" disabled={busy} onClick={() => onRepetir(inicial as Despesa)}>Repetir pedido</button>}
@@ -248,13 +254,13 @@ function DespesaForm({ u, inicial, fornecedores, lancadas, onRepetir, onClose }:
           <button type="button" className={f.tipo !== 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'despesa' })}>Despesa / conta</button>
           <button type="button" className={f.tipo === 'compra' ? 'ativo' : ''} onClick={() => up({ tipo: 'compra' })}>Pedido de compra</button>
         </div>}
-        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : 'Ex.: Energia elétrica da sede'} list="despesas-anteriores" onChange={(e) => up({ descricao: e.target.value })} /></Campo>
+        <Campo label="Descrição *"><input maxLength={240} value={f.descricao || ''} placeholder={f.tipo === 'compra' ? 'Ex.: 10 resmas de papel A4' : grupo === 'Diretoria' ? 'Ex.: Ajuda de custo do Presidente' : grupo ? 'Ex.: Plantões de segurança na Cassems' : 'Ex.: Energia elétrica da sede'} list="despesas-anteriores" onChange={(e) => up({ descricao: e.target.value })} /></Campo>
         {nova && <datalist id="despesas-anteriores">{anteriores.slice(0, 100).map((d) => <option key={d.id} value={d.descricao}>{fmtMoney(Number(d.valor))}</option>)}</datalist>}
         {igual && f.valor == null && <button type="button" className="btn peq" style={{ justifySelf: 'start' }} onClick={() => up(copiaDespesa(igual))}>Usar os dados do último lançamento ({fmtMoney(Number(igual.valor))})</button>}
         <div className="grade g2">
           <Campo label="Categoria">
             <select value={f.categoria} onChange={(e) => up({ categoria: e.target.value, grupo: grupoDaCategoria(e.target.value) })}>
-              {PLANO_DESPESAS.map((g) => <optgroup key={g.grupo} label={g.grupo}>{g.categorias.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>)}
+              {PLANO_DESPESAS.filter((g) => !grupo || g.grupo === grupo).map((g) => <optgroup key={g.grupo} label={g.grupo}>{g.categorias.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>)}
             </select>
           </Campo>
           <Campo label="Valor (R$) *"><input type="number" inputMode="decimal" min="0.01" step="0.01" value={f.valor ?? ''} onChange={(e) => up({ valor: e.target.value === '' ? undefined : Number(e.target.value) })} /></Campo>

@@ -101,12 +101,16 @@ export const TIPOS_FORNECEDOR: Record<TipoFornecedor, string> = {
   orgao: 'Órgão público / banco',
 };
 
+/** Grupos com aba própria em Despesas e compras (pedido do Financeiro em 01/01/2027). */
+export type GrupoComAba = 'Segurança Cassems' | 'Diretoria';
 /** Plano de contas simplificado de despesas de uma associação. */
 export const PLANO_DESPESAS: { grupo: string; categorias: string[] }[] = [
   { grupo: 'Pessoal', categorias: ['Salários', 'Encargos (INSS, FGTS, IRRF)', 'Férias e 13º', 'Vale-transporte e benefícios', 'Ajuda de custo e diárias', 'Rescisões'] },
   { grupo: 'Ocupação da sede', categorias: ['Aluguel', 'Condomínio e IPTU', 'Energia elétrica', 'Água e esgoto', 'Telefone e internet', 'Manutenção e reparos'] },
   { grupo: 'Administrativas', categorias: ['Material de escritório', 'Limpeza e copa', 'Correios e cartório', 'Sistemas e softwares', 'Combustível e transporte', 'Viagens e hospedagem'] },
   { grupo: 'Serviços de terceiros', categorias: ['Contabilidade', 'Assessoria jurídica', 'Comunicação e marketing', 'Tecnologia e suporte', 'Segurança e vigilância', 'Outros serviços'] },
+  { grupo: 'Segurança Cassems', categorias: ['Segurança Cassems'] },
+  { grupo: 'Diretoria', categorias: ['Ajuda de custo da diretoria', 'Bonificação da diretoria'] },
   { grupo: 'Atividades associativas', categorias: ['Eventos e confraternizações', 'Ações sociais e FASS', 'Representação institucional', 'Brindes e materiais', 'Apoios e patrocínios'] },
   { grupo: 'Financeiras e tributárias', categorias: ['Tarifas bancárias', 'Juros e multas', 'Impostos e taxas'] },
   { grupo: 'Investimentos', categorias: ['Móveis e equipamentos', 'Obras e benfeitorias', 'Veículos'] },
